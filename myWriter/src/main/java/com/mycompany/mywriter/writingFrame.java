@@ -1,6 +1,7 @@
 package com.mycompany.mywriter;
 import java.awt.Insets;
 import java.awt.Dimension;
+import java.awt.Font;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -46,16 +47,32 @@ public class writingFrame extends javax.swing.JFrame {
     
     private int[] generateFontWidths()
     {
-        int output[] = new int[51];
+        int numOfFonts = 101;
+        int numOfChar = 61;
+        
+        
+        int output[] = new int[numOfFonts];
         output[0] = -1;
-        float ratio = (4f/3f) * 7f/0.17f; // 4/3 converts font points to equivalent pixels, 8.5/0.17 converts font size in pixels to relative size of textAreaWidth.
         
         for(int fontSize = 1; fontSize < output.length; fontSize++)
         {
-            output[fontSize] = (int) ((float) fontSize * ratio);
+            Font font = new java.awt.Font("Courier New", 0, fontSize);
+            output[fontSize] = textArea.getFontMetrics(font).getWidths()[0] * numOfChar;
         }
         
         return output;
+        
+        
+//        int output[] = new int[51];
+//        output[0] = -1;
+//        float ratio = (4f/3f) * 7f/0.17f; // 4/3 converts font points to equivalent pixels, 8.5/0.17 converts font size in pixels to relative size of textAreaWidth.
+//        
+//        for(int fontSize = 1; fontSize < output.length; fontSize++)
+//        {
+//            output[fontSize] = (int) ((float) fontSize * ratio);
+//        }
+//        
+//        return output;
     }
 
     /**
@@ -178,7 +195,7 @@ public class writingFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_writePanelComponentResized
 
     private void fontSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_fontSpinnerStateChanged
-        textArea.setFont(new java.awt.Font("Courier New", 0, (int) fontSpinner.getValue()));
+        textArea.setFont(new Font("Courier New", 0, (int) fontSpinner.getValue()));
         
         textAreaMinWidth = fontWidths[(int) fontSpinner.getValue()];
         
@@ -246,12 +263,8 @@ public class writingFrame extends javax.swing.JFrame {
         
         textArea.setMargin(new Insets(20, left, 20, right));
         
-        System.out.println(textAreaScrollPane.getSize().width);
-        System.out.println(fontWidths[fontSize]);
-        System.out.println(buffer);
-        System.out.println(left);
-        System.out.println(right);
-        System.out.println(textArea.getInsets());
+        int[] temp = textArea.getFontMetrics(textArea.getFont()).getWidths();
+        System.out.println(temp[1]);
         
         return;
         
