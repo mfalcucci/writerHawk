@@ -56,7 +56,7 @@ public class writingFrame extends javax.swing.JFrame {
         
         for(int fontSize = 1; fontSize < output.length; fontSize++)
         {
-            Font font = new java.awt.Font("Courier New", 0, fontSize);
+            Font font = new Font("Courier New", 0, fontSize);
             output[fontSize] = textArea.getFontMetrics(font).getWidths()[0] * numOfChar;
         }
         
@@ -101,6 +101,7 @@ public class writingFrame extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(typeSelect);
 
+        fontSpinner.setEnabled(false);
         fontSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 fontSpinnerStateChanged(evt);
@@ -195,13 +196,13 @@ public class writingFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_writePanelComponentResized
 
     private void fontSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_fontSpinnerStateChanged
-        textArea.setFont(new Font("Courier New", 0, (int) fontSpinner.getValue()));
-        
-        textAreaMinWidth = fontWidths[(int) fontSpinner.getValue()];
-        
-        textAreaScrollPane.setMinimumSize(new java.awt.Dimension(textAreaMinWidth, textAreaMinHeight));
-        
-        resizeTextArea();
+//        textArea.setFont(new Font("Courier New", 0, (int) fontSpinner.getValue()));
+//        
+//        textAreaMinWidth = fontWidths[(int) fontSpinner.getValue()];
+//        
+//        textAreaScrollPane.setMinimumSize(new java.awt.Dimension(textAreaMinWidth, textAreaMinHeight));
+//        
+//        resizeTextArea();
     }//GEN-LAST:event_fontSpinnerStateChanged
 
     private void textAreaScrollPaneComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_textAreaScrollPaneComponentResized
@@ -244,27 +245,37 @@ public class writingFrame extends javax.swing.JFrame {
     }
     
 
+    private int getLargestFont(int panelWidth)
+    {
+        int i = 0;
+        while(fontWidths[i+1] <= panelWidth)
+        {
+            i++;
+        }
+        
+        return i;
+    }
+    
+    
     // Resize textArea to the largest size possible while still fitting inside writePanel.
     // Screenplay format font size is specific to the 8.5 inch width of US standard letter size.
     // So, we must the widest size possible so that an integer font point will be the correct size relative to the width of textArea.
     private void resizeTextArea()
     {
-        System.out.println("Foobar!");
-        int fontSize = (int) fontSpinner.getValue();
+ 
+        int panelWidth = textAreaScrollPane.getSize().width;
+        int fontSize = getLargestFont(panelWidth);
+        textArea.setFont(new Font("Courier New", 0, fontSize));
+        fontSpinner.setValue(fontSize);
         
-        int buffer = textAreaScrollPane.getSize().width - fontWidths[fontSize];
-        
-        
-
         // Split the buffer space between the left and right insets.
         // If the buffer space is odd, give the right inset the extra pixel.
+        int buffer = panelWidth - fontWidths[fontSize];
         int left = buffer/2;
         int right = (buffer/2) + (buffer % 2);
         
         textArea.setMargin(new Insets(20, left, 20, right));
         
-        int[] temp = textArea.getFontMetrics(textArea.getFont()).getWidths();
-        System.out.println(temp[1]);
         
         return;
         
