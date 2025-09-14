@@ -31,6 +31,8 @@ public class writingFrame extends javax.swing.JFrame {
         textAreaMinHeight = 100;
         
         resizeTextArea();
+        
+        textArea.setText("<html><b><u>T</u>wo</b><br>lines</html>");
     }
 
     public int getTextAreaMinWidth() {
