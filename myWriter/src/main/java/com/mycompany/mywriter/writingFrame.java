@@ -14,9 +14,7 @@ import java.awt.Font;
  */
 public class writingFrame extends javax.swing.JFrame {
 
-    private int fontWidths[];
-    private int textAreaMinWidth;
-    private int textAreaMinHeight;
+    private final int fontWidths[];
     
     /**
      * Creates new form writingFrame
@@ -27,24 +25,9 @@ public class writingFrame extends javax.swing.JFrame {
         fontWidths = generateFontWidths();
         fontSpinner.setValue(1);
         
-        textAreaMinWidth = 100;
-        textAreaMinHeight = 100;
+        textPane.setText("<html>foo<br>bar</html>");
         
         resizeTextArea();
-        
-        textArea.setText("<html><b><u>T</u>wo</b><br>lines</html>");
-    }
-
-    public int getTextAreaMinWidth() {
-        return textAreaMinWidth;
-    }
-
-    public int getTextAreaMinHeight() {
-        return textAreaMinHeight;
-    }
-    
-    public Dimension getTextAreaMinSize() {
-        return new Dimension(textAreaMinWidth, textAreaMinHeight);
     }
     
     private int[] generateFontWidths()
@@ -59,22 +42,10 @@ public class writingFrame extends javax.swing.JFrame {
         for(int fontSize = 1; fontSize < output.length; fontSize++)
         {
             Font font = new Font("Courier New", 0, fontSize);
-            output[fontSize] = textArea.getFontMetrics(font).getWidths()[0] * numOfChar;
+            output[fontSize] = textPane.getFontMetrics(font).getWidths()[0] * numOfChar;
         }
         
         return output;
-        
-        
-//        int output[] = new int[51];
-//        output[0] = -1;
-//        float ratio = (4f/3f) * 7f/0.17f; // 4/3 converts font points to equivalent pixels, 8.5/0.17 converts font size in pixels to relative size of textAreaWidth.
-//        
-//        for(int fontSize = 1; fontSize < output.length; fontSize++)
-//        {
-//            output[fontSize] = (int) ((float) fontSize * ratio);
-//        }
-//        
-//        return output;
     }
 
     /**
@@ -90,9 +61,8 @@ public class writingFrame extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         typeSelect = new javax.swing.JList<>();
         fontSpinner = new javax.swing.JSpinner();
-        writePanel = new javax.swing.JPanel();
-        textAreaScrollPane = new javax.swing.JScrollPane();
-        textArea = new javax.swing.JTextArea();
+        textPaneScrollPane = new javax.swing.JScrollPane();
+        textPane = new javax.swing.JTextPane();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -128,46 +98,16 @@ public class writingFrame extends javax.swing.JFrame {
                 .addGroup(toolPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 287, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(fontSpinner, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(114, Short.MAX_VALUE))
         );
 
-        writePanel.addComponentListener(new java.awt.event.ComponentAdapter() {
+        textPane.setContentType("text/html"); // NOI18N
+        textPane.addComponentListener(new java.awt.event.ComponentAdapter() {
             public void componentResized(java.awt.event.ComponentEvent evt) {
-                writePanelComponentResized(evt);
+                textPaneComponentResized(evt);
             }
         });
-
-        textAreaScrollPane.addComponentListener(new java.awt.event.ComponentAdapter() {
-            public void componentResized(java.awt.event.ComponentEvent evt) {
-                textAreaScrollPaneComponentResized(evt);
-            }
-        });
-
-        textArea.setColumns(20);
-        textArea.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
-        textArea.setLineWrap(true);
-        textArea.setRows(5);
-        textArea.setText("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz");
-        textArea.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        textArea.setMinimumSize(getTextAreaMinSize());
-        textAreaScrollPane.setViewportView(textArea);
-
-        javax.swing.GroupLayout writePanelLayout = new javax.swing.GroupLayout(writePanel);
-        writePanel.setLayout(writePanelLayout);
-        writePanelLayout.setHorizontalGroup(
-            writePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(writePanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(textAreaScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 558, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-        writePanelLayout.setVerticalGroup(
-            writePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(writePanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(textAreaScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 431, Short.MAX_VALUE)
-                .addContainerGap())
-        );
+        textPaneScrollPane.setViewportView(textPane);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -175,7 +115,7 @@ public class writingFrame extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(writePanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(textPaneScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 570, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
@@ -185,17 +125,13 @@ public class writingFrame extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(writePanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(textPaneScrollPane)
+                    .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void writePanelComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_writePanelComponentResized
-        
-    }//GEN-LAST:event_writePanelComponentResized
 
     private void fontSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_fontSpinnerStateChanged
 //        textArea.setFont(new Font("Courier New", 0, (int) fontSpinner.getValue()));
@@ -207,9 +143,9 @@ public class writingFrame extends javax.swing.JFrame {
 //        resizeTextArea();
     }//GEN-LAST:event_fontSpinnerStateChanged
 
-    private void textAreaScrollPaneComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_textAreaScrollPaneComponentResized
+    private void textPaneComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_textPaneComponentResized
         resizeTextArea();
-    }//GEN-LAST:event_textAreaScrollPaneComponentResized
+    }//GEN-LAST:event_textPaneComponentResized
 
     /**
      * @param args the command line arguments
@@ -265,9 +201,9 @@ public class writingFrame extends javax.swing.JFrame {
     private void resizeTextArea()
     {
  
-        int panelWidth = textAreaScrollPane.getSize().width;
+        int panelWidth = textPane.getSize().width;
         int fontSize = getLargestFont(panelWidth);
-        textArea.setFont(new Font("Courier New", 0, fontSize));
+        textPane.setFont(new Font("Courier New", 0, fontSize));
         fontSpinner.setValue(fontSize);
         
         // Split the buffer space between the left and right insets.
@@ -276,7 +212,7 @@ public class writingFrame extends javax.swing.JFrame {
         int left = buffer/2;
         int right = (buffer/2) + (buffer % 2);
         
-        textArea.setMargin(new Insets(20, left, 20, right));
+        textPane.setMargin(new Insets(20, left, 20, right));
         
         
         return;
@@ -332,11 +268,10 @@ public class writingFrame extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JSpinner fontSpinner;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea textArea;
-    private javax.swing.JScrollPane textAreaScrollPane;
+    private javax.swing.JTextPane textPane;
+    private javax.swing.JScrollPane textPaneScrollPane;
     private javax.swing.JPanel toolPanel;
     private javax.swing.JList<String> typeSelect;
-    private javax.swing.JPanel writePanel;
     // End of variables declaration//GEN-END:variables
 }
 
