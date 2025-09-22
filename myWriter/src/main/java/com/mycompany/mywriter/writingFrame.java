@@ -2,6 +2,7 @@ package com.mycompany.mywriter;
 import java.awt.Insets;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.io.*;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -25,7 +26,9 @@ public class writingFrame extends javax.swing.JFrame {
         fontWidths = generateFontWidths();
         fontSpinner.setValue(1);
         
-        textPane.setText("<html>foo<br>bar</html>");
+        String output = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
+        System.out.println("The output:\n" + output);
+        textPane.setText(output);
         
         resizeTextArea();
     }
@@ -193,6 +196,29 @@ public class writingFrame extends javax.swing.JFrame {
         
         return i;
     }
+    
+    private String readHTMLtoString(String filename)
+    {
+        StringBuilder html = new StringBuilder();
+        try
+        {
+            BufferedReader in = new BufferedReader(new FileReader(filename));
+            String str;
+            while ((str = in.readLine()) != null) 
+            {
+                html.append(str);
+            }
+            in.close();
+        } 
+        catch (IOException e) 
+        {
+            System.out.println("File failed to open, something fucked up.");
+        }
+        
+        return html.toString();
+    }
+    
+    
     
     
     // Resize textArea to the largest size possible while still fitting inside writePanel.
