@@ -16,6 +16,7 @@ import java.io.*;
 public class writingFrame extends javax.swing.JFrame {
 
     private final int fontWidths[];
+    private final int fontSizeIndexes[];
     
     /**
      * Creates new form writingFrame
@@ -26,16 +27,20 @@ public class writingFrame extends javax.swing.JFrame {
         fontWidths = generateFontWidths();
         fontSpinner.setValue(1);
         
-        String output = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
-        System.out.println("The output:\n" + output);
-        textPane.setText(output);
+        String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
+        System.out.println("The output:\n" + script);
+        
+        fontSizeIndexes = getSizeIndexes(script);
+        textPane.setText(script);
         
         resizeTextArea();
     }
     
+    // Creates a list of pixel widths needed to display a screenplay at font size,
+    // Index of the list is the font size, value is the width.
     private int[] generateFontWidths()
     {
-        int numOfFonts = 101;
+        int numOfFonts = 500;
         int numOfChar = 61;
         
         
@@ -46,6 +51,23 @@ public class writingFrame extends javax.swing.JFrame {
         {
             Font font = new Font("Courier New", 0, fontSize);
             output[fontSize] = textPane.getFontMetrics(font).getWidths()[0] * numOfChar;
+        }
+        
+        return output;
+    }
+    
+    private int[] getSizeIndexes(String script)
+    {
+        int length = 6; // 6 types of elements
+        int output[] = new int[length]; 
+        
+        int lastIndex = 0;
+        int elementCount = 0;
+        while(lastIndex != -1 && elementCount < length)
+        {
+            lastIndex = script.indexOf("/*size*/", lastIndex);
+            output[elementCount] = lastIndex + 8; // +8 to get to the end of the comment.
+            elementCount++;
         }
         
         return output;
@@ -218,6 +240,54 @@ public class writingFrame extends javax.swing.JFrame {
         return html.toString();
     }
     
+    // Change the font sizes on all p-types
+    private void setFontSize(int fontSize)
+    {
+        String script = textPane.getText();
+        String regex = "font-size: \\d+pt;";
+        String replace = "font-size: " + fontSize + "pt;";
+                
+        script = script.replaceAll(regex, replace);
+        textPane.setText(script);
+    }
+    
+    // Change margins on all p-types
+    // width is the width of the work space in pixels, which is always equivalent 6.5 inches.
+    // leftBuffer and rightBuffer is the buffer space in pixels, i.e the margins.
+    private void setMargins(int width, int leftBuffer, int rightBuffer)
+    {
+        // inch is the ratio to convert inches to pixels. 
+        double inch = width/6.5;
+        String script = textPane.getText();
+        String regex;
+        String replace;
+        int left;
+        int right;
+        
+        
+        System.out.println(script);
+        // Set the margins for action lines.
+        // Action lines run the full length of the margins.
+        left = leftBuffer;
+        right = rightBuffer;
+        regex = "Action \\{ margin-top: \\d+px; margin-right: \\d+px; margin-bottom: \\d+px; margin-left: \\d+px;";
+        replace = "Action { margin-top: 0px; margin-right: " + right + "px; margin-bottom: 0px; margin-left: " + left + "px;";
+        script = script.replaceAll(regex, replace);
+        
+        System.out.println(script);
+        
+        // Set the margins for the dialogue lines.
+        // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
+        left = leftBuffer + ((int) (1.0 * inch));
+        right = rightBuffer + ((int) (2.5 * inch));
+        regex = "Dialogue \\{ margin-top: \\d+px; margin-right: \\d+px; margin-bottom: \\d+px; margin-left: \\d+px;";
+        replace = "Dialogue { margin-top: 0px; margin-right: " + right + "px; margin-bottom: 0px; margin-left: " + left + "px;";
+        script = script.replaceAll(regex, replace);
+        
+        // All done!
+        textPane.setText(script);
+        return;
+    }
     
     
     
@@ -226,10 +296,11 @@ public class writingFrame extends javax.swing.JFrame {
     // So, we must the widest size possible so that an integer font point will be the correct size relative to the width of textArea.
     private void resizeTextArea()
     {
- 
+        System.out.println("Resize!");
+        
         int panelWidth = textPane.getSize().width;
         int fontSize = getLargestFont(panelWidth);
-        textPane.setFont(new Font("Courier New", 0, fontSize));
+        setFontSize(fontSize);
         fontSpinner.setValue(fontSize);
         
         // Split the buffer space between the left and right insets.
@@ -237,9 +308,12 @@ public class writingFrame extends javax.swing.JFrame {
         int buffer = panelWidth - fontWidths[fontSize];
         int left = buffer/2;
         int right = (buffer/2) + (buffer % 2);
+        setMargins(fontWidths[fontSize], left, right);
+
         
-        textPane.setMargin(new Insets(20, left, 20, right));
-        
+        System.out.println("fontWidth: " + fontWidths[fontSize]);
+        System.out.println("left: " + left);
+        //System.out.println(textPane.getText());
         
         return;
         
