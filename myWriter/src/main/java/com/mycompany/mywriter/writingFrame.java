@@ -316,52 +316,6 @@ public class writingFrame extends javax.swing.JFrame {
         //System.out.println(textPane.getText());
         
         return;
-        
-        
-        
-        
-//        System.out.println("Foo");
-//        System.out.println(writePanel.getSize());
-//        System.out.println(textAreaScrollPane.getSize());
-//        System.out.println(textArea.getFont());
-//
-//        // Determine new size of textArea based on largest font size possible
-//        float panelWidth = writePanel.getSize().width;
-//        int textAreaHeight = textAreaScrollPane.getSize().height;
-//        
-//        // This ratio converts font points to textAreaWidth in pixels, according to the standard US letter size.
-//        float ratio = (4f/3f) * 8.5f/0.17f; // 4/3 converts font points to equivalent pixels, 8.5/0.17 converts font size in pixels to relative size of textAreaWidth.
-//                
-//        int fontSize = (int) (panelWidth / ratio); // Perform floor division to get smallest representable point size.
-//        int textAreaWidth = (int) ((float) fontSize * ratio); // Convert point size back into TextArea pixel width.
-//       
-//        textAreaScrollPane.setSize(new java.awt.Dimension(textAreaWidth, textAreaHeight));
-//        textAreaScrollPane.setPreferredSize(new java.awt.Dimension(textAreaWidth, textAreaHeight));
-//        textAreaScrollPane.setMaximumSize(new java.awt.Dimension(textAreaWidth, textAreaHeight));
-//        textAreaScrollPane.setMinimumSize(new java.awt.Dimension(textAreaWidth, textAreaHeight));
-//        
-//        //System.out.println(panelWidth);
-//        //System.out.println(textAreaWidth);
-//        //System.out.println(textArea.getSize().width);
-//        
-//        // Place insets at correct margins.
-//        // This ratio converts inches to pixels relative to textAreaWidth.
-//        ratio = textAreaWidth/8.5f; 
-//        int left = Math.round(1.5f * ratio);
-//        int right = Math.round(0.5f * ratio);
-//        int topBottom = Math.round(1f * ratio);
-//        
-//        textArea.setMargin(new Insets(topBottom, left, right, topBottom));
-//        
-//        
-//        // Set font size.
-//        textArea.setFont(new java.awt.Font("Courier New", 0, fontSize));
-//                
-//                
-//        System.out.println("boo");
-//        System.out.println(writePanel.getSize());
-//        System.out.println(textAreaScrollPane.getSize());
-//        System.out.println(textArea.getFont());
     }
     
 
@@ -374,27 +328,4 @@ public class writingFrame extends javax.swing.JFrame {
     private javax.swing.JList<String> typeSelect;
     // End of variables declaration//GEN-END:variables
 }
-
-
-// Code graveyard
-//        System.out.println("Foo");
-//        
-//        int asdf = (int) fontSize.getValue();
-//        System.out.println(asdf);
-//        textArea.setFont(new java.awt.Font("Courier New", 0, asdf));
-//        
-//        int textAreaWidth = fontWidths[asdf];
-//        
-//        textAreaScrollPane.setSize(new java.awt.Dimension(textAreaWidth, textAreaScrollPane.getSize().height));
-//        
-//        // Place insets at correct margins.
-//        // This ratio converts inches to pixels relative to textAreaWidth.
-//        float ratio = textAreaWidth/8.5f; 
-//        int left = Math.round(1.5f * ratio);
-//        int right = Math.round(0.5f * ratio);
-//        int topBottom = Math.round(1f * ratio);
-//        
-//        textArea.setMargin(new Insets(topBottom, left, right, topBottom));
-//        
-//        return;
 
