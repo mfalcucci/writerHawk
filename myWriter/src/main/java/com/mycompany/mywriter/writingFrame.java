@@ -16,7 +16,6 @@ import java.io.*;
 public class writingFrame extends javax.swing.JFrame {
 
     private final int fontWidths[];
-    private final int fontSizeIndexes[];
     
     /**
      * Creates new form writingFrame
@@ -25,12 +24,10 @@ public class writingFrame extends javax.swing.JFrame {
         initComponents();
                
         fontWidths = generateFontWidths();
-        fontSpinner.setValue(1);
         
         String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
         System.out.println("The output:\n" + script);
         
-        fontSizeIndexes = getSizeIndexes(script);
         textPane.setText(script);
         
         resizeTextArea();
@@ -56,21 +53,25 @@ public class writingFrame extends javax.swing.JFrame {
         return output;
     }
     
-    private int[] getSizeIndexes(String script)
+    private String readHTMLtoString(String filename)
     {
-        int length = 6; // 6 types of elements
-        int output[] = new int[length]; 
-        
-        int lastIndex = 0;
-        int elementCount = 0;
-        while(lastIndex != -1 && elementCount < length)
+        StringBuilder html = new StringBuilder();
+        try
         {
-            lastIndex = script.indexOf("/*size*/", lastIndex);
-            output[elementCount] = lastIndex + 8; // +8 to get to the end of the comment.
-            elementCount++;
+            BufferedReader in = new BufferedReader(new FileReader(filename));
+            String str;
+            while ((str = in.readLine()) != null) 
+            {
+                html.append(str);
+            }
+            in.close();
+        } 
+        catch (IOException e) 
+        {
+            System.out.println("File failed to open, something fucked up.");
         }
         
-        return output;
+        return html.toString();
     }
 
     /**
@@ -98,7 +99,7 @@ public class writingFrame extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(typeSelect);
 
-        fontSpinner.setEnabled(false);
+        fontSpinner.setValue(16);
         fontSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 fontSpinnerStateChanged(evt);
@@ -123,7 +124,7 @@ public class writingFrame extends javax.swing.JFrame {
                 .addGroup(toolPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 287, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(fontSpinner, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(114, Short.MAX_VALUE))
+                .addContainerGap(124, Short.MAX_VALUE))
         );
 
         textPane.setContentType("text/html"); // NOI18N
@@ -159,17 +160,11 @@ public class writingFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void fontSpinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_fontSpinnerStateChanged
-//        textArea.setFont(new Font("Courier New", 0, (int) fontSpinner.getValue()));
-//        
-//        textAreaMinWidth = fontWidths[(int) fontSpinner.getValue()];
-//        
-//        textAreaScrollPane.setMinimumSize(new java.awt.Dimension(textAreaMinWidth, textAreaMinHeight));
-//        
-//        resizeTextArea();
+        resizeTextArea();
     }//GEN-LAST:event_fontSpinnerStateChanged
 
     private void textPaneComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_textPaneComponentResized
-        resizeTextArea();
+        //resizeTextArea();
     }//GEN-LAST:event_textPaneComponentResized
 
     /**
@@ -219,101 +214,80 @@ public class writingFrame extends javax.swing.JFrame {
         return i;
     }
     
-    private String readHTMLtoString(String filename)
-    {
-        StringBuilder html = new StringBuilder();
-        try
-        {
-            BufferedReader in = new BufferedReader(new FileReader(filename));
-            String str;
-            while ((str = in.readLine()) != null) 
-            {
-                html.append(str);
-            }
-            in.close();
-        } 
-        catch (IOException e) 
-        {
-            System.out.println("File failed to open, something fucked up.");
-        }
-        
-        return html.toString();
-    }
+
     
     // Change the font sizes on all p-types
     private void setFontSize(int fontSize)
     {
-        String script = textPane.getText();
+        // Split the script into its head and body. This will prevent changes from being made to the body.
+        String script[] = textPane.getText().split("</head>");
+        
         String regex = "font-size: \\d+pt;";
-        String replace = "font-size: " + fontSize + "pt;";
-                
-        script = script.replaceAll(regex, replace);
-        textPane.setText(script);
+        String replace = "font-size: " + fontSize + "pt;";        
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Reattach head before returning.
+        textPane.setText(script[0] + "</head>" + script[1]);
     }
     
     // Change margins on all p-types
     // width is the width of the work space in pixels, which is always equivalent 6.5 inches.
     // leftBuffer and rightBuffer is the buffer space in pixels, i.e the margins.
-    private void setMargins(int width, int leftBuffer, int rightBuffer)
+    private void setMargins(int fontSize)
     {
+        // Split the script into its head and body. This will prevent changes from being made to the body.
+        String script[] = textPane.getText().split("</head>");
+
         // inch is the ratio to convert inches to pixels. 
-        double inch = width/6.5;
-        String script = textPane.getText();
+        double fontWidth = fontSize * 0.6;
         String regex;
         String replace;
+        int width;
         int left;
-        int right;
         
         
-        System.out.println(script);
+        System.out.println(script[0]);
         // Set the margins for action lines.
         // Action lines run the full length of the margins.
-        left = leftBuffer;
-        right = rightBuffer;
-        regex = "Action \\{ margin-top: \\d+px; margin-right: \\d+px; margin-bottom: \\d+px; margin-left: \\d+px;";
-        replace = "Action { margin-top: 0px; margin-right: " + right + "px; margin-bottom: 0px; margin-left: " + left + "px;";
-        script = script.replaceAll(regex, replace);
+        width = (int) Math.ceil(fontWidth * 60);
+        left = (int) Math.ceil(fontWidth * 0);
         
-        System.out.println(script);
+        regex = "Action \\{ width: \\d+px; font-size: \\d+px; margin-left: \\d+px;";
+        replace = "Action { width: " + width + "px; font-size: " + fontSize + "px; margin-left: " + left + "px;";
+        script[0] = script[0].replaceAll(regex, replace);
         
         // Set the margins for the dialogue lines.
         // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        left = leftBuffer + ((int) (1.0 * inch));
-        right = rightBuffer + ((int) (2.5 * inch));
-        regex = "Dialogue \\{ margin-top: \\d+px; margin-right: \\d+px; margin-bottom: \\d+px; margin-left: \\d+px;";
-        replace = "Dialogue { margin-top: 0px; margin-right: " + right + "px; margin-bottom: 0px; margin-left: " + left + "px;";
-        script = script.replaceAll(regex, replace);
+        width = (int) Math.ceil(fontWidth * 37);
+        left = (int) Math.ceil(fontWidth * 0);
         
-        // All done!
-        textPane.setText(script);
-        return;
+        regex = "Dialogue \\{ width: \\d+px; font-size: \\d+px; margin-left: \\d+px;";
+        replace = "Dialogue { width: " + width + "px; font-size: " + fontSize + "px; margin-left: " + left + "px;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Reattach head before returning.
+        textPane.setText(script[0] + "</head>" + script[1]);
     }
     
     
     
-    // Resize textArea to the largest size possible while still fitting inside writePanel.
-    // Screenplay format font size is specific to the 8.5 inch width of US standard letter size.
-    // So, we must the widest size possible so that an integer font point will be the correct size relative to the width of textArea.
+    // Resize the HTML text so that it reflects the new font size.
+    // This means changing both the font size and the margins.
     private void resizeTextArea()
     {
         System.out.println("Resize!");
         
-        int panelWidth = textPane.getSize().width;
-        int fontSize = getLargestFont(panelWidth);
+        int fontSize = (int) fontSpinner.getValue();
         setFontSize(fontSize);
-        fontSpinner.setValue(fontSize);
         
         // Split the buffer space between the left and right insets.
         // If the buffer space is odd, give the right inset the extra pixel.
-        int buffer = panelWidth - fontWidths[fontSize];
-        int left = buffer/2;
-        int right = (buffer/2) + (buffer % 2);
-        setMargins(fontWidths[fontSize], left, right);
+        setMargins(fontSize);
 
         
-        System.out.println("fontWidth: " + fontWidths[fontSize]);
-        System.out.println("left: " + left);
-        //System.out.println(textPane.getText());
+//        System.out.println("fontWidth: " + fontWidths[fontSize]);
+//        System.out.println("left: " + left);
+        System.out.println(textPane.getText());
         
         return;
     }
