@@ -26,7 +26,6 @@ public class writingFrame extends javax.swing.JFrame {
         fontWidths = generateFontWidths();
         
         String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
-        System.out.println("The output:\n" + script);
         
         textPane.setText(script);
         
@@ -111,7 +110,7 @@ public class writingFrame extends javax.swing.JFrame {
         toolPanelLayout.setHorizontalGroup(
             toolPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, toolPanelLayout.createSequentialGroup()
-                .addContainerGap(7, Short.MAX_VALUE)
+                .addContainerGap(56, Short.MAX_VALUE)
                 .addComponent(fontSpinner, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -141,18 +140,18 @@ public class writingFrame extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(textPaneScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 570, Short.MAX_VALUE)
+                .addComponent(textPaneScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 715, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(textPaneScrollPane)
-                    .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(textPaneScrollPane, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(toolPanel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
 
@@ -202,34 +201,6 @@ public class writingFrame extends javax.swing.JFrame {
         });
     }
     
-
-    private int getLargestFont(int panelWidth)
-    {
-        int i = 0;
-        while(fontWidths[i+1] <= panelWidth)
-        {
-            i++;
-        }
-        
-        return i;
-    }
-    
-
-    
-    // Change the font sizes on all p-types
-    private void setFontSize(int fontSize)
-    {
-        // Split the script into its head and body. This will prevent changes from being made to the body.
-        String script[] = textPane.getText().split("</head>");
-        
-        String regex = "font-size: \\d+pt;";
-        String replace = "font-size: " + fontSize + "pt;";        
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Reattach head before returning.
-        textPane.setText(script[0] + "</head>" + script[1]);
-    }
-    
     // Change margins on all p-types
     // width is the width of the work space in pixels, which is always equivalent 6.5 inches.
     // leftBuffer and rightBuffer is the buffer space in pixels, i.e the margins.
@@ -239,7 +210,7 @@ public class writingFrame extends javax.swing.JFrame {
         String script[] = textPane.getText().split("</head>");
 
         // inch is the ratio to convert inches to pixels. 
-        double fontWidth = fontSize * 0.6;
+        int fontWidth = (int) Math.round(fontSize * 0.6);
         String regex;
         String replace;
         int width;
@@ -249,20 +220,20 @@ public class writingFrame extends javax.swing.JFrame {
         System.out.println(script[0]);
         // Set the margins for action lines.
         // Action lines run the full length of the margins.
-        width = (int) Math.ceil(fontWidth * 60);
-        left = (int) Math.ceil(fontWidth * 0);
+        width = fontWidth * 60;
+        left = fontWidth * 0;
         
-        regex = "Action \\{ width: \\d+px; font-size: \\d+px; margin-left: \\d+px;";
-        replace = "Action { width: " + width + "px; font-size: " + fontSize + "px; margin-left: " + left + "px;";
+        regex = "Action \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Action { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         // Set the margins for the dialogue lines.
         // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        width = (int) Math.ceil(fontWidth * 37);
-        left = (int) Math.ceil(fontWidth * 0);
+        width = fontWidth * 37;
+        left = fontWidth * 0;
         
-        regex = "Dialogue \\{ width: \\d+px; font-size: \\d+px; margin-left: \\d+px;";
-        replace = "Dialogue { width: " + width + "px; font-size: " + fontSize + "px; margin-left: " + left + "px;";
+        regex = "Dialogue \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Dialogue { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         // Reattach head before returning.
@@ -278,18 +249,37 @@ public class writingFrame extends javax.swing.JFrame {
         System.out.println("Resize!");
         
         int fontSize = (int) fontSpinner.getValue();
-        setFontSize(fontSize);
-        
-        // Split the buffer space between the left and right insets.
-        // If the buffer space is odd, give the right inset the extra pixel.
-        setMargins(fontSize);
+        int fontWidth = (int) Math.round(fontSize * 0.6);
+        String regex;
+        String replace;
+        int width;
+        int left;
 
+        // Split the script into its head and body. This will prevent changes from being made to the body.
+        String script[] = textPane.getText().split("</head>");
+
+        // Set the margins for action lines.
+        // Action lines run the full length of the margins.
+        width = fontWidth * 60;
+        left = fontWidth * 0;
         
-//        System.out.println("fontWidth: " + fontWidths[fontSize]);
-//        System.out.println("left: " + left);
-        System.out.println(textPane.getText());
+        regex = "Action \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Action { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
         
-        return;
+        // Set the margins for the dialogue lines.
+        // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
+        width = fontWidth * 37;
+        left = fontWidth * 6;
+        
+        regex = "Dialogue \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Dialogue { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Reattach head before returning.
+        textPane.setText(script[0] + "</head>" + script[1]);
+        
+        //System.out.println(textPane.getText());
     }
     
 
