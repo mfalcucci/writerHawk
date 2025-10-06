@@ -249,7 +249,7 @@ public class writingFrame extends javax.swing.JFrame {
         System.out.println("Resize!");
         
         int fontSize = (int) fontSpinner.getValue();
-        int fontWidth = (int) Math.round(fontSize * 0.6);
+        int fontWidth = (int) Math.round(fontSize * 0.6); // 0.6 value derived via black magic.
         String regex;
         String replace;
         int width;
@@ -260,8 +260,8 @@ public class writingFrame extends javax.swing.JFrame {
 
         // Set the margins for action lines.
         // Action lines run the full length of the margins.
-        width = fontWidth * 60;
-        left = fontWidth * 0;
+        width = fontWidth * actionWidth;
+        left = fontWidth * actionMargin;
         
         regex = "Action \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Action { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
@@ -269,18 +269,67 @@ public class writingFrame extends javax.swing.JFrame {
         
         // Set the margins for the dialogue lines.
         // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        width = fontWidth * 37;
-        left = fontWidth * 6;
+        width = fontWidth * dialogueWidth;
+        left = fontWidth * dialogueMargin;
         
         regex = "Dialogue \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Dialogue { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
+        // Set the margins for the scene lines.
+        width = fontWidth * sceneWidth;
+        left = fontWidth * sceneMargin;
+        
+        regex = "Scene \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Scene { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Set the margins for the character lines.
+        width = fontWidth * characterWidth;
+        left = fontWidth * characterMargin;
+        
+        regex = "Character \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Character { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Set the margins for the parenthesis lines.
+        width = fontWidth * parenWidth;
+        left = fontWidth * parenMargin;
+        
+        regex = "Parenthetical \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Parenthetical { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Set the margins for the parenthesis lines.
+        width = fontWidth * transitionWidth;
+        left = fontWidth * transitionMargin;
+        
+        regex = "Transition \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "Transition { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        
         // Reattach head before returning.
         textPane.setText(script[0] + "</head>" + script[1]);
         
-        //System.out.println(textPane.getText());
+        System.out.println(textPane.getText());
     }
+    
+    // Constant values for screenplay formatting. Values are given in points.
+    private static final int actionWidth = 60;
+    private static final int dialogueWidth = 43;
+    private static final int sceneWidth = 60;
+    private static final int characterWidth = 35;
+    private static final int parenWidth = 20;
+    private static final int transitionWidth = 12;
+    
+    private static final int actionMargin = 0;
+    private static final int dialogueMargin = 6;
+    private static final int sceneMargin = 0;
+    private static final int characterMargin = 12;
+    private static final int parenMargin = 0;
+    private static final int transitionMargin = 17;
+    
     
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
