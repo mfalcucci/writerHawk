@@ -110,6 +110,9 @@
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="fontSpinnerStateChanged"/>
           </Events>
+          <AuxValues>
+            <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(16, 0, 1000, 2));"/>
+          </AuxValues>
         </Component>
       </SubComponents>
     </Container>
@@ -125,7 +128,7 @@
             <Property name="contentType" type="java.lang.String" value="text/html" noResource="true"/>
           </Properties>
           <Events>
-            <EventHandler event="componentResized" listener="java.awt.event.ComponentListener" parameters="java.awt.event.ComponentEvent" handler="textPaneComponentResized"/>
+            <EventHandler event="caretUpdate" listener="javax.swing.event.CaretListener" parameters="javax.swing.event.CaretEvent" handler="textPaneCaretUpdate"/>
           </Events>
         </Component>
       </SubComponents>

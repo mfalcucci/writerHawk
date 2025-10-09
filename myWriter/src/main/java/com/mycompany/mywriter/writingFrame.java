@@ -1,8 +1,11 @@
 package com.mycompany.mywriter;
-import java.awt.Insets;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.io.*;
+import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.html.HTMLDocument;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -15,15 +18,12 @@ import java.io.*;
  */
 public class writingFrame extends javax.swing.JFrame {
 
-    private final int fontWidths[];
     
     /**
      * Creates new form writingFrame
      */
     public writingFrame() {
         initComponents();
-               
-        fontWidths = generateFontWidths();
         
         String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
         
@@ -32,32 +32,11 @@ public class writingFrame extends javax.swing.JFrame {
         resizeTextArea();
     }
     
-    // Creates a list of pixel widths needed to display a screenplay at font size,
-    // Index of the list is the font size, value is the width.
-    private int[] generateFontWidths()
-    {
-        int numOfFonts = 500;
-        int numOfChar = 61;
-        
-        
-        int output[] = new int[numOfFonts];
-        output[0] = -1;
-        
-        for(int fontSize = 1; fontSize < output.length; fontSize++)
-        {
-            Font font = new Font("Courier New", 0, fontSize);
-            output[fontSize] = textPane.getFontMetrics(font).getWidths()[0] * numOfChar;
-        }
-        
-        return output;
-    }
-    
     private String readHTMLtoString(String filename)
     {
         StringBuilder html = new StringBuilder();
-        try
+        try(BufferedReader in = new BufferedReader(new FileReader(filename));)
         {
-            BufferedReader in = new BufferedReader(new FileReader(filename));
             String str;
             while ((str = in.readLine()) != null) 
             {
@@ -85,7 +64,7 @@ public class writingFrame extends javax.swing.JFrame {
         toolPanel = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         typeSelect = new javax.swing.JList<>();
-        fontSpinner = new javax.swing.JSpinner();
+        fontSpinner = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(16, 0, 1000, 2));
         textPaneScrollPane = new javax.swing.JScrollPane();
         textPane = new javax.swing.JTextPane();
 
@@ -127,9 +106,9 @@ public class writingFrame extends javax.swing.JFrame {
         );
 
         textPane.setContentType("text/html"); // NOI18N
-        textPane.addComponentListener(new java.awt.event.ComponentAdapter() {
-            public void componentResized(java.awt.event.ComponentEvent evt) {
-                textPaneComponentResized(evt);
+        textPane.addCaretListener(new javax.swing.event.CaretListener() {
+            public void caretUpdate(javax.swing.event.CaretEvent evt) {
+                textPaneCaretUpdate(evt);
             }
         });
         textPaneScrollPane.setViewportView(textPane);
@@ -162,9 +141,9 @@ public class writingFrame extends javax.swing.JFrame {
         resizeTextArea();
     }//GEN-LAST:event_fontSpinnerStateChanged
 
-    private void textPaneComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_textPaneComponentResized
-        //resizeTextArea();
-    }//GEN-LAST:event_textPaneComponentResized
+    private void textPaneCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_textPaneCaretUpdate
+        System.out.println("Caret: " + textPane.getCaretPosition() + "\nDot: " + textPane.getCaret().getMark());
+    }//GEN-LAST:event_textPaneCaretUpdate
 
     /**
      * @param args the command line arguments
@@ -200,47 +179,6 @@ public class writingFrame extends javax.swing.JFrame {
             }
         });
     }
-    
-    // Change margins on all p-types
-    // width is the width of the work space in pixels, which is always equivalent 6.5 inches.
-    // leftBuffer and rightBuffer is the buffer space in pixels, i.e the margins.
-    private void setMargins(int fontSize)
-    {
-        // Split the script into its head and body. This will prevent changes from being made to the body.
-        String script[] = textPane.getText().split("</head>");
-
-        // inch is the ratio to convert inches to pixels. 
-        int fontWidth = (int) Math.round(fontSize * 0.6);
-        String regex;
-        String replace;
-        int width;
-        int left;
-        
-        
-        System.out.println(script[0]);
-        // Set the margins for action lines.
-        // Action lines run the full length of the margins.
-        width = fontWidth * 60;
-        left = fontWidth * 0;
-        
-        regex = "Action \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Action { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the dialogue lines.
-        // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        width = fontWidth * 37;
-        left = fontWidth * 0;
-        
-        regex = "Dialogue \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Dialogue { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Reattach head before returning.
-        textPane.setText(script[0] + "</head>" + script[1]);
-    }
-    
-    
     
     // Resize the HTML text so that it reflects the new font size.
     // This means changing both the font size and the margins.
@@ -302,7 +240,7 @@ public class writingFrame extends javax.swing.JFrame {
         
         // Set the margins for the parenthesis lines.
         width = fontWidth * transitionWidth;
-        left = fontWidth * transitionMargin;
+        left = fontWidth * transitionMarginLeft;
         
         regex = "Transition \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Transition { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
@@ -315,20 +253,68 @@ public class writingFrame extends javax.swing.JFrame {
         System.out.println(textPane.getText());
     }
     
+    // Code liberated from stackoverflow; thank you GuiRitter.
+    // Convert the caret position on a given textPane into a string index that includes HTML tags.
+    public int getCaretPositionHTML(javax.swing.JTextPane pane) 
+    {
+        HTMLDocument document = (HTMLDocument) pane.getDocument();
+        String script = pane.getText();
+        Random RNG = new Random();
+        
+        // Find a random number that never appears in the script.
+        String guide = RNG.nextLong() + "";
+        while (script.contains(guide) == true) 
+        {
+            guide = RNG.nextLong() + "";
+        }
+
+        // Insert the unique number into the script.
+        int err = 0;
+        while (err < 100)
+        {
+            try 
+            {
+                document.insertString(pane.getCaretPosition(), guide, null);
+            } 
+            catch (BadLocationException ex) 
+            {
+                System.out.println("All fucked up!");
+                ex.printStackTrace();
+                return -1;
+            }
+            catch (IllegalStateException ex)
+            {
+                err++;
+                System.out.println("Shit! Err=" + err);
+            }
+        }
+        if (err >= 100)
+        {
+            System.out.println("I'm a fuckup");
+            return -1;
+        }
+        
+        // Now that the unique number is in the script, find it in the HTML text.
+        script = pane.getText();
+        int i = script.indexOf(guide);
+        pane.setText(script.replace(guide, ""));
+        return i;
+    }
+    
     // Constant values for screenplay formatting. Values are given in points.
     private static final int actionWidth = 60;
     private static final int dialogueWidth = 43;
     private static final int sceneWidth = 60;
     private static final int characterWidth = 35;
     private static final int parenWidth = 20;
-    private static final int transitionWidth = 12;
+    private static final int transitionWidth = 60;
     
     private static final int actionMargin = 0;
     private static final int dialogueMargin = 6;
     private static final int sceneMargin = 0;
     private static final int characterMargin = 12;
     private static final int parenMargin = 0;
-    private static final int transitionMargin = 17;
+    private static final int transitionMarginLeft = 45;
     
     
 
