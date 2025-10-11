@@ -1,10 +1,14 @@
 package com.mycompany.mywriter;
 import java.awt.Font;
 import java.io.*;
+import java.util.Enumeration;
 import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Element;
+import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
 
 /*
@@ -30,6 +34,17 @@ public class writingFrame extends javax.swing.JFrame {
         textPane.setText(script);
         
         resizeTextArea();
+        
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        Element e = document.getParagraphElement(3);
+        AttributeSet a = e.getAttributes();
+        Enumeration<?> set = a.getAttributeNames();
+        System.out.println(a.getAttribute(HTML.Attribute.CLASS));
+        System.out.println("Foo");
+        while(set.hasMoreElements())
+            System.out.println(set.nextElement());
+        System.out.println("Bar");
+        
     }
     
     private String readHTMLtoString(String filename)
@@ -142,7 +157,11 @@ public class writingFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_fontSpinnerStateChanged
 
     private void textPaneCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_textPaneCaretUpdate
-        System.out.println("Caret: " + textPane.getCaretPosition() + "\nDot: " + textPane.getCaret().getMark());
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        // Stupid code snippit translation:
+        // In the document, get the paragraph that the caret is in, and get the class of that paragraph.
+        String target = document.getParagraphElement(textPane.getCaretPosition()).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
+        typeSelect.setSelectedValue(target, true);
     }//GEN-LAST:event_textPaneCaretUpdate
 
     /**
@@ -255,51 +274,42 @@ public class writingFrame extends javax.swing.JFrame {
     
     // Code liberated from stackoverflow; thank you GuiRitter.
     // Convert the caret position on a given textPane into a string index that includes HTML tags.
-    public int getCaretPositionHTML(javax.swing.JTextPane pane) 
-    {
-        HTMLDocument document = (HTMLDocument) pane.getDocument();
-        String script = pane.getText();
-        Random RNG = new Random();
-        
-        // Find a random number that never appears in the script.
-        String guide = RNG.nextLong() + "";
-        while (script.contains(guide) == true) 
-        {
-            guide = RNG.nextLong() + "";
-        }
-
-        // Insert the unique number into the script.
-        int err = 0;
-        while (err < 100)
-        {
-            try 
-            {
-                document.insertString(pane.getCaretPosition(), guide, null);
-            } 
-            catch (BadLocationException ex) 
-            {
-                System.out.println("All fucked up!");
-                ex.printStackTrace();
-                return -1;
-            }
-            catch (IllegalStateException ex)
-            {
-                err++;
-                System.out.println("Shit! Err=" + err);
-            }
-        }
-        if (err >= 100)
-        {
-            System.out.println("I'm a fuckup");
-            return -1;
-        }
-        
-        // Now that the unique number is in the script, find it in the HTML text.
-        script = pane.getText();
-        int i = script.indexOf(guide);
-        pane.setText(script.replace(guide, ""));
-        return i;
-    }
+    // THIS DOES NOT WORK.
+//    public int getCaretPositionHTML(javax.swing.JTextPane pane) 
+//    {
+//        HTMLDocument document = (HTMLDocument) pane.getDocument();
+//        String script = pane.getText();
+//        Random RNG = new Random();
+//        
+//        // Find a random number that never appears in the script.
+//        String guide = RNG.nextLong() + "";
+//        while (script.contains(guide) == true) 
+//        {
+//            guide = RNG.nextLong() + "";
+//        }
+//
+//        // Insert the unique number into the script.
+//        try 
+//        {
+//            document.insertString(pane.getCaretPosition(), guide, null);
+//        } 
+//        catch (BadLocationException ex) 
+//        {
+//            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+//        }
+//        catch (IllegalStateException ex) 
+//        {
+//            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+//            System.out.println("Fuck!");
+//            return -1;
+//        }
+//
+//        // Now that the unique number is in the script, find it in the HTML text.
+//        script = pane.getText();
+//        int i = script.indexOf(guide);
+//        pane.setText(script.replace(guide, ""));
+//        return i;
+//    }
     
     // Constant values for screenplay formatting. Values are given in points.
     private static final int actionWidth = 60;
