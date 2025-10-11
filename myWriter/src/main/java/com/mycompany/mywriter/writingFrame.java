@@ -3,6 +3,8 @@ import java.awt.Font;
 import java.io.*;
 import java.util.Enumeration;
 import java.util.Random;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.text.AttributeSet;
@@ -21,8 +23,8 @@ import javax.swing.text.html.HTMLDocument;
  * @author falcu
  */
 public class writingFrame extends javax.swing.JFrame {
-
     
+    Boolean typeSelectFlag = false;
     /**
      * Creates new form writingFrame
      */
@@ -34,17 +36,6 @@ public class writingFrame extends javax.swing.JFrame {
         textPane.setText(script);
         
         resizeTextArea();
-        
-        HTMLDocument document = (HTMLDocument) textPane.getDocument();
-        Element e = document.getParagraphElement(3);
-        AttributeSet a = e.getAttributes();
-        Enumeration<?> set = a.getAttributeNames();
-        System.out.println(a.getAttribute(HTML.Attribute.CLASS));
-        System.out.println("Foo");
-        while(set.hasMoreElements())
-            System.out.println(set.nextElement());
-        System.out.println("Bar");
-        
     }
     
     private String readHTMLtoString(String filename)
@@ -90,6 +81,11 @@ public class writingFrame extends javax.swing.JFrame {
             public int getSize() { return strings.length; }
             public String getElementAt(int i) { return strings[i]; }
         });
+        typeSelect.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
+            public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
+                typeSelectValueChanged(evt);
+            }
+        });
         jScrollPane1.setViewportView(typeSelect);
 
         fontSpinner.setValue(16);
@@ -126,6 +122,11 @@ public class writingFrame extends javax.swing.JFrame {
                 textPaneCaretUpdate(evt);
             }
         });
+        textPane.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                textPaneKeyTyped(evt);
+            }
+        });
         textPaneScrollPane.setViewportView(textPane);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -156,13 +157,69 @@ public class writingFrame extends javax.swing.JFrame {
         resizeTextArea();
     }//GEN-LAST:event_fontSpinnerStateChanged
 
+    // When the caret is moved, update the typeSelecter to reflect the type of text selected.
     private void textPaneCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_textPaneCaretUpdate
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        
         // Stupid code snippit translation:
         // In the document, get the paragraph that the caret is in, and get the class of that paragraph.
         String target = document.getParagraphElement(textPane.getCaretPosition()).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
+        
+        // Change typeSelect list without triggering the listener.
+        // This is achieved by locking the list, and letting the listener try and fail to unlock it.
+        typeSelectFlag = true;
         typeSelect.setSelectedValue(target, true);
+        typeSelectFlag = false;
+        
+        System.out.println("foo");
     }//GEN-LAST:event_textPaneCaretUpdate
+
+    // When the type is changed, change the current element to whatever type (class) is selected.
+    private void typeSelectValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_typeSelectValueChanged
+        if(typeSelectFlag == true)
+        {
+            // Caret is updating. Don't change anything.
+            return;
+        }
+        
+        String type = typeSelect.getSelectedValue();
+        int offset = textPane.getCaretPosition();
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        Element e = document.getParagraphElement(offset);
+        
+        // Get content of the element.
+        int length = e.getEndOffset() - e.getStartOffset();
+        String content;
+        try 
+        {
+            content = document.getText(e.getStartOffset(), length);
+        } 
+        catch (BadLocationException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            return;
+        }
+        
+        // Replace the element.
+        try 
+        {
+            document.setOuterHTML(e, "<p class=" + type + ">" + content + "</p>");
+        } 
+        catch (BadLocationException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        } 
+        catch (IOException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+        textPane.setCaretPosition(offset);
+    }//GEN-LAST:event_typeSelectValueChanged
+
+    private void textPaneKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_textPaneKeyTyped
+        // TODO add your handling code here:
+    }//GEN-LAST:event_textPaneKeyTyped
 
     /**
      * @param args the command line arguments
