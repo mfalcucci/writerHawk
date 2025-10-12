@@ -1,5 +1,6 @@
 package com.mycompany.mywriter;
 import java.awt.Font;
+import java.awt.event.KeyEvent;
 import java.io.*;
 import java.util.Enumeration;
 import java.util.Random;
@@ -34,6 +35,10 @@ public class writingFrame extends javax.swing.JFrame {
         String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
         
         textPane.setText(script);
+        
+        typeSelectFlag = true;
+        typeSelect.setSelectedValue("Scene", true);
+        typeSelectFlag = false;
         
         resizeTextArea();
     }
@@ -71,6 +76,7 @@ public class writingFrame extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         typeSelect = new javax.swing.JList<>();
         fontSpinner = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(16, 0, 1000, 2));
+        debug = new javax.swing.JButton();
         textPaneScrollPane = new javax.swing.JScrollPane();
         textPane = new javax.swing.JTextPane();
 
@@ -95,15 +101,25 @@ public class writingFrame extends javax.swing.JFrame {
             }
         });
 
+        debug.setText("debug!");
+        debug.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                debugActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout toolPanelLayout = new javax.swing.GroupLayout(toolPanel);
         toolPanel.setLayout(toolPanelLayout);
         toolPanelLayout.setHorizontalGroup(
             toolPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, toolPanelLayout.createSequentialGroup()
                 .addContainerGap(56, Short.MAX_VALUE)
-                .addComponent(fontSpinner, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(toolPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(debug)
+                    .addGroup(toolPanelLayout.createSequentialGroup()
+                        .addComponent(fontSpinner, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(21, 21, 21))
         );
         toolPanelLayout.setVerticalGroup(
@@ -113,7 +129,9 @@ public class writingFrame extends javax.swing.JFrame {
                 .addGroup(toolPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 287, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(fontSpinner, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(124, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addComponent(debug)
+                .addContainerGap(83, Short.MAX_VALUE))
         );
 
         textPane.setContentType("text/html"); // NOI18N
@@ -123,6 +141,9 @@ public class writingFrame extends javax.swing.JFrame {
             }
         });
         textPane.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                textPaneKeyPressed(evt);
+            }
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 textPaneKeyTyped(evt);
             }
@@ -159,19 +180,35 @@ public class writingFrame extends javax.swing.JFrame {
 
     // When the caret is moved, update the typeSelecter to reflect the type of text selected.
     private void textPaneCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_textPaneCaretUpdate
+        System.out.println("foo");
+        String target;
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         
         // Stupid code snippit translation:
         // In the document, get the paragraph that the caret is in, and get the class of that paragraph.
-        String target = document.getParagraphElement(textPane.getCaretPosition()).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
-        
+        try
+        {
+            target = document.getParagraphElement(textPane.getCaretPosition()).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
+        }
+        catch (NullPointerException ex)
+        {
+            // This can sometimes occur if there's no paragraph elements in the body text.
+            // Fix this by inserting a paragraph element manually.
+            typeSelectFlag = true;
+            typeSelect.setSelectedValue("Scene", true);
+            typeSelectFlag = false;
+            
+            String script = textPane.getText();
+            script = script.replace("<body></body>", "<body><p class=\"Scene\"></p></body>");
+            textPane.setText(script);
+            
+            return;
+        }
         // Change typeSelect list without triggering the listener.
         // This is achieved by locking the list, and letting the listener try and fail to unlock it.
         typeSelectFlag = true;
         typeSelect.setSelectedValue(target, true);
         typeSelectFlag = false;
-        
-        System.out.println("foo");
     }//GEN-LAST:event_textPaneCaretUpdate
 
     // When the type is changed, change the current element to whatever type (class) is selected.
@@ -221,6 +258,32 @@ public class writingFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_textPaneKeyTyped
 
+    private void textPaneKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_textPaneKeyPressed
+        if(!textPane.isFocusOwner())
+            return;
+        
+        switch (evt.getKeyCode())
+        {
+            case KeyEvent.VK_TAB:
+            {
+                switchType(true);
+                evt.consume();
+                break;
+            }
+            
+            case KeyEvent.VK_ENTER:
+            {
+                evt.consume();
+                insertNewElement();
+                break;
+            }
+        }
+    }//GEN-LAST:event_textPaneKeyPressed
+
+    private void debugActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugActionPerformed
+        System.out.println("Debug!\n" + textPane.getText());
+    }//GEN-LAST:event_debugActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -261,6 +324,7 @@ public class writingFrame extends javax.swing.JFrame {
     private void resizeTextArea()
     {
         System.out.println("Resize!");
+        System.out.println(textPane.getText());
         
         int fontSize = (int) fontSpinner.getValue();
         int fontWidth = (int) Math.round(fontSize * 0.6); // 0.6 value derived via black magic.
@@ -329,6 +393,110 @@ public class writingFrame extends javax.swing.JFrame {
         System.out.println(textPane.getText());
     }
     
+    // Cycle the type being selected based on what is currently selected.
+    private String switchType(boolean tab)
+    {
+        String curr = typeSelect.getSelectedValue();
+        
+        switch (curr)
+        {
+            // Scene should go to action, no matter what.
+            case "Scene":
+                typeSelect.setSelectedValue("Action", true);
+                return typeSelect.getSelectedValue();
+            
+            // On a tab, action should go to character. On an enter, it stays as action.
+            case "Action":
+                if(tab)
+                    typeSelect.setSelectedValue("Character", true);
+                
+                return typeSelect.getSelectedValue();
+            
+            // On a tab, character goes to a transition. On an enter, it goes to dialogue.
+            case "Character":
+                if(tab)
+                    typeSelect.setSelectedValue("Transition", true);
+                else
+                    typeSelect.setSelectedValue("Dialogue", true);
+                
+                return typeSelect.getSelectedValue();
+                
+            // Parenthetical always goes to dialogue.
+            case "Parenthetical":
+                typeSelect.setSelectedValue("Dialogue", true);
+                return typeSelect.getSelectedValue();
+            
+            // On a tab, dialogue goes to a parenthetical. On an enter, it goes to action.
+            case "Dialogue":
+                if(tab)
+                    typeSelect.setSelectedValue("Parenthetical", true);
+                else
+                    typeSelect.setSelectedValue("Action", true);
+                
+                return typeSelect.getSelectedValue();
+            
+            // Transition always goes to scene.
+            case "Transition":
+                typeSelect.setSelectedValue("Scene", true);
+                return typeSelect.getSelectedValue();
+            
+            default:
+                return null;
+        }
+    }
+    
+    private void insertNewElement()
+    {
+        String content;
+        int offset = textPane.getCaretPosition();
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        Element e = document.getParagraphElement(offset);
+        
+        // Get content to be put on the new line.
+        int start = e.getStartOffset();
+        int end = e.getEndOffset();
+        
+        try 
+        {
+            content = document.getText(offset, end - offset);
+        } 
+        catch (BadLocationException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            return;
+        }
+        
+        // Replace current element with content removed.
+        try {
+            document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">" + document.getText(start, offset - start) + "</p>"); 
+        } 
+        catch (BadLocationException | IOException ex)
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            return;
+        }
+        
+        // Switch the type selected without triggering the typeSelectListener.
+        textPane.setCaretPosition(start);
+        typeSelectFlag = true;
+        String type = switchType(false);
+        typeSelectFlag = false;
+        
+        // Insert new element after the current element, with the new content and right type.
+        try 
+        {
+            document.insertAfterEnd(e, "<p class=" + type + ">" + content + "</p>");
+        } 
+        catch (BadLocationException | IOException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            return;
+        }
+        
+        // Put the caret at the start of the new element.
+        textPane.setCaretPosition(offset + 1);
+    }
+    
     // Code liberated from stackoverflow; thank you GuiRitter.
     // Convert the caret position on a given textPane into a string index that includes HTML tags.
     // THIS DOES NOT WORK.
@@ -386,6 +554,7 @@ public class writingFrame extends javax.swing.JFrame {
     
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton debug;
     private javax.swing.JSpinner fontSpinner;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTextPane textPane;
