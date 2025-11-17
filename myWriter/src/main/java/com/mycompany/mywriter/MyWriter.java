@@ -16,3 +16,20 @@ public class MyWriter {
         new writingFrame().setVisible(true);
     }
 }
+
+
+
+/////// Minimum required functionality still needing adding ////////////
+
+// Page seperations
+// *** Page counts
+
+// Saving function
+
+// Export to PDF
+
+// Italics, bolding, strikethroughs, etc
+
+// Autocaps on slug/character lines
+
+// Parenthesis on parentheticals

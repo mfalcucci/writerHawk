@@ -10,6 +10,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import javax.swing.text.Element;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
@@ -31,6 +32,10 @@ public class writingFrame extends javax.swing.JFrame {
      */
     public writingFrame() {
         initComponents();
+        
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        document.setDocumentFilter(new capsFilter());
+        textPane.setDocument(document);
         
         String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
         
@@ -63,6 +68,60 @@ public class writingFrame extends javax.swing.JFrame {
         return html.toString();
     }
 
+    // Gets the type of paragraph at the given offset.
+    private String getParagraphType(int offset)
+    {
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        
+        // Stupid code snippit translation:
+        // In the document, get the paragraph at the offset, and get the class of that paragraph.
+        try
+        {
+            return document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
+        }
+        catch (NullPointerException ex)
+        {
+            // This can sometimes occur if there's no paragraph elements in the body text.
+            return null;
+        }
+    }
+    
+    
+    
+    public class capsFilter extends DocumentFilter
+    {
+        @Override
+        public void insertString(DocumentFilter.FilterBypass fb, int offset, String string, AttributeSet attr) throws BadLocationException
+        {
+            System.out.println("Foobar!");
+            // Get type of paragraph being inserted into.
+            String type = getParagraphType(offset);
+            
+            // If the paragraph demands caps, capitalize the inserting string.
+            if("Scene".equals(type) || "Character".equals(type) || "Transition".equals(type))
+            {
+                super.insertString(fb, offset, string.toUpperCase(), attr);
+            }
+            else
+                super.insertString(fb, offset, string, attr);
+        }
+        
+        @Override
+        public void replace(DocumentFilter.FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException 
+        {
+            // Get type of paragraph being inserted into.
+            String type = getParagraphType(offset);
+            
+            // If the paragraph demands caps, capitalize the inserting string.
+            if("Scene".equals(type) || "Character".equals(type) || "Transition".equals(type))
+            {
+                super.replace(fb, offset, length, text.toUpperCase(), attrs);
+            }
+            else
+                super.replace(fb, offset, length, text, attrs);
+        }
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -180,17 +239,9 @@ public class writingFrame extends javax.swing.JFrame {
 
     // When the caret is moved, update the typeSelecter to reflect the type of text selected.
     private void textPaneCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_textPaneCaretUpdate
-        System.out.println("foo");
-        String target;
-        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        String target = getParagraphType(textPane.getCaretPosition());
         
-        // Stupid code snippit translation:
-        // In the document, get the paragraph that the caret is in, and get the class of that paragraph.
-        try
-        {
-            target = document.getParagraphElement(textPane.getCaretPosition()).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
-        }
-        catch (NullPointerException ex)
+        if(target == null)
         {
             // This can sometimes occur if there's no paragraph elements in the body text.
             // Fix this by inserting a paragraph element manually.
@@ -204,6 +255,7 @@ public class writingFrame extends javax.swing.JFrame {
             
             return;
         }
+        
         // Change typeSelect list without triggering the listener.
         // This is achieved by locking the list, and letting the listener try and fail to unlock it.
         typeSelectFlag = true;
@@ -497,44 +549,7 @@ public class writingFrame extends javax.swing.JFrame {
         textPane.setCaretPosition(offset + 1);
     }
     
-    // Code liberated from stackoverflow; thank you GuiRitter.
-    // Convert the caret position on a given textPane into a string index that includes HTML tags.
-    // THIS DOES NOT WORK.
-//    public int getCaretPositionHTML(javax.swing.JTextPane pane) 
-//    {
-//        HTMLDocument document = (HTMLDocument) pane.getDocument();
-//        String script = pane.getText();
-//        Random RNG = new Random();
-//        
-//        // Find a random number that never appears in the script.
-//        String guide = RNG.nextLong() + "";
-//        while (script.contains(guide) == true) 
-//        {
-//            guide = RNG.nextLong() + "";
-//        }
-//
-//        // Insert the unique number into the script.
-//        try 
-//        {
-//            document.insertString(pane.getCaretPosition(), guide, null);
-//        } 
-//        catch (BadLocationException ex) 
-//        {
-//            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-//        }
-//        catch (IllegalStateException ex) 
-//        {
-//            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-//            System.out.println("Fuck!");
-//            return -1;
-//        }
-//
-//        // Now that the unique number is in the script, find it in the HTML text.
-//        script = pane.getText();
-//        int i = script.indexOf(guide);
-//        pane.setText(script.replace(guide, ""));
-//        return i;
-//    }
+    
     
     // Constant values for screenplay formatting. Values are given in points.
     private static final int actionWidth = 60;
