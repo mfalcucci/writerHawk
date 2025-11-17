@@ -93,7 +93,6 @@ public class writingFrame extends javax.swing.JFrame {
         @Override
         public void insertString(DocumentFilter.FilterBypass fb, int offset, String string, AttributeSet attr) throws BadLocationException
         {
-            System.out.println("Foobar!");
             // Get type of paragraph being inserted into.
             String type = getParagraphType(offset);
             
@@ -109,6 +108,7 @@ public class writingFrame extends javax.swing.JFrame {
         @Override
         public void replace(DocumentFilter.FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException 
         {
+            System.out.println("Replacing");
             // Get type of paragraph being inserted into.
             String type = getParagraphType(offset);
             
@@ -497,42 +497,58 @@ public class writingFrame extends javax.swing.JFrame {
         }
     }
     
+    // Insert a new paragraph into the script. Triggers when ENTER is pressed.
     private void insertNewElement()
     {
         String content;
         int offset = textPane.getCaretPosition();
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         Element e = document.getParagraphElement(offset);
-        
-        // Get content to be put on the new line.
+        String type = e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
         int start = e.getStartOffset();
         int end = e.getEndOffset();
         
-        try 
+        // Get content for new element, and remove said content from the current one.
+        if("Parenthetical".equals(type))
         {
-            content = document.getText(offset, end - offset);
-        } 
-        catch (BadLocationException ex) 
-        {
-            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-            return;
+            // Use special helper to get correct content out of a parenthetical.
+            content = insertNewElementParenHelper(document, e, offset, start, end);
         }
-        
-        // Replace current element with content removed.
-        try {
-            document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">" + document.getText(start, offset - start) + "</p>"); 
-        } 
-        catch (BadLocationException | IOException ex)
+        else
         {
-            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-            return;
+            // Get content from element, starting at the caret position and going to the end of the paragraph.
+            try 
+            {
+                content = document.getText(offset, end - offset);
+            } 
+            catch (BadLocationException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return;
+            }
+
+            // Remove content from the current element by replacing the element wholesale.
+            try {
+                document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">" + document.getText(start, offset - start) + "</p>"); 
+            } 
+            catch (BadLocationException | IOException ex)
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return;
+            }
         }
         
         // Switch the type selected without triggering the typeSelectListener.
         textPane.setCaretPosition(start);
         typeSelectFlag = true;
-        String type = switchType(false);
+        type = switchType(false);
         typeSelectFlag = false;
+        
+        // If the new type is a parenthetical, we need to add parenthesis.
+        if("Parenthetical".equals(type))
+        {
+            content = "(" + content + ")";
+        }
         
         // Insert new element after the current element, with the new content and right type.
         try 
@@ -549,6 +565,75 @@ public class writingFrame extends javax.swing.JFrame {
         textPane.setCaretPosition(offset + 1);
     }
     
+    // Parentheticals have weird edge cases with grabbing their content, this method deals with them.
+    // Returns all the content, excluding the parenthesis, to the right of the offset, and removes said content from the parenthetical.
+    private String insertNewElementParenHelper(HTMLDocument document, Element e, int offset, int start, int end)
+    {
+        String content = "";
+        end = end - 1; // Small corrective factor, this places 'end' right after the last parenthesis.
+        // If we're right at the start of the element, we want the whole element.
+        if(offset == start || offset == start + 1)
+        {
+            // Get the element's entire contents.
+            try 
+            {
+                content = document.getText(start + 1, end - start - 2);
+            } 
+            catch (BadLocationException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return null;
+            }
+            
+            // Replace the element with empty parenthesis.
+            try 
+            {
+                document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">()</p>"); 
+            } 
+            catch (BadLocationException | IOException ex)
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return null;
+            }
+            System.out.println(content);
+            return content;
+        }
+        // If we're right at the end, we don't want anything.
+        else if (offset == end - 1 || offset == end)
+        {
+            System.out.println(offset + " " + end);
+            // No need to grab content, there is none. No need to replace anything either.
+            return content;
+        }
+        // If we're in the middle, get everything to the right of the offset, minus the final parenthesis.
+        else
+        {
+            System.out.println("fizz");
+            // Grab the content from the offset to just before the end, so we don't grab the closing brackets.
+            try 
+            {
+                content = document.getText(offset, end - 1 - offset);
+            } 
+            catch (BadLocationException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return null;
+            }
+            
+            // Remove the content we grabbed from the current element by replacing it wholesale.
+            try 
+            {
+                document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">" + document.getText(start, offset - start) + ")</p>"); 
+            } 
+            catch (BadLocationException | IOException ex)
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return null;
+            }
+            
+            return content;
+        }
+    }
     
     
     // Constant values for screenplay formatting. Values are given in points.
