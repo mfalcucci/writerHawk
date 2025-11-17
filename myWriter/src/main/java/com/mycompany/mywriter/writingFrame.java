@@ -93,6 +93,8 @@ public class writingFrame extends javax.swing.JFrame {
         @Override
         public void insertString(DocumentFilter.FilterBypass fb, int offset, String string, AttributeSet attr) throws BadLocationException
         {
+            System.out.println("Inserting");
+
             // Get type of paragraph being inserted into.
             String type = getParagraphType(offset);
             
@@ -103,6 +105,67 @@ public class writingFrame extends javax.swing.JFrame {
             }
             else
                 super.insertString(fb, offset, string, attr);
+        }
+        
+        @Override
+        public void remove(DocumentFilter.FilterBypass fb, int offset, int len) throws BadLocationException
+        {
+            System.out.println("Removing " + offset + " " + len);
+            String type = getParagraphType(offset);
+            
+            // If we are in a parenthetical, we cannot remove the parenthesis.
+            // We assume that the element starts and ends with parenthesis.
+            if("Parenthetical".equals(type))
+            {
+                HTMLDocument document = (HTMLDocument) textPane.getDocument();
+                Element e = document.getParagraphElement(offset);
+                int start = e.getStartOffset();
+                int end = e.getEndOffset() - 1;
+                
+                System.out.println("element " + start + " " + end);
+                
+                
+                // Cases to consider
+                
+                // Case 1: the entire parenthetical is selected.
+                if(start == offset && offset + len == end)
+                {
+                    // Remove the entire element.
+                    document.removeElement(e);
+                }
+                // Case 2: the parenthesis are empty.
+                else if(end - start == 2)
+                {
+                    // Remove the entire element.
+                    document.removeElement(e);
+                }
+                // Case 3: the opening parenthesis is selected.
+                else if(start == offset && len > 0)
+                {
+                    // Grab all content in element not selected, removing closing parenthesis.
+                    
+                    // Remove current element.
+                    
+                    // Append content to previous element.
+                    
+                    super.remove(fb, offset + 1, len - 1);
+                }
+                // Case 4: the closing parenthesis is selected.
+                else if(offset + len >= end && len > 0)
+                {
+                    System.out.println("Fuck");
+                    // Perform the removal. This will delete the closing parenthesis.
+                    super.remove(fb, offset, len);
+                    
+                    // Add the parenthesis back in.
+                    // Not sure how updating works, so just to be safe:
+                    e = document.getParagraphElement(start);
+                    end = e.getEndOffset() - 1;
+                    super.insertString(fb, end, ")", null);
+                }
+            }
+            
+            super.remove(fb, offset, len);
         }
         
         @Override
@@ -256,11 +319,50 @@ public class writingFrame extends javax.swing.JFrame {
             return;
         }
         
+        // Save previous type for later.
+        String oldType = typeSelect.getSelectedValue();
+        
         // Change typeSelect list without triggering the listener.
         // This is achieved by locking the list, and letting the listener try and fail to unlock it.
         typeSelectFlag = true;
         typeSelect.setSelectedValue(target, true);
         typeSelectFlag = false;
+        
+        // Parentheticals have a unique behavior with caret updates. We never want to be outside the parenthesis.
+        // We assume that a parenthetical will always have at least 2 characters: the parenthesis.
+        if("Parenthetical".equals(target))
+        {
+            int offset = textPane.getCaretPosition();
+            HTMLDocument document = (HTMLDocument) textPane.getDocument();
+            Element e = document.getParagraphElement(offset);
+            int start = e.getStartOffset();
+            int end = e.getEndOffset() - 1;
+            
+            // Case 1: Entering the parenthetical from the left.
+            if(offset == start && !"Parenthetical".equals(oldType))
+                textPane.setCaretPosition(offset + 1);
+            // Case 2: Exiting the parenthetical from the left.
+            else if(offset == start && "Parenthetical".equals(oldType))
+            {
+                // Edge case: if we're entering from another parenthetical element, it looks identical to an exit. In this case, do nothing.
+                if("Parenthetical".equals(getParagraphType(offset - 1)))
+                    return;
+                
+                textPane.setCaretPosition(offset - 1);
+            }
+            // Case 3: Entering the parenthetical from right.
+            else if(offset == end && !"Parenthetical".equals(oldType))
+                textPane.setCaretPosition(offset - 1);
+            // Case 4: Exiting the parenthetical from right.
+            else if(offset == end && "Parenthetical".equals(oldType))
+            {
+                // Edge case: if we're entering from another parenthetical element, it looks identical to an exit. In this case, do nothing.
+                if("Parenthetical".equals(getParagraphType(offset + 2)))
+                    return;
+                
+                textPane.setCaretPosition(offset + 1);
+            }
+        }
     }//GEN-LAST:event_textPaneCaretUpdate
 
     // When the type is changed, change the current element to whatever type (class) is selected.

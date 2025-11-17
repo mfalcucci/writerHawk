@@ -38,3 +38,10 @@ public class MyWriter {
 // *** TAB key needs implementing; switching type does not add parenthesis
 // *** Removing needs correcting; you shouldn't be able to delete a single parenthesis
 // *** These can possibly be solved with a document filter
+
+// Remove filter is not finished
+// *** Case 4 doesn't work correctly when hitting delete on closing bracket. Deletes bracket, doesn't bring up the next element.
+
+// Copy/paste has a strange behavior
+
+// No undo/redo functionality.
