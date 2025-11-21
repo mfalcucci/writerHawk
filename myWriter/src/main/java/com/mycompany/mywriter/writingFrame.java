@@ -12,6 +12,7 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 import javax.swing.text.Element;
+import javax.swing.text.Position;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
 
@@ -26,7 +27,14 @@ import javax.swing.text.html.HTMLDocument;
  */
 public class writingFrame extends javax.swing.JFrame {
     
+    // Sinful global variables. Used to pass values into listeners that normally can't take them.
+    // Primitive thread-sync semaphore. Used to prevent type changes during caret updates.
     Boolean typeSelectFlag = false;
+    // Used to tell the typeSelect listener what the previous type was.
+    // Note: this variable should ONLY be read by the typeSelect listener. Otherwise, it may hold an incorrect value.
+    String prevType = "";
+    
+    
     /**
      * Creates new form writingFrame
      */
@@ -122,38 +130,31 @@ public class writingFrame extends javax.swing.JFrame {
                 int start = e.getStartOffset();
                 int end = e.getEndOffset() - 1;
                 
-                System.out.println("element " + start + " " + end);
-                
-                
                 // Cases to consider
-                
                 // Case 1: the entire parenthetical is selected.
                 if(start == offset && offset + len == end)
                 {
                     // Remove the entire element.
                     document.removeElement(e);
+                    return;
                 }
                 // Case 2: the parenthesis are empty.
                 else if(end - start == 2)
                 {
                     // Remove the entire element.
                     document.removeElement(e);
+                    return;
                 }
                 // Case 3: the opening parenthesis is selected.
                 else if(start == offset && len > 0)
                 {
-                    // Grab all content in element not selected, removing closing parenthesis.
-                    
-                    // Remove current element.
-                    
-                    // Append content to previous element.
-                    
+                    // Remove everything but the opening parenthesis.
                     super.remove(fb, offset + 1, len - 1);
+                    return;
                 }
                 // Case 4: the closing parenthesis is selected.
                 else if(offset + len >= end && len > 0)
                 {
-                    System.out.println("Fuck");
                     // Perform the removal. This will delete the closing parenthesis.
                     super.remove(fb, offset, len);
                     
@@ -161,7 +162,8 @@ public class writingFrame extends javax.swing.JFrame {
                     // Not sure how updating works, so just to be safe:
                     e = document.getParagraphElement(start);
                     end = e.getEndOffset() - 1;
-                    super.insertString(fb, end, ")", null);
+                    super.replace(fb, end, 0, ")", null);
+                    return;
                 }
             }
             
@@ -366,6 +368,8 @@ public class writingFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_textPaneCaretUpdate
 
     // When the type is changed, change the current element to whatever type (class) is selected.
+    // Note: going into this listener, we assume that prevType holds the previous selected type.
+    // Coming out of this listener, prevType will hold the current type.
     private void typeSelectValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_typeSelectValueChanged
         if(typeSelectFlag == true)
         {
@@ -379,7 +383,7 @@ public class writingFrame extends javax.swing.JFrame {
         Element e = document.getParagraphElement(offset);
         
         // Get content of the element.
-        int length = e.getEndOffset() - e.getStartOffset();
+        int length = e.getEndOffset() - e.getStartOffset() - 1;
         String content;
         try 
         {
@@ -389,6 +393,22 @@ public class writingFrame extends javax.swing.JFrame {
         {
             Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
             return;
+        }
+        
+        System.out.println("Firing! " + type + " " + prevType);
+        
+        
+        // If we're switching out of a parenthetical, make sure to remove the parenthesis by trimming the edges.
+        if("Parenthetical".equals(prevType))
+        {
+            
+            content = content.substring(1, content.length() - 2);
+        }
+        
+        // If we're switching to a parenthetical, make sure there are parenthesis.
+        if("Parenthetical".equals(type) && !content.matches("(.*)"))
+        {
+            content = "(" + content + ")";
         }
         
         // Replace the element.
@@ -406,6 +426,7 @@ public class writingFrame extends javax.swing.JFrame {
         }
         
         textPane.setCaretPosition(offset);
+        prevType = type;
     }//GEN-LAST:event_typeSelectValueChanged
 
     private void textPaneKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_textPaneKeyTyped
@@ -548,6 +569,7 @@ public class writingFrame extends javax.swing.JFrame {
     }
     
     // Cycle the type being selected based on what is currently selected.
+    // tab is true if this method was triggered by a tab hit, false if by an enter hit.
     private String switchType(boolean tab)
     {
         String curr = typeSelect.getSelectedValue();
@@ -557,14 +579,14 @@ public class writingFrame extends javax.swing.JFrame {
             // Scene should go to action, no matter what.
             case "Scene":
                 typeSelect.setSelectedValue("Action", true);
-                return typeSelect.getSelectedValue();
+                break;
             
             // On a tab, action should go to character. On an enter, it stays as action.
             case "Action":
                 if(tab)
                     typeSelect.setSelectedValue("Character", true);
                 
-                return typeSelect.getSelectedValue();
+                break;
             
             // On a tab, character goes to a transition. On an enter, it goes to dialogue.
             case "Character":
@@ -573,12 +595,12 @@ public class writingFrame extends javax.swing.JFrame {
                 else
                     typeSelect.setSelectedValue("Dialogue", true);
                 
-                return typeSelect.getSelectedValue();
+                break;
                 
             // Parenthetical always goes to dialogue.
             case "Parenthetical":
                 typeSelect.setSelectedValue("Dialogue", true);
-                return typeSelect.getSelectedValue();
+                break;
             
             // On a tab, dialogue goes to a parenthetical. On an enter, it goes to action.
             case "Dialogue":
@@ -587,16 +609,19 @@ public class writingFrame extends javax.swing.JFrame {
                 else
                     typeSelect.setSelectedValue("Action", true);
                 
-                return typeSelect.getSelectedValue();
+                break;
             
             // Transition always goes to scene.
             case "Transition":
                 typeSelect.setSelectedValue("Scene", true);
-                return typeSelect.getSelectedValue();
+                break;
             
             default:
                 return null;
+            
         }
+        
+        return typeSelect.getSelectedValue();
     }
     
     // Insert a new paragraph into the script. Triggers when ENTER is pressed.
@@ -664,6 +689,7 @@ public class writingFrame extends javax.swing.JFrame {
         }
         
         // Put the caret at the start of the new element.
+        // This will trigger typeSelectListener.
         textPane.setCaretPosition(offset + 1);
     }
     
@@ -736,6 +762,35 @@ public class writingFrame extends javax.swing.JFrame {
             return content;
         }
     }
+    
+    
+    // March through entire script, and make sure certain factors are always correct.
+//    private void maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException
+//    {
+//        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+//        Position documentEnd = document.getEndPosition();
+//        int i = 0;
+//        
+//        while(i <= documentEnd.getOffset())
+//        {
+//            System.out.println("i = " + i);
+//            Element e = document.getParagraphElement(i);
+//            String type = getParagraphType(i);
+//            
+//            // Paren must always be enclosed with parenthesis.
+//            if("Parenthetical".equals(type))
+//            {
+//                int start
+//                String content = document.getText(e.getStartOffset(), e.getEndOffset() - e.getStartOffset());
+//                if(content.charAt(0) != '(')
+//                {
+//                    
+//                }
+//            }
+//        }
+//        
+//        
+//    }
     
     
     // Constant values for screenplay formatting. Values are given in points.

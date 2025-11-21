@@ -33,14 +33,9 @@ public class MyWriter {
 // Autocaps on slug/character lines
 // *** Strange behavior with copy/paste
 
-// Parenthesis on parentheticals
-// *** Implemented correct behavior with ENTER key
-// *** TAB key needs implementing; switching type does not add parenthesis
-// *** Removing needs correcting; you shouldn't be able to delete a single parenthesis
-// *** These can possibly be solved with a document filter
-
-// Remove filter is not finished
-// *** Case 4 doesn't work correctly when hitting delete on closing bracket. Deletes bracket, doesn't bring up the next element.
+// Parentheticals
+// *** All kinds of screwy, especially surrounding type switching.
+// *** Should also change it so that it's possible to select a region that ends on the outsides of the parens.
 
 // Copy/paste has a strange behavior
 
