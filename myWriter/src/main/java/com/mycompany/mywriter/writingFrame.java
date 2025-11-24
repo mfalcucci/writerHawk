@@ -2,6 +2,7 @@ package com.mycompany.mywriter;
 import java.awt.Font;
 import java.awt.event.KeyEvent;
 import java.io.*;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Random;
 import java.util.concurrent.locks.Lock;
@@ -765,32 +766,33 @@ public class writingFrame extends javax.swing.JFrame {
     
     
     // March through entire script, and make sure certain factors are always correct.
-//    private void maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException
-//    {
-//        HTMLDocument document = (HTMLDocument) textPane.getDocument();
-//        Position documentEnd = document.getEndPosition();
-//        int i = 0;
-//        
-//        while(i <= documentEnd.getOffset())
-//        {
-//            System.out.println("i = " + i);
-//            Element e = document.getParagraphElement(i);
-//            String type = getParagraphType(i);
-//            
-//            // Paren must always be enclosed with parenthesis.
-//            if("Parenthetical".equals(type))
-//            {
-//                int start
-//                String content = document.getText(e.getStartOffset(), e.getEndOffset() - e.getStartOffset());
-//                if(content.charAt(0) != '(')
-//                {
-//                    
-//                }
-//            }
-//        }
-//        
-//        
-//    }
+    // Parentheticals should always have parenthesis. 
+    // Page breaks should be at 1 page intervals
+    // Returns a list of Scenes.
+    
+    private ArrayList<Scene> maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException
+    {
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        Position documentEnd = document.getEndPosition();
+        int i = 0;
+        
+        while(i <= documentEnd.getOffset())
+        {
+            System.out.println("i = " + i);
+            Element e = document.getParagraphElement(i);
+            String type = getParagraphType(i);
+            
+            // Paren must always be enclosed with parenthesis.
+            if("Parenthetical".equals(type))
+            {
+                
+            }
+            
+            //
+        }
+        
+        
+    }
     
     
     // Constant values for screenplay formatting. Values are given in points.
