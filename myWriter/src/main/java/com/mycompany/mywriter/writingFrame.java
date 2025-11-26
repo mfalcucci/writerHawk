@@ -1,7 +1,11 @@
 package com.mycompany.mywriter;
 import java.awt.Font;
 import java.awt.event.KeyEvent;
+import java.awt.font.FontRenderContext;
+import java.awt.font.LineBreakMeasurer;
 import java.io.*;
+import java.text.AttributedCharacterIterator;
+import java.text.AttributedString;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Random;
@@ -46,7 +50,7 @@ public class writingFrame extends javax.swing.JFrame {
         document.setDocumentFilter(new capsFilter());
         textPane.setDocument(document);
         
-        String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\writerHTML.html");
+        String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\realTestFile.html");
         
         textPane.setText(script);
         
@@ -458,6 +462,11 @@ public class writingFrame extends javax.swing.JFrame {
 
     private void debugActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugActionPerformed
         System.out.println("Debug!\n" + textPane.getText());
+        try {
+            maintainScriptInvariables(null);
+        } catch (BadLocationException ex) {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        }
     }//GEN-LAST:event_debugActionPerformed
 
     /**
@@ -774,24 +783,101 @@ public class writingFrame extends javax.swing.JFrame {
     {
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         Position documentEnd = document.getEndPosition();
-        int i = 0;
+        int i = 2;
+        System.out.println("length = " + documentEnd.getOffset());
         
         while(i <= documentEnd.getOffset())
         {
-            System.out.println("i = " + i);
             Element e = document.getParagraphElement(i);
             String type = getParagraphType(i);
+            int end = e.getEndOffset() - 1;
+            String content = document.getText(i, end - i);
             
-            // Paren must always be enclosed with parenthesis.
-            if("Parenthetical".equals(type))
+            System.out.println(type + " i = " + i + " end = " + end + " --- " + content);
+
+            // Calculate number of lines
+            // We do it like we did in the 60s baby
+            // Get length of given paragraph
+            int lineWidth = 0;
+            switch(type)
             {
-                
+                case "Scene":
+                    lineWidth = sceneChar;
+                    break;
+            
+                case "Action":
+                    lineWidth = actionChar;
+                    break;
+
+                case "Character":
+                    lineWidth = characterChar;
+                    break;
+
+                case "Parenthetical":
+                    lineWidth = parenChar;
+                    break;
+
+                case "Dialogue":
+                    lineWidth = dialogueChar;
+                    break;
+
+                case "Transition":
+                    lineWidth = transitionChar;
+                    break;
             }
             
-            //
+            // Split paragraph into words
+            String[] words = content.split(" ");
+            
+            // March through words, subtracting length (plus spaces) from
+            int spaceLeft = lineWidth;
+            int totalLines = 1;
+            for(int j = 0; j < words.length; j++)
+            {
+                if(words[j].length() + 1 > spaceLeft)
+                {
+                    // Newline
+                    spaceLeft = lineWidth - words[j].length();
+                    totalLines++;
+                }
+                else
+                {
+                    spaceLeft -= words[j].length() + 1;
+                }
+            }
+            
+            
+            
+//            String script = textPane.getText();
+//            AttributedString text = new AttributedString(content);
+//            FontRenderContext frc = textPane.getFontMetrics(new Font("Courier New", Font.PLAIN, (int) fontSpinner.getValue())).getFontRenderContext();
+//            AttributedCharacterIterator charIt = text.getIterator();
+//            LineBreakMeasurer lineMeasurer = new LineBreakMeasurer(charIt, frc);
+//            
+//            System.out.println("font: " + new Font("Courier New", Font.PLAIN, (int) fontSpinner.getValue()));
+//            
+//            // Stupid and should be replaced
+//            int temp = script.indexOf("width: ", script.indexOf(type)) + 7;
+//            float formatWidth = Float.parseFloat(script.substring(temp, temp + 3)) * 0.75f;
+//            
+//            lineMeasurer.setPosition(charIt.getBeginIndex());
+//
+//            System.out.println(type + " i = " + i + " end = " + end + " --- " + content);
+//            
+//            int noLines = 0;
+//            while (lineMeasurer.getPosition() < charIt.getEndIndex()) 
+//            {
+//              lineMeasurer.nextLayout(formatWidth);
+//              noLines++;
+//            }
+
+            
+            
+            System.out.println("lines = " + totalLines);
+            i = end + 1;
         }
         
-        
+        return null;
     }
     
     
@@ -809,6 +895,14 @@ public class writingFrame extends javax.swing.JFrame {
     private static final int characterMargin = 12;
     private static final int parenMargin = 0;
     private static final int transitionMarginLeft = 45;
+    
+    // Constant values for how many characters go in a single line.
+    private static final int actionChar = 60;
+    private static final int dialogueChar = 37;
+    private static final int sceneChar = 60;
+    private static final int characterChar = 35;
+    private static final int parenChar = 20;
+    private static final int transitionChar = 15;
     
     
 
