@@ -1,5 +1,7 @@
 package com.mycompany.mywriter;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
 import java.awt.font.LineBreakMeasurer;
@@ -13,6 +15,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JViewport;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
@@ -47,10 +50,10 @@ public class writingFrame extends javax.swing.JFrame {
         initComponents();
         
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
-        document.setDocumentFilter(new capsFilter());
+        document.setDocumentFilter(new scriptFilter());
         textPane.setDocument(document);
         
-        String script = readHTMLtoString("D:\\NerdShit\\screenwritingSoftware\\myWriter\\src\\main\\java\\com\\mycompany\\mywriter\\realTestFile.html");
+        String script = readHTMLtoString("/home/mfalcucci/Desktop/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
         
         textPane.setText(script);
         
@@ -81,27 +84,11 @@ public class writingFrame extends javax.swing.JFrame {
         return html.toString();
     }
 
-    // Gets the type of paragraph at the given offset.
-    private String getParagraphType(int offset)
-    {
-        HTMLDocument document = (HTMLDocument) textPane.getDocument();
-        
-        // Stupid code snippit translation:
-        // In the document, get the paragraph at the offset, and get the class of that paragraph.
-        try
-        {
-            return document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
-        }
-        catch (NullPointerException ex)
-        {
-            // This can sometimes occur if there's no paragraph elements in the body text.
-            return null;
-        }
-    }
     
     
     
-    public class capsFilter extends DocumentFilter
+    
+    public class scriptFilter extends DocumentFilter
     {
         @Override
         public void insertString(DocumentFilter.FilterBypass fb, int offset, String string, AttributeSet attr) throws BadLocationException
@@ -109,7 +96,7 @@ public class writingFrame extends javax.swing.JFrame {
             System.out.println("Inserting");
 
             // Get type of paragraph being inserted into.
-            String type = getParagraphType(offset);
+            String type = Paragraph.getParagraphType(textPane, offset);
             
             // If the paragraph demands caps, capitalize the inserting string.
             if("Scene".equals(type) || "Character".equals(type) || "Transition".equals(type))
@@ -124,50 +111,46 @@ public class writingFrame extends javax.swing.JFrame {
         public void remove(DocumentFilter.FilterBypass fb, int offset, int len) throws BadLocationException
         {
             System.out.println("Removing " + offset + " " + len);
-            String type = getParagraphType(offset);
+            Paragraph para = new Paragraph(textPane, offset);
             
             // If we are in a parenthetical, we cannot remove the parenthesis.
             // We assume that the element starts and ends with parenthesis.
-            if("Parenthetical".equals(type))
+            if("Parenthetical".equals(para.type))
             {
                 HTMLDocument document = (HTMLDocument) textPane.getDocument();
-                Element e = document.getParagraphElement(offset);
-                int start = e.getStartOffset();
-                int end = e.getEndOffset() - 1;
                 
                 // Cases to consider
                 // Case 1: the entire parenthetical is selected.
-                if(start == offset && offset + len == end)
+                if(para.start == offset && offset + len == para.end)
                 {
                     // Remove the entire element.
-                    document.removeElement(e);
+                    document.removeElement(para.e);
                     return;
                 }
                 // Case 2: the parenthesis are empty.
-                else if(end - start == 2)
+                else if(para.end - para.start == 2)
                 {
                     // Remove the entire element.
-                    document.removeElement(e);
+                    document.removeElement(para.e);
                     return;
                 }
                 // Case 3: the opening parenthesis is selected.
-                else if(start == offset && len > 0)
+                else if(para.start == offset && len > 0)
                 {
                     // Remove everything but the opening parenthesis.
                     super.remove(fb, offset + 1, len - 1);
                     return;
                 }
                 // Case 4: the closing parenthesis is selected.
-                else if(offset + len >= end && len > 0)
+                else if(offset + len >= para.end && len > 0)
                 {
                     // Perform the removal. This will delete the closing parenthesis.
                     super.remove(fb, offset, len);
                     
                     // Add the parenthesis back in.
                     // Not sure how updating works, so just to be safe:
-                    e = document.getParagraphElement(start);
-                    end = e.getEndOffset() - 1;
-                    super.replace(fb, end, 0, ")", null);
+                    para = new Paragraph(document, para.start);
+                    super.replace(fb, para.end, 0, ")", null);
                     return;
                 }
             }
@@ -180,7 +163,7 @@ public class writingFrame extends javax.swing.JFrame {
         {
             System.out.println("Replacing");
             // Get type of paragraph being inserted into.
-            String type = getParagraphType(offset);
+            String type = Paragraph.getParagraphType(textPane, offset);
             
             // If the paragraph demands caps, capitalize the inserting string.
             if("Scene".equals(type) || "Character".equals(type) || "Transition".equals(type))
@@ -208,6 +191,7 @@ public class writingFrame extends javax.swing.JFrame {
         debug = new javax.swing.JButton();
         textPaneScrollPane = new javax.swing.JScrollPane();
         textPane = new javax.swing.JTextPane();
+        pageNumLabel = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -269,6 +253,11 @@ public class writingFrame extends javax.swing.JFrame {
                 textPaneCaretUpdate(evt);
             }
         });
+        textPane.addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentMoved(java.awt.event.ComponentEvent evt) {
+                onScroll(evt);
+            }
+        });
         textPane.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 textPaneKeyPressed(evt);
@@ -279,13 +268,19 @@ public class writingFrame extends javax.swing.JFrame {
         });
         textPaneScrollPane.setViewportView(textPane);
 
+        pageNumLabel.setText("jLabel1");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(textPaneScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 715, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(textPaneScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 715, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(pageNumLabel)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
@@ -294,9 +289,12 @@ public class writingFrame extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(textPaneScrollPane, javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(toolPanel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(toolPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(pageNumLabel)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(textPaneScrollPane)))
                 .addContainerGap())
         );
 
@@ -309,7 +307,7 @@ public class writingFrame extends javax.swing.JFrame {
 
     // When the caret is moved, update the typeSelecter to reflect the type of text selected.
     private void textPaneCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_textPaneCaretUpdate
-        String target = getParagraphType(textPane.getCaretPosition());
+        String target = Paragraph.getParagraphType(textPane, textPane.getCaretPosition());
         
         if(target == null)
         {
@@ -326,6 +324,16 @@ public class writingFrame extends javax.swing.JFrame {
             return;
         }
         
+//        if(target.equals("PageNumber"))
+//        {
+//            // Under no circumstance do we want to have a page number selected.
+//            // See if we are on the right side of the page number paragraph.
+//            if(Paragraph.getParagraphType(textPane, textPane.getCaretPosition()+1).equals("PageNumber"))
+//            {
+//                
+//            }
+//        }
+        
         // Save previous type for later.
         String oldType = typeSelect.getSelectedValue();
         
@@ -340,31 +348,37 @@ public class writingFrame extends javax.swing.JFrame {
         if("Parenthetical".equals(target))
         {
             int offset = textPane.getCaretPosition();
-            HTMLDocument document = (HTMLDocument) textPane.getDocument();
-            Element e = document.getParagraphElement(offset);
-            int start = e.getStartOffset();
-            int end = e.getEndOffset() - 1;
+            Paragraph para;
+            try 
+            {
+                para = new Paragraph(textPane, offset);
+            } 
+            catch (BadLocationException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+                return;
+            }
             
             // Case 1: Entering the parenthetical from the left.
-            if(offset == start && !"Parenthetical".equals(oldType))
+            if(offset == para.start && !"Parenthetical".equals(oldType))
                 textPane.setCaretPosition(offset + 1);
             // Case 2: Exiting the parenthetical from the left.
-            else if(offset == start && "Parenthetical".equals(oldType))
+            else if(offset == para.start && "Parenthetical".equals(oldType))
             {
                 // Edge case: if we're entering from another parenthetical element, it looks identical to an exit. In this case, do nothing.
-                if("Parenthetical".equals(getParagraphType(offset - 1)))
+                if("Parenthetical".equals(Paragraph.getParagraphType(textPane, offset - 1)))
                     return;
                 
                 textPane.setCaretPosition(offset - 1);
             }
             // Case 3: Entering the parenthetical from right.
-            else if(offset == end && !"Parenthetical".equals(oldType))
+            else if(offset == para.end && !"Parenthetical".equals(oldType))
                 textPane.setCaretPosition(offset - 1);
             // Case 4: Exiting the parenthetical from right.
-            else if(offset == end && "Parenthetical".equals(oldType))
+            else if(offset == para.end && "Parenthetical".equals(oldType))
             {
                 // Edge case: if we're entering from another parenthetical element, it looks identical to an exit. In this case, do nothing.
-                if("Parenthetical".equals(getParagraphType(offset + 2)))
+                if("Parenthetical".equals(Paragraph.getParagraphType(textPane, offset + 2)))
                     return;
                 
                 textPane.setCaretPosition(offset + 1);
@@ -469,6 +483,30 @@ public class writingFrame extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_debugActionPerformed
 
+    private void onScroll(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_onScroll
+        JViewport viewport = textPaneScrollPane.getViewport();
+        Point startPoint = viewport.getViewPosition();
+        int offset = textPane.viewToModel(startPoint);
+        
+        // Find nearest page break going backwards.
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        while(offset > 2 && !document.getParagraphElement(offset).getName().equals("p-implied"))
+            offset -= 1;
+        
+        if(offset == 2)
+            pageNumLabel.setText("Page 1");
+        else
+        {
+            System.out.println(document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.NAME).toString());
+
+
+
+            // Current offset is a page break, get its element ID which will be the page number.
+            String pageNum = document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.ID).toString();
+            pageNumLabel.setText("Page " + pageNum);
+        }
+    }//GEN-LAST:event_onScroll
+
     /**
      * @param args the command line arguments
      */
@@ -523,8 +561,8 @@ public class writingFrame extends javax.swing.JFrame {
 
         // Set the margins for action lines.
         // Action lines run the full length of the margins.
-        width = fontWidth * actionWidth;
-        left = fontWidth * actionMargin;
+        width = fontWidth * Paragraph.actionWidth;
+        left = fontWidth * Paragraph.actionMargin;
         
         regex = "Action \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Action { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
@@ -532,43 +570,51 @@ public class writingFrame extends javax.swing.JFrame {
         
         // Set the margins for the dialogue lines.
         // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        width = fontWidth * dialogueWidth;
-        left = fontWidth * dialogueMargin;
+        width = fontWidth * Paragraph.dialogueWidth;
+        left = fontWidth * Paragraph.dialogueMargin;
         
         regex = "Dialogue \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Dialogue { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         // Set the margins for the scene lines.
-        width = fontWidth * sceneWidth;
-        left = fontWidth * sceneMargin;
+        width = fontWidth * Paragraph.sceneWidth;
+        left = fontWidth * Paragraph.sceneMargin;
         
         regex = "Scene \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Scene { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         // Set the margins for the character lines.
-        width = fontWidth * characterWidth;
-        left = fontWidth * characterMargin;
+        width = fontWidth * Paragraph.characterWidth;
+        left = fontWidth * Paragraph.characterMargin;
         
         regex = "Character \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Character { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         // Set the margins for the parenthesis lines.
-        width = fontWidth * parenWidth;
-        left = fontWidth * parenMargin;
+        width = fontWidth * Paragraph.parenWidth;
+        left = fontWidth * Paragraph.parenMargin;
         
         regex = "Parenthetical \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Parenthetical { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         // Set the margins for the parenthesis lines.
-        width = fontWidth * transitionWidth;
-        left = fontWidth * transitionMarginLeft;
+        width = fontWidth * Paragraph.transitionWidth;
+        left = fontWidth * Paragraph.transitionMarginLeft;
         
         regex = "Transition \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
         replace = "Transition { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
+        script[0] = script[0].replaceAll(regex, replace);
+        
+        // Set the margins for the page numbers.
+        width = fontWidth * Paragraph.pageNumberWidth;
+        left = fontWidth * Paragraph.pageNumberMarginLeft;
+        
+        regex = "PageNumber \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
+        replace = "PageNumber { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
         script[0] = script[0].replaceAll(regex, replace);
         
         
@@ -774,70 +820,50 @@ public class writingFrame extends javax.swing.JFrame {
     }
     
     
+    
     // March through entire script, and make sure certain factors are always correct.
     // Parentheticals should always have parenthesis. 
     // Page breaks should be at 1 page intervals
     // Returns a list of Scenes.
-    
     private ArrayList<Scene> maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException
     {
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         Position documentEnd = document.getEndPosition();
+        int linesLeft = 0; // Lines per page isn't a hard and fast rule irl. We assign a value only for computing.
+        
         int i = 2;
         System.out.println("length = " + documentEnd.getOffset());
-        
-        while(i <= documentEnd.getOffset())
+        while(i < documentEnd.getOffset())
         {
-            Element e = document.getParagraphElement(i);
-            String type = getParagraphType(i);
-            int end = e.getEndOffset() - 1;
-            String content = document.getText(i, end - i);
-            
-            System.out.println(type + " i = " + i + " end = " + end + " --- " + content);
-
-            // Calculate number of lines
-            // We do it like we did in the 60s baby
-            // Get length of given paragraph
-            int lineWidth = 0;
-            switch(type)
+            if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
-                case "Scene":
-                    lineWidth = sceneChar;
-                    break;
-            
-                case "Action":
-                    lineWidth = actionChar;
-                    break;
-
-                case "Character":
-                    lineWidth = characterChar;
-                    break;
-
-                case "Parenthetical":
-                    lineWidth = parenChar;
-                    break;
-
-                case "Dialogue":
-                    lineWidth = dialogueChar;
-                    break;
-
-                case "Transition":
-                    lineWidth = transitionChar;
-                    break;
+                // Current element is a page seperator.
+                // For now, skip it.
+                i += 1;
+                linesLeft = 0;
+                continue;
             }
             
+            Paragraph para = new Paragraph(document, i);
+            
+            System.out.println(para.type + " i = " + i + " end = " + para.end + " --- " + para.content);
+
+            // Calculate number of lines using greedy word wrapping.
+            // Get length of given paragraph.
+            int[] lineWidth = para.getTypeChar(para.type);
+            
             // Split paragraph into words
-            String[] words = content.split(" ");
+            String[] words = para.content.split("[ -]");
             
             // March through words, subtracting length (plus spaces) from
-            int spaceLeft = lineWidth;
-            int totalLines = 1;
+            int spaceLeft = lineWidth[0];
+            int totalLines = 1 + lineWidth[1];
             for(int j = 0; j < words.length; j++)
             {
                 if(words[j].length() + 1 > spaceLeft)
                 {
                     // Newline
-                    spaceLeft = lineWidth - words[j].length();
+                    spaceLeft = lineWidth[0] - words[j].length();
                     totalLines++;
                 }
                 else
@@ -845,6 +871,21 @@ public class writingFrame extends javax.swing.JFrame {
                     spaceLeft -= words[j].length() + 1;
                 }
             }
+            
+            // Get element line count, subtract from lines left
+            // If lines left goes into negative, the elements (and connecting elements)
+            // need to go on a new page.
+            // Insert a spacer (to fill the linesLeft and a line seperator)
+            // Reset lines left
+            
+            
+            
+            // Script invariables:
+            // ** Parentheticals must always have parenthesis
+            // ** Slug, transition, and character lines must always be capped
+            // ** A spacer is always followed by a line seperator
+            // ** A line seperator is always on the final line
+  
             
             
             
@@ -873,36 +914,16 @@ public class writingFrame extends javax.swing.JFrame {
 
             
             
-            System.out.println("lines = " + totalLines);
-            i = end + 1;
+            i = para.end + 1;
+            linesLeft += totalLines;
+            System.out.println("pLines = " + totalLines + "   aLines = " + linesLeft);
         }
         
         return null;
     }
     
     
-    // Constant values for screenplay formatting. Values are given in points.
-    private static final int actionWidth = 60;
-    private static final int dialogueWidth = 43;
-    private static final int sceneWidth = 60;
-    private static final int characterWidth = 35;
-    private static final int parenWidth = 20;
-    private static final int transitionWidth = 60;
     
-    private static final int actionMargin = 0;
-    private static final int dialogueMargin = 6;
-    private static final int sceneMargin = 0;
-    private static final int characterMargin = 12;
-    private static final int parenMargin = 0;
-    private static final int transitionMarginLeft = 45;
-    
-    // Constant values for how many characters go in a single line.
-    private static final int actionChar = 60;
-    private static final int dialogueChar = 37;
-    private static final int sceneChar = 60;
-    private static final int characterChar = 35;
-    private static final int parenChar = 20;
-    private static final int transitionChar = 15;
     
     
 
@@ -910,6 +931,7 @@ public class writingFrame extends javax.swing.JFrame {
     private javax.swing.JButton debug;
     private javax.swing.JSpinner fontSpinner;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel pageNumLabel;
     private javax.swing.JTextPane textPane;
     private javax.swing.JScrollPane textPaneScrollPane;
     private javax.swing.JPanel toolPanel;
