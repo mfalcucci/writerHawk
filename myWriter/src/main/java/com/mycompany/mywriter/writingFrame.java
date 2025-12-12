@@ -64,6 +64,11 @@ public class writingFrame extends javax.swing.JFrame {
         resizeTextArea();
         
         pageNumLabel.setText("Page 1");
+        
+        
+        
+        Element e = document.getElement(String.valueOf("3"));
+        System.out.println(e.getAttributes().getAttribute("data-spacer").toString());
     }
     
     private String readHTMLtoString(String filename)
