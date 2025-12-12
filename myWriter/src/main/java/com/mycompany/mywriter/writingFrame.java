@@ -62,6 +62,8 @@ public class writingFrame extends javax.swing.JFrame {
         typeSelectFlag = false;
         
         resizeTextArea();
+        
+        pageNumLabel.setText("Page 1");
     }
     
     private String readHTMLtoString(String filename)
@@ -484,27 +486,56 @@ public class writingFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_debugActionPerformed
 
     private void onScroll(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_onScroll
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
         JViewport viewport = textPaneScrollPane.getViewport();
         Point startPoint = viewport.getViewPosition();
         int offset = textPane.viewToModel(startPoint);
         
-        // Find nearest page break going backwards.
-        HTMLDocument document = (HTMLDocument) textPane.getDocument();
-        while(offset > 2 && !document.getParagraphElement(offset).getName().equals("p-implied"))
-            offset -= 1;
-        
-        if(offset == 2)
-            pageNumLabel.setText("Page 1");
-        else
+        // Find the greatest pageBreak offset without going over offset.
+        int page = 2;
+        Element pageBreak = document.getElement(String.valueOf(page));
+        while(pageBreak != null)
         {
-            System.out.println(document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.NAME).toString());
-
-
-
-            // Current offset is a page break, get its element ID which will be the page number.
-            String pageNum = document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.ID).toString();
-            pageNumLabel.setText("Page " + pageNum);
+            if(pageBreak.getStartOffset() < offset)
+            {
+                page++;
+                pageBreak = document.getElement(String.valueOf(page));
+            }
+            else
+            {
+                // The current page is past the offset. Go back one.
+                page--;
+                break;
+            }
         }
+        
+        // If we're on the last page, page will be one too high. Correct this.
+        if(pageBreak == null)
+            page--;
+        
+        pageNumLabel.setText("Page " + page);
+        
+        
+        
+        
+        
+//        // Find nearest page break going backwards.
+//        
+//        while(offset > 2 && !document.getParagraphElement(offset).getName().equals("p-implied"))
+//            offset -= 1;
+//        
+//        if(offset == 2)
+//            pageNumLabel.setText("Page 1");
+//        else
+//        {
+//            System.out.println(document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.NAME).toString());
+//
+//
+//
+//            // Current offset is a page break, get its element ID which will be the page number.
+//            String pageNum = document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.ID).toString();
+//            pageNumLabel.setText("Page " + pageNum);
+//        }
     }//GEN-LAST:event_onScroll
 
     /**

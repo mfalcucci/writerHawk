@@ -22,7 +22,7 @@ public class MyWriter {
 /////// Minimum required functionality still needing adding ////////////
 
 // Page seperations
-// *** Page counts
+// *** Need to be created and sized dynamically
 
 // Saving function
 
