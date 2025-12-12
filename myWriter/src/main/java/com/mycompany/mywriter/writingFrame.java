@@ -514,28 +514,6 @@ public class writingFrame extends javax.swing.JFrame {
             page--;
         
         pageNumLabel.setText("Page " + page);
-        
-        
-        
-        
-        
-//        // Find nearest page break going backwards.
-//        
-//        while(offset > 2 && !document.getParagraphElement(offset).getName().equals("p-implied"))
-//            offset -= 1;
-//        
-//        if(offset == 2)
-//            pageNumLabel.setText("Page 1");
-//        else
-//        {
-//            System.out.println(document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.NAME).toString());
-//
-//
-//
-//            // Current offset is a page break, get its element ID which will be the page number.
-//            String pageNum = document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.ID).toString();
-//            pageNumLabel.setText("Page " + pageNum);
-//        }
     }//GEN-LAST:event_onScroll
 
     /**
