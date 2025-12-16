@@ -42,6 +42,9 @@ public class writingFrame extends javax.swing.JFrame {
     // Note: this variable should ONLY be read by the typeSelect listener. Otherwise, it may hold an incorrect value.
     String prevType = "";
     
+    // Lines per page isn't a hard and fast rule irl. We assign a value only for computing.
+    private final int linesPerPage = 54;
+    
     
     /**
      * Creates new form writingFrame
@@ -62,13 +65,17 @@ public class writingFrame extends javax.swing.JFrame {
         typeSelectFlag = false;
         
         resizeTextArea();
+        try {
+            maintainScriptInvariables(null);
+        } catch (BadLocationException ex) {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IOException ex) {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        }
         
         pageNumLabel.setText("Page 1");
         
         
-        
-        Element e = document.getElement(String.valueOf("3"));
-        System.out.println(e.getAttributes().getAttribute("data-spacer").toString());
     }
     
     private String readHTMLtoString(String filename)
@@ -112,6 +119,15 @@ public class writingFrame extends javax.swing.JFrame {
             }
             else
                 super.insertString(fb, offset, string, attr);
+            
+            try 
+            {
+                maintainScriptInvariables(fb);
+            } 
+            catch (IOException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
         
         @Override
@@ -163,10 +179,19 @@ public class writingFrame extends javax.swing.JFrame {
             }
             
             super.remove(fb, offset, len);
+            
+            try 
+            {
+                maintainScriptInvariables(fb);
+            } 
+            catch (IOException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
         
         @Override
-        public void replace(DocumentFilter.FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException 
+        public void replace(DocumentFilter.FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException
         {
             System.out.println("Replacing");
             // Get type of paragraph being inserted into.
@@ -179,6 +204,15 @@ public class writingFrame extends javax.swing.JFrame {
             }
             else
                 super.replace(fb, offset, length, text, attrs);
+            
+            try 
+            {
+                maintainScriptInvariables(fb);
+            } 
+            catch (IOException ex) 
+            {
+                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
     }
     
@@ -483,11 +517,11 @@ public class writingFrame extends javax.swing.JFrame {
 
     private void debugActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugActionPerformed
         System.out.println("Debug!\n" + textPane.getText());
-        try {
-            maintainScriptInvariables(null);
-        } catch (BadLocationException ex) {
-            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-        }
+//        try {
+//            maintainScriptInvariables(null);
+//        } catch (BadLocationException ex) {
+//            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+//        }
     }//GEN-LAST:event_debugActionPerformed
 
     private void onScroll(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_onScroll
@@ -560,7 +594,6 @@ public class writingFrame extends javax.swing.JFrame {
     // This means changing both the font size and the margins.
     private void resizeTextArea()
     {
-        System.out.println("Resize!");
         System.out.println(textPane.getText());
         
         int fontSize = (int) fontSpinner.getValue();
@@ -634,8 +667,6 @@ public class writingFrame extends javax.swing.JFrame {
         
         // Reattach head before returning.
         textPane.setText(script[0] + "</head>" + script[1]);
-        
-        System.out.println(textPane.getText());
     }
     
     // Cycle the type being selected based on what is currently selected.
@@ -839,37 +870,55 @@ public class writingFrame extends javax.swing.JFrame {
     // Parentheticals should always have parenthesis. 
     // Page breaks should be at 1 page intervals
     // Returns a list of Scenes.
-    private ArrayList<Scene> maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException
+    private ArrayList<Scene> maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException, IOException
     {
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         Position documentEnd = document.getEndPosition();
-        int linesLeft = 0; // Lines per page isn't a hard and fast rule irl. We assign a value only for computing.
+        int linesLeft = linesPerPage;
         
+        int pageCount = 2;
         int i = 2;
-        System.out.println("length = " + documentEnd.getOffset());
+        Paragraph para = new Paragraph(document, i);
+        
+        // Edge case: there is something before the first page break; which there shouldn't be.
+        try
+        {
+            if(para.e.getAttributes().getAttribute("ID").toString().equals("1"))
+                // If the first element in the document is the first page break, all's well.
+                i = para.end + 1;
+            else
+            {
+                document.insertBeforeStart(para.e, "<hr ID=\"1\"");
+                i = document.getParagraphElement(i).getEndOffset() + 1;
+            }
+        }
+        catch(NullPointerException ex)
+        {
+            // If the first element isn't even a page break, make sure it is.
+            document.insertBeforeStart(para.e, "<hr ID=\"1\"");
+            i = document.getParagraphElement(i).getEndOffset() + 1;
+        }
+        
+       
         while(i < documentEnd.getOffset())
         {
+            System.out.println("linesLeft = " + linesLeft);
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
-                // Current element is a page seperator.
-                // For now, skip it.
-                i += 1;
-                linesLeft = 0;
+                document.removeElement(document.getParagraphElement(i));
                 continue;
             }
             
-            Paragraph para = new Paragraph(document, i);
-            
-            System.out.println(para.type + " i = " + i + " end = " + para.end + " --- " + para.content);
-
             // Calculate number of lines using greedy word wrapping.
             // Get length of given paragraph.
+            para = new Paragraph(document, i);
             int[] lineWidth = para.getTypeChar(para.type);
             
-            // Split paragraph into words
+            // Split paragraph into words.
             String[] words = para.content.split("[ -]");
             
-            // March through words, subtracting length (plus spaces) from
+            // Get the total number of lines the paragraph consists of.
+            // Calculate word wrapping manually by marching through each word.
             int spaceLeft = lineWidth[0];
             int totalLines = 1 + lineWidth[1];
             for(int j = 0; j < words.length; j++)
@@ -886,6 +935,38 @@ public class writingFrame extends javax.swing.JFrame {
                 }
             }
             
+            
+            if(linesLeft - totalLines < 0)
+            {
+                System.out.println("Page break!");
+                // This page cannot fit this paragraph.
+                // Either split the paragraph in two, or shift the entire
+                // paragraph and connecting elements to the next page.
+                
+                // Insert the page break.
+                document.insertBeforeStart(para.e, "<hr ID=\"" + pageCount + "\" data-spacer=\"" + linesLeft + "\"/>");
+                
+                // Prepare for next loop.
+                pageCount++;
+                linesLeft = linesPerPage - totalLines;
+            }
+            else
+            {
+                linesLeft -= totalLines;
+            }
+            
+            i = para.end + 1;
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             // Get element line count, subtract from lines left
             // If lines left goes into negative, the elements (and connecting elements)
             // need to go on a new page.
@@ -899,38 +980,10 @@ public class writingFrame extends javax.swing.JFrame {
             // ** Slug, transition, and character lines must always be capped
             // ** A spacer is always followed by a line seperator
             // ** A line seperator is always on the final line
-  
-            
-            
-            
-//            String script = textPane.getText();
-//            AttributedString text = new AttributedString(content);
-//            FontRenderContext frc = textPane.getFontMetrics(new Font("Courier New", Font.PLAIN, (int) fontSpinner.getValue())).getFontRenderContext();
-//            AttributedCharacterIterator charIt = text.getIterator();
-//            LineBreakMeasurer lineMeasurer = new LineBreakMeasurer(charIt, frc);
-//            
-//            System.out.println("font: " + new Font("Courier New", Font.PLAIN, (int) fontSpinner.getValue()));
-//            
-//            // Stupid and should be replaced
-//            int temp = script.indexOf("width: ", script.indexOf(type)) + 7;
-//            float formatWidth = Float.parseFloat(script.substring(temp, temp + 3)) * 0.75f;
-//            
-//            lineMeasurer.setPosition(charIt.getBeginIndex());
-//
-//            System.out.println(type + " i = " + i + " end = " + end + " --- " + content);
-//            
-//            int noLines = 0;
-//            while (lineMeasurer.getPosition() < charIt.getEndIndex()) 
-//            {
-//              lineMeasurer.nextLayout(formatWidth);
-//              noLines++;
-//            }
 
             
             
-            i = para.end + 1;
-            linesLeft += totalLines;
-            System.out.println("pLines = " + totalLines + "   aLines = " + linesLeft);
+            
         }
         
         return null;
