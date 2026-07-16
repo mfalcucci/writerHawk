@@ -23,6 +23,8 @@ import javax.swing.text.Element;
 import javax.swing.text.Position;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
+import javax.swing.text.html.HTMLEditorKit;
+import javax.swing.text.html.StyleSheet;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -53,16 +55,99 @@ public class writingFrame extends javax.swing.JFrame {
         initComponents();
         
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        HTMLEditorKit.Parser shit = document.getParser();
+        
+        StyleSheet fuck = new StyleSheet();
+//<editor-fold defaultstate="collapsed" desc="StyleSheet instantiation">
+        fuck.addRule("""
+                     <style>
+                                 .Action
+                                 {
+                                     width: 420pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     text-align:left;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                                 
+                                 .Dialogue
+                                 {
+                                     width: 259pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     margin-top: 0pt;
+                                     text-align:left;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                                 
+                                 .Scene
+                                 {
+                                     width: 259pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     text-align:left;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                                 
+                                 .Character
+                                 {
+                                     width: 259pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     margin-bottom: 0pt;
+                                     text-align:left;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                                 
+                                 .Parenthetical
+                                 {
+                                     width: 259pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     margin-bottom: 0pt;
+                                     margin-top: 0pt;
+                                     text-align:left;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                                 
+                                 .Transition
+                                 {
+                                     width: 259pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     text-align:right;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                                 .PageNumber
+                                 {
+                                     width: 259pt;
+                                     font-size:12pt;
+                                     margin-left: 0pt;
+                                     text-align:right;
+                                     font-family:'Courier New';
+                                     word-wrap: break-word;
+                                 }
+                             </style>""");
+//</editor-fold>
+        
+        document = new HTMLDocument(fuck);
         document.setDocumentFilter(new scriptFilter());
+        document.setParser(shit);
         textPane.setDocument(document);
         
-        String script = readHTMLtoString("/home/mfalcucci/Desktop/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
-        
+        String script = readHTMLtoString("D:/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
         textPane.setText(script);
         
         typeSelectFlag = true;
         typeSelect.setSelectedValue("Scene", true);
         typeSelectFlag = false;
+        
         
         resizeTextArea();
         try {
@@ -793,14 +878,25 @@ public class writingFrame extends javax.swing.JFrame {
         // This will trigger typeSelectListener.
         textPane.setCaretPosition(offset + 1);
     }
+//    
+//    // Parentheticals have weird edge cases with grabbing their content, this method deals with them.
+//    // Returns all the content, excluding the parenthesis, to the right of the offset, and removes said content from the parenthetical.
+//    private String insertNewElementParenHelper(HTMLDocument document, Element e, int offset, int start, int end)
+//    {
+//        String content = "";
+//        end = end - 1; // Small corrective factor, this places 'end' right after the last parenthesis.
+//        // If we're right at the start of the element, we 
+//        // Put the caret at the start of the new element.
+//        // This will trigger typeSelectListener.
+//        textPane.setCaretPosition(offset + 1);
+//    }
     
     // Parentheticals have weird edge cases with grabbing their content, this method deals with them.
     // Returns all the content, excluding the parenthesis, to the right of the offset, and removes said content from the parenthetical.
     private String insertNewElementParenHelper(HTMLDocument document, Element e, int offset, int start, int end)
     {
         String content = "";
-        end = end - 1; // Small corrective factor, this places 'end' right after the last parenthesis.
-        // If we're right at the start of the element, we want the whole element.
+        end = end - 1; // Small corrective factor, this pwant the whole element.
         if(offset == start || offset == start + 1)
         {
             // Get the element's entire contents.
@@ -900,9 +996,10 @@ public class writingFrame extends javax.swing.JFrame {
         }
         
        
-        while(i < documentEnd.getOffset())
+        while(i < documentEnd.getOffset() - 1)
         {
             System.out.println("linesLeft = " + linesLeft);
+            System.out.println(i + ", " + documentEnd.getOffset());
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
                 document.removeElement(document.getParagraphElement(i));
