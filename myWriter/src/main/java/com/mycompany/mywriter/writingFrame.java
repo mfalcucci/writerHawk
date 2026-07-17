@@ -60,7 +60,6 @@ public class writingFrame extends javax.swing.JFrame {
         StyleSheet fuck = new StyleSheet();
 //<editor-fold defaultstate="collapsed" desc="StyleSheet instantiation">
         fuck.addRule("""
-                     <style>
                                  .Action
                                  {
                                      width: 420pt;
@@ -132,8 +131,7 @@ public class writingFrame extends javax.swing.JFrame {
                                      text-align:right;
                                      font-family:'Courier New';
                                      word-wrap: break-word;
-                                 }
-                             </style>""");
+                                 }""");
 //</editor-fold>
         
         document = new HTMLDocument(fuck);
