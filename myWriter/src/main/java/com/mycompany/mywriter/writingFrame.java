@@ -54,100 +54,25 @@ public class writingFrame extends javax.swing.JFrame {
     public writingFrame() {
         initComponents();
         
+        //BigBertha Test File
+        //String script = readHTMLtoString("D:/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
+
+        //SonOfClunker Test File
+        String script = readHTMLtoString("C:/Users/thesu/OneDrive/Desktop/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
+        
+        // I really should add a proper file select system...
+        
+        // Jank system to add correct style to ducment; will improve later.
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
-        HTMLEditorKit.Parser shit = document.getParser();
-        
-        StyleSheet fuck = new StyleSheet();
-//<editor-fold defaultstate="collapsed" desc="StyleSheet instantiation">
-        fuck.addRule("""
-                                 .Action
-                                 {
-                                     width: 420pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     text-align:left;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }
-                                 
-                                 .Dialogue
-                                 {
-                                     width: 259pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     margin-top: 0pt;
-                                     text-align:left;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }
-                                 
-                                 .Scene
-                                 {
-                                     width: 259pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     text-align:left;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }
-                                 
-                                 .Character
-                                 {
-                                     width: 259pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     margin-bottom: 0pt;
-                                     text-align:left;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }
-                                 
-                                 .Parenthetical
-                                 {
-                                     width: 259pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     margin-bottom: 0pt;
-                                     margin-top: 0pt;
-                                     text-align:left;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }
-                                 
-                                 .Transition
-                                 {
-                                     width: 259pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     text-align:right;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }
-                                 .PageNumber
-                                 {
-                                     width: 259pt;
-                                     font-size:12pt;
-                                     margin-left: 0pt;
-                                     text-align:right;
-                                     font-family:'Courier New';
-                                     word-wrap: break-word;
-                                 }""");
-//</editor-fold>
-        
-        document = new HTMLDocument(fuck);
         document.setDocumentFilter(new scriptFilter());
-        document.setParser(shit);
         textPane.setDocument(document);
-        
-        String script = readHTMLtoString("D:/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
+        resizeTextArea();
         textPane.setText(script);
         
         typeSelectFlag = true;
         typeSelect.setSelectedValue("Scene", true);
         typeSelectFlag = false;
         
-        
-        resizeTextArea();
         try {
             maintainScriptInvariables(null);
         } catch (BadLocationException ex) {
@@ -599,7 +524,9 @@ public class writingFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_textPaneKeyPressed
 
     private void debugActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugActionPerformed
-        System.out.println("Debug!\n" + textPane.getText());
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        System.out.println("Debug!");
+        System.out.println(textPane.getText());
 //        try {
 //            maintainScriptInvariables(null);
 //        } catch (BadLocationException ex) {
@@ -676,6 +603,84 @@ public class writingFrame extends javax.swing.JFrame {
     // Resize the HTML text so that it reflects the new font size.
     // This means changing both the font size and the margins.
     private void resizeTextArea()
+    {
+        int fontSize = (int) fontSpinner.getValue();
+        int fontWidth = (int) Math.round(fontSize * 0.6); // 0.6 value derived via black magic.
+        
+        // Set the margins for action lines.
+        // Action lines run the full length of the margins.
+        String action = ".Action { width: " + fontWidth * Paragraph.actionWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.actionMargin + "pt; "
+                + "margin-left: 0pt; "
+                + "text-align:left; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        // Set the margins for the dialogue lines.
+        // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
+        String dialogue = ".Dialogue { width: " + fontWidth * Paragraph.dialogueWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.dialogueMargin + "pt; "
+                + "margin-top: 0pt;"
+                + "text-align:left; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        // Set the margins for the scene lines.
+        String scene = ".Scene { width: " + fontWidth * Paragraph.sceneWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.sceneMargin + "pt; "
+                + "text-align:left; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        // Set the margins for the character lines.
+        String character = ".Character { width: " + fontWidth * Paragraph.characterWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.characterMargin + "pt; "
+                + "margin-bottom: 0pt; "
+                + "text-align:left; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        // Set the margins for the parenthesis lines.
+        String paren = ".Parenthetical { width: " + fontWidth * Paragraph.parenWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.parenMargin + "pt; "
+                + "margin-bottom: 0pt; "
+                + "margin-top: 0pt; "
+                + "text-align:left; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        // Set the margins for the transition lines.
+        String trans = ".Transition { width: " + fontWidth * Paragraph.transitionWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.transitionMarginLeft + "pt; "
+                + "text-align:right; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        // Set the margins for the page numbers.
+        String pageNum = ".PageNumber { width: " + fontWidth * Paragraph.pageNumberWidth + "pt; "
+                + "font-size: " + fontSize + "pt; "
+                + "margin-left: " + fontWidth * Paragraph.pageNumberMarginLeft + "pt; "
+                + "text-align:right; "
+                + "font-family:'Courier New'; "
+                + "word-wrap: break-word; } ";
+        
+        
+        // Add new styles to document.
+        // textPane document needs to be HTMLDocument, hence wonky casting.
+        HTMLDocument document = (HTMLDocument) textPane.getDocument();
+        document.getStyleSheet().addRule(action + dialogue + scene + character + paren + trans + pageNum);
+        return;
+    }
+    
+    // Resize the HTML text so that it reflects the new font size.
+    // This means changing both the font size and the margins.
+    private void resizeTextArea_LEGACY()
     {
         System.out.println(textPane.getText());
         
@@ -996,8 +1001,8 @@ public class writingFrame extends javax.swing.JFrame {
        
         while(i < documentEnd.getOffset() - 1)
         {
-            System.out.println("linesLeft = " + linesLeft);
-            System.out.println(i + ", " + documentEnd.getOffset());
+            //System.out.println("linesLeft = " + linesLeft);
+            //System.out.println(i + ", " + documentEnd.getOffset());
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
                 document.removeElement(document.getParagraphElement(i));
