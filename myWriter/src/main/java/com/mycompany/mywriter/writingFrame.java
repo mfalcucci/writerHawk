@@ -1,4 +1,5 @@
 package com.mycompany.mywriter;
+import com.itextpdf.html2pdf.HtmlConverter;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Point;
@@ -55,10 +56,10 @@ public class writingFrame extends javax.swing.JFrame {
         initComponents();
         
         //BigBertha Test File
-        //String script = readHTMLtoString("D:/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
+        String script = readHTMLtoString("D:/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
 
         //SonOfClunker Test File
-        String script = readHTMLtoString("C:/Users/thesu/OneDrive/Desktop/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
+        //String script = readHTMLtoString("C:/Users/thesu/OneDrive/Desktop/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
         
         // I really should add a proper file select system...
         
@@ -73,11 +74,23 @@ public class writingFrame extends javax.swing.JFrame {
         typeSelect.setSelectedValue("Scene", true);
         typeSelectFlag = false;
         
-        try {
+        try 
+        {
             maintainScriptInvariables(null);
-        } catch (BadLocationException ex) {
+        } 
+        catch (BadLocationException ex) 
+        {
             Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
+        } catch (IOException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+        try 
+        {
+            exportToPDF();
+        } catch (FileNotFoundException ex) 
+        {
             Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
         }
         
@@ -256,7 +269,7 @@ public class writingFrame extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(typeSelect);
 
-        fontSpinner.setValue(16);
+        fontSpinner.setValue(12);
         fontSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 fontSpinnerStateChanged(evt);
@@ -609,73 +622,84 @@ public class writingFrame extends javax.swing.JFrame {
         
         // Set the margins for action lines.
         // Action lines run the full length of the margins.
-        String action = ".Action { width: " + fontWidth * Paragraph.actionWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.actionMargin + "pt; "
-                + "margin-left: 0pt; "
-                + "text-align:left; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String action = ".Action { width: " + fontWidth * Paragraph.actionWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.actionMargin + "pt;\n"
+                + "margin-left: 0pt;\n"
+                + "text-align:left;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
         // Set the margins for the dialogue lines.
         // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        String dialogue = ".Dialogue { width: " + fontWidth * Paragraph.dialogueWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.dialogueMargin + "pt; "
-                + "margin-top: 0pt;"
-                + "text-align:left; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String dialogue = ".Dialogue { width: " + fontWidth * Paragraph.dialogueWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.dialogueMargin + "pt;\n"
+                + "margin-top: 0pt;\n"
+                + "text-align:left;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
         // Set the margins for the scene lines.
-        String scene = ".Scene { width: " + fontWidth * Paragraph.sceneWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.sceneMargin + "pt; "
-                + "text-align:left; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String scene = ".Scene { width: " + fontWidth * Paragraph.sceneWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.sceneMargin + "pt;\n"
+                + "text-align:left;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
         // Set the margins for the character lines.
-        String character = ".Character { width: " + fontWidth * Paragraph.characterWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.characterMargin + "pt; "
-                + "margin-bottom: 0pt; "
-                + "text-align:left; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String character = ".Character { width: " + fontWidth * Paragraph.characterWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.characterMargin + "pt;\n"
+                + "margin-bottom: 0pt;\n"
+                + "text-align:left;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
         // Set the margins for the parenthesis lines.
-        String paren = ".Parenthetical { width: " + fontWidth * Paragraph.parenWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.parenMargin + "pt; "
-                + "margin-bottom: 0pt; "
-                + "margin-top: 0pt; "
-                + "text-align:left; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String paren = ".Parenthetical { width: " + fontWidth * Paragraph.parenWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.parenMargin + "pt;\n"
+                + "margin-bottom: 0pt;\n"
+                + "margin-top: 0pt;\n"
+                + "text-align:left;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
         // Set the margins for the transition lines.
-        String trans = ".Transition { width: " + fontWidth * Paragraph.transitionWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.transitionMarginLeft + "pt; "
-                + "text-align:right; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String trans = ".Transition { width: " + fontWidth * Paragraph.transitionWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.transitionMarginLeft + "pt;\n"
+                + "text-align:right;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
         // Set the margins for the page numbers.
-        String pageNum = ".PageNumber { width: " + fontWidth * Paragraph.pageNumberWidth + "pt; "
-                + "font-size: " + fontSize + "pt; "
-                + "margin-left: " + fontWidth * Paragraph.pageNumberMarginLeft + "pt; "
-                + "text-align:right; "
-                + "font-family:'Courier New'; "
-                + "word-wrap: break-word; } ";
+        String pageNum = ".PageNumber { width: " + fontWidth * Paragraph.pageNumberWidth + "pt;\n"
+                + "font-size: " + fontSize + "pt;\n"
+                + "margin-left: " + fontWidth * Paragraph.pageNumberMarginLeft + "pt;\n"
+                + "text-align:right;\n"
+                + "font-family:'Courier New';\n"
+                + "word-wrap: break-word; }\n";
         
+        String css =  action + dialogue + scene + character + paren + trans + pageNum;
         
+        // Update css sheet with new styles.
+        try (FileWriter cssFile = new FileWriter("displayStyleSheet.css")) 
+        {
+                cssFile.write(css);
+        }
+        catch (IOException ex)
+        {
+            System.out.println("Saving CSS settings failed!");
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
         // Add new styles to document.
         // textPane document needs to be HTMLDocument, hence wonky casting.
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
-        document.getStyleSheet().addRule(action + dialogue + scene + character + paren + trans + pageNum);
-        return;
+        document.getStyleSheet().addRule(css);
     }
     
     // Resize the HTML text so that it reflects the new font size.
@@ -1090,12 +1114,22 @@ public class writingFrame extends javax.swing.JFrame {
     }
     
     
-    private void exportToPDF()
+    private void exportToPDF() throws FileNotFoundException
     {
-        // Clunker dest
-        String dest = "C:/Users/thesu/OneDrive/Desktop/NerdShit/screenwritingSoftware/test.pdf";
+        // Replace in the inline display style sheet with a static one used exclusively for exporting.
+        // NOTE:: This CSS file will need updating to get it looking right, text needs centered for one.
+        String regex = "<style type=\"text\\/css\">[\\S\\s]*<\\/style>";
+        String replace = "<link rel=\"stylesheet\" type=\"text/css\" href=\"exportStyleSheet.css\">";
+        String output = textPane.getText().replaceAll(regex, replace);
         
-        HtmlConverter.converToPDF(html, new FileOutputStream(dest));
+        // NOTE:: I'll have to convert the Java Swing jank pagination to actual HTML pagination at this step, so that it exports correctly.
+        // This will most likely involve taking everything between the <hr> lines, putting them into divs with a page-break-after tag, then messing
+        // with page counters to get that in there as well.
+        
+        // Print to a PDF file
+        // NOTE:: This is very temp, I'll have to update it to allow the user to choose the filename/export location and what-not.
+        String dest = "test.pdf";
+        HtmlConverter.convertToPdf(output, new FileOutputStream(dest));
     }
     
     
