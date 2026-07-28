@@ -23,5 +23,30 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>26</maven.compiler.release>
         <exec.mainClass>com.mycompany.mywriter.MyWriter</exec.mainClass>
+        <itext.pdfhtml.version>$release-pdfHTML-variable</itext.pdfhtml.version>
+        <itext.version>$release-core-7-variable</itext.version>
     </properties>
+        <!-- All add-ons and iText Core-->
+    <repositories>
+      <repository>
+        <id>itext</id>
+        <name>iText Repository - releases</name>
+        <url>https://repo.itextsupport.com/releases</url>
+      </repository>
+    </repositories>
+    <dependencies>
+      <dependency>
+        <groupId>com.itextpdf</groupId>
+        <artifactId>html2pdf</artifactId>
+        <version>${itext.pdfhtml.version}</version>
+      </dependency>
+
+      <!-- optional dependency if you intend on creating PDF/UA documents -->
+      <dependency>
+        <groupId>com.itextpdf</groupId>
+        <artifactId>pdfua</artifactId>
+        <version>${itext.version}</version>
+      </dependency>
+    </dependencies>
+
 </project>

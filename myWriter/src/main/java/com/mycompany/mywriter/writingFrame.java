@@ -1090,6 +1090,14 @@ public class writingFrame extends javax.swing.JFrame {
     }
     
     
+    private void exportToPDF()
+    {
+        // Clunker dest
+        String dest = "C:/Users/thesu/OneDrive/Desktop/NerdShit/screenwritingSoftware/test.pdf";
+        
+        HtmlConverter.converToPDF(html, new FileOutputStream(dest));
+    }
+    
     
     
     
