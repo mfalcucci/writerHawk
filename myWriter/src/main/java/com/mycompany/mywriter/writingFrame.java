@@ -45,8 +45,7 @@ public class writingFrame extends javax.swing.JFrame {
     // Note: this variable should ONLY be read by the typeSelect listener. Otherwise, it may hold an incorrect value.
     String prevType = "";
     
-    // Lines per page isn't a hard and fast rule irl. We assign a value only for computing.
-    private final int linesPerPage = 54;
+    
     
     
     /**
@@ -55,12 +54,7 @@ public class writingFrame extends javax.swing.JFrame {
     public writingFrame() {
         initComponents();
         
-        //BigBertha Test File
-        String script = readHTMLtoString("D:/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
-
-        //SonOfClunker Test File
-        //String script = readHTMLtoString("C:/Users/thesu/OneDrive/Desktop/NerdShit/screenwritingSoftware/myWriter/src/main/java/com/mycompany/mywriter/realTestFile.html");
-        
+        String script = readHTMLtoString("htmlTestFile.html");
         // I really should add a proper file select system...
         
         // Jank system to add correct style to ducment; will improve later.
@@ -86,13 +80,13 @@ public class writingFrame extends javax.swing.JFrame {
             Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
         }
         
-        try 
-        {
-            exportToPDF();
-        } catch (FileNotFoundException ex) 
-        {
-            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-        }
+//        try 
+//        {
+//            exportToPDF();
+//        } catch (FileNotFoundException ex) 
+//        {
+//            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+//        }
         
         pageNumLabel.setText("Page 1");
         
@@ -119,8 +113,6 @@ public class writingFrame extends javax.swing.JFrame {
         return html.toString();
     }
 
-    
-    
     
     
     public class scriptFilter extends DocumentFilter
@@ -539,7 +531,17 @@ public class writingFrame extends javax.swing.JFrame {
     private void debugActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugActionPerformed
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         System.out.println("Debug!");
-        System.out.println(textPane.getText());
+        
+        int i = 0;
+        Position documentEnd = document.getEndPosition();
+        while(i < documentEnd.getOffset() - 1)
+        {
+            System.out.println(document.getParagraphElement(i).getName());
+            i = document.getParagraphElement(i).getEndOffset();
+        }
+        
+//        System.out.println(textPane.getText());
+
 //        try {
 //            maintainScriptInvariables(null);
 //        } catch (BadLocationException ex) {
@@ -1022,64 +1024,31 @@ public class writingFrame extends javax.swing.JFrame {
             i = document.getParagraphElement(i).getEndOffset() + 1;
         }
         
-       
+        // March through the entire document, maintaining script invariables.
+        Paginator pagi = new Paginator(document);
         while(i < documentEnd.getOffset() - 1)
         {
             //System.out.println("linesLeft = " + linesLeft);
             //System.out.println(i + ", " + documentEnd.getOffset());
+           
+            // Remove any page breaks we come across. We will add them back in later.
+            // BUG: removing this will not join two cracked halves of a paragraph.
+            // TODO: replace the inside of this with a paginate function that will join cracked paragraphs
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
                 document.removeElement(document.getParagraphElement(i));
                 continue;
             }
             
-            // Calculate number of lines using greedy word wrapping.
-            // Get length of given paragraph.
-            para = new Paragraph(document, i);
-            int[] lineWidth = para.getTypeChar(para.type);
+            // Script invariables:
+            // ** Parentheticals must always have parenthesis
+            // ** Slug, transition, and character lines must always be capped
+            // ** A spacer is always followed by a line seperator
+            // ** A line seperator is always on the final line
+            // ** A character line and its parenthetial/dialogue line must be kept together
+            // ** A slug line must always be followed by something, unless there is nothing after.
             
-            // Split paragraph into words.
-            String[] words = para.content.split("[ -]");
-            
-            // Get the total number of lines the paragraph consists of.
-            // Calculate word wrapping manually by marching through each word.
-            int spaceLeft = lineWidth[0];
-            int totalLines = 1 + lineWidth[1];
-            for(int j = 0; j < words.length; j++)
-            {
-                if(words[j].length() + 1 > spaceLeft)
-                {
-                    // Newline
-                    spaceLeft = lineWidth[0] - words[j].length();
-                    totalLines++;
-                }
-                else
-                {
-                    spaceLeft -= words[j].length() + 1;
-                }
-            }
-            
-            
-            if(linesLeft - totalLines < 0)
-            {
-                System.out.println("Page break!");
-                // This page cannot fit this paragraph.
-                // Either split the paragraph in two, or shift the entire
-                // paragraph and connecting elements to the next page.
-                
-                // Insert the page break.
-                document.insertBeforeStart(para.e, "<hr ID=\"" + pageCount + "\" data-spacer=\"" + linesLeft + "\"/>");
-                
-                // Prepare for next loop.
-                pageCount++;
-                linesLeft = linesPerPage - totalLines;
-            }
-            else
-            {
-                linesLeft -= totalLines;
-            }
-            
-            i = para.end + 1;
+            i = pagi.paginate(para);
             
             
             
@@ -1099,11 +1068,7 @@ public class writingFrame extends javax.swing.JFrame {
             
             
             
-            // Script invariables:
-            // ** Parentheticals must always have parenthesis
-            // ** Slug, transition, and character lines must always be capped
-            // ** A spacer is always followed by a line seperator
-            // ** A line seperator is always on the final line
+            
 
             
             
