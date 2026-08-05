@@ -73,6 +73,7 @@ public class Paragraph
     }
     
     // Return the character length and line offset for the given paragraph type.
+    // The line offset is how many lines after the paragraph the type will take.
     // Return the values as an array; the first element is the line length, the second is the offset.
     public static int[] getTypeChar(String type)
     {
