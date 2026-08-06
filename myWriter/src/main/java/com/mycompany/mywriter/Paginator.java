@@ -4,6 +4,8 @@
  */
 package com.mycompany.mywriter;
 
+import java.io.IOException;
+import javax.swing.text.BadLocationException;
 import javax.swing.text.html.HTMLDocument;
 
 /**
@@ -34,8 +36,8 @@ public class Paginator
     
     // Calculate how the inputted paragraph will affect the paging of the document.
     // Insert a page break if needed, breaking up or moving around the element as needed.
-    // Returns the new end of the paragraph.
-    public int paginate(Paragraph para)
+    // Returns the start offset of the next paragraph.
+    public int paginate(Paragraph para) throws BadLocationException, IOException
     {
         // Calculate number of lines using greedy word wrapping.
         int totalLines = greedyWordWrap(para);
@@ -45,7 +47,8 @@ public class Paginator
         {
             case "Scene":
             {
-                // Determine type of next element
+                // Our next action depends on the next element as well.
+                // Determine type of next element.
                 Paragraph nextPara = new Paragraph(document, para.end + 1);
                 switch(nextPara.type)
                 {
@@ -53,7 +56,35 @@ public class Paginator
                     case "Action":
                     {
                         if(linesLeft - totalLines < 1)
-                            pageBreak
+                            // Not enough space! Insert a page break before the paragraph.
+                            return pageBreak(para, totalLines);
+                        else
+                        {
+                            // There's enough space, no need to page break.
+                            linesLeft -= totalLines;
+                            return para.end + 1;
+                        }
+                    }
+                    // If character, depends on line after
+                    // ***If paren, needs space for all of char plus paren plus one for dialog
+                    // ***If dialog, needs space for char + one for dialog
+                    case "Character":
+                    {
+                        // 3 cases
+                        // 1: scene>char>paren :: need lines for scene+char+paren+1
+                        // 2: scene>char>dialog :: need lines for scene+char+1
+                        // 3: scene>char>other :: need lines for scene+char+1
+
+                        // Grab the next paragraph, get its line count only if it is a parenthetical.
+                        Paragraph nextNextPara = new Paragraph(document, para.end + 1); // Stupid variable, I apologize for it.
+                        int nextNextCount = (nextNextPara.type.equals("Parenthetical")) ? greedyWordWrap(nextNextPara) : 0;
+                        
+                        // Scene needs enough space for itself, the character line after it, the parenthetical or dialogue
+                        
+                        totalLines = totalLines + greedyWordWrap(nextPara) + nextNextCount + 1;
+                        
+                        
+                        // FINISH THIS BIT
                     }
                     // If scene/paren/dialogue/transition, need space to contain all of it
                     // Crazy to do that anyways...
@@ -65,9 +96,7 @@ public class Paginator
 
                 
                 
-                // If character, depends on line after
-                // ***If paren, needs space for all of char plus paren plus one for dialog
-                // ***If dialog, needs space for char + one for dialog
+                
                 
                 
                 
@@ -191,6 +220,19 @@ public class Paginator
         }
         
         return totalLines;
+    }
+    
+    // Helper function to actually insert a page break.
+    // Rreturns the start of the next paragraph.
+    private int pageBreak(Paragraph para, int totalLines) throws BadLocationException, IOException
+    {
+        // Insert the page break.
+        document.insertBeforeStart(para.e, "<hr ID=\"" + pageCount + "\" data-spacer=\"" + linesLeft + "\"/>");
+
+        // Prepare for next loop.
+        pageCount++;
+        linesLeft = linesPerPage - totalLines;
+        return para.end + 1;
     }
     
 }
