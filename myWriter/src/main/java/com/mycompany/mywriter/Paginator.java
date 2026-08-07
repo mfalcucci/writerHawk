@@ -55,57 +55,52 @@ public class Paginator
                     // If action, only needs one spare line.
                     case "Action":
                     {
-                        if(linesLeft - totalLines < 1)
-                            // Not enough space! Insert a page break before the paragraph.
-                            return pageBreak(para, totalLines);
-                        else
-                        {
-                            // There's enough space, no need to page break.
-                            linesLeft -= totalLines;
-                            return para.end + 1;
-                        }
+                        totalLines++;
                     }
                     // If character, depends on line after
                     // ***If paren, needs space for all of char plus paren plus one for dialog
                     // ***If dialog, needs space for char + one for dialog
                     case "Character":
                     {
-                        // 3 cases
-                        // 1: scene>char>paren :: need lines for scene+char+paren+1
-                        // 2: scene>char>dialog :: need lines for scene+char+1
-                        // 3: scene>char>other :: need lines for scene+char+1
-
-                        // Grab the next paragraph, get its line count only if it is a parenthetical.
+                        // Grab the next paragraph.
                         Paragraph nextNextPara = new Paragraph(document, para.end + 1); // Stupid variable, I apologize for it.
-                        int nextNextCount = (nextNextPara.type.equals("Parenthetical")) ? greedyWordWrap(nextNextPara) : 0;
                         
-                        // Scene needs enough space for itself, the character line after it, the parenthetical or dialogue
+                        // If the next next paragraph is a parenthetical, we need space for all of it, plus one more.
+                        // If it's anything else, we just need one extra space.
+                        int nextNextCount = (nextNextPara.type.equals("Parenthetical")) ? greedyWordWrap(nextNextPara) + 1 : 1;
                         
-                        totalLines = totalLines + greedyWordWrap(nextPara) + nextNextCount + 1;
-                        
-                        
-                        // FINISH THIS BIT
+                        totalLines = totalLines + greedyWordWrap(nextPara) + nextNextCount;
                     }
                     // If scene/paren/dialogue/transition, need space to contain all of it
                     // Crazy to do that anyways...
                     default:
                     {
-                        
+                        totalLines += greedyWordWrap(nextPara);
                     }
                 }
-
                 
-                
-                
-                
-                
-                
-                // If there's enough space, no page break before scene.
-                // Otherwise, page break, don't crack paragraph
+                if(linesLeft - totalLines < 0)
+                    // Not enough space! Insert a page break before the paragraph.
+                    return pageBreak(para, totalLines);
+                else
+                {
+                    // There's enough space, no need to page break.
+                    linesLeft -= totalLines;
+                    return para.end + 1;
+                }
             }
             case "Action":
             {
                 // Crack paragraph to fit as much as possible into this page, if needed.
+                if(linesLeft - totalLines < 0)
+                    return crackParagraph(para);
+                else
+                {
+                    // There's enough space, no need to page break.
+                    linesLeft -= totalLines;
+                    return para.end + 1;
+                }
+                    
             }
             case "Character":
             {
@@ -233,6 +228,56 @@ public class Paginator
         pageCount++;
         linesLeft = linesPerPage - totalLines;
         return para.end + 1;
+    }
+    
+    // Split the inputted paragraph to fit in the amount of lines left (the value saved in linesLeft)
+    // Remove the original paragraph and replace it with the two cracked paragraphs, with a page break in between.
+    // Return the start of the second paragraph.
+    // TODO: throw error if this method is called with plenty of space left!
+    private int crackParagraph(Paragraph para) throws BadLocationException, IOException
+    {
+        // Get length of given paragraph.
+        int[] lineWidth = para.getTypeChar(para.type);
+
+        // Split paragraph into words.
+        String[] words = para.content.split("[ -]");
+        
+        // Get a string of all the words that can fit on the remaining lines left.
+        // Calculate word wrapping manually by marching through each word.
+        int endIndex = 0;
+        int spaceLeft = lineWidth[0];
+        for(int j = 0; j < words.length || linesLeft < 0; j++)
+        {
+            if(words[j].length() + 1 > spaceLeft)
+            {
+                // Newline
+                spaceLeft = lineWidth[0] - words[j].length();
+                linesLeft--;
+            }
+            else
+            {
+                spaceLeft -= words[j].length() + 1;
+            }
+            
+            endIndex += words[j].length() + 1;
+        }
+        
+        // Split the contents of the paragraph into two.
+        String firstParaContent = para.content.substring(0, endIndex);
+        String secondParaContent = para.content.substring(endIndex);
+        
+        // Replace the current paragraph with our new, shorter firstPara.
+        document.setOuterHTML(para.e, "<p class=" + para.type + ">" + firstParaContent + "</p>");
+        
+        // Grab the new, updated Paragraph element.
+        para = new Paragraph(document, para.start);
+
+        // Insert the second paragraph next to firstPara.
+        // Figure out some way to indicate that this paragraph is cracked!
+        
+        // Insert a page break next to firstPara.
+        
+        // Return the start of the second paragraph.
     }
     
 }
