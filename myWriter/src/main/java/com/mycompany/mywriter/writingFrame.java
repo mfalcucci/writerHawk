@@ -1037,6 +1037,11 @@ public class writingFrame extends javax.swing.JFrame {
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
                 document.removeElement(document.getParagraphElement(i));
+                
+                // If the next paragraph is cracked, append it to this paragraph.
+                // Only action lines and character lines can be cracked
+                // (Cracked char lines are actually cracked dialog lines)
+                
                 continue;
             }
             

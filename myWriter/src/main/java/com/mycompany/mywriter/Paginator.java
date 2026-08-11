@@ -14,7 +14,7 @@ import javax.swing.text.html.HTMLDocument;
  */
 public class Paginator 
 {
-    private HTMLDocument document;
+    private final HTMLDocument document;
     private int pageCount = 2;
     private int linesLeft;
     
@@ -42,7 +42,7 @@ public class Paginator
         // Calculate number of lines using greedy word wrapping.
         int totalLines = greedyWordWrap(para);
         
-        // Our next action depends on the paragraph type.
+        // Certain paragraph types require more actions than just counting the lines.
         switch(para.type)
         {
             case "Scene":
@@ -62,14 +62,7 @@ public class Paginator
                     // ***If dialog, needs space for char + one for dialog
                     case "Character":
                     {
-                        // Grab the next paragraph.
-                        Paragraph nextNextPara = new Paragraph(document, para.end + 1); // Stupid variable, I apologize for it.
-                        
-                        // If the next next paragraph is a parenthetical, we need space for all of it, plus one more.
-                        // If it's anything else, we just need one extra space.
-                        int nextNextCount = (nextNextPara.type.equals("Parenthetical")) ? greedyWordWrap(nextNextPara) + 1 : 1;
-                        
-                        totalLines = totalLines + greedyWordWrap(nextPara) + nextNextCount;
+                        totalLines += characterHelper(nextPara);
                     }
                     // If scene/paren/dialogue/transition, need space to contain all of it
                     // Crazy to do that anyways...
@@ -79,112 +72,134 @@ public class Paginator
                     }
                 }
                 
-                if(linesLeft - totalLines < 0)
-                    // Not enough space! Insert a page break before the paragraph.
-                    return pageBreak(para, totalLines);
-                else
-                {
-                    // There's enough space, no need to page break.
-                    linesLeft -= totalLines;
-                    return para.end + 1;
-                }
+                break;
             }
             case "Action":
             {
                 // Crack paragraph to fit as much as possible into this page, if needed.
                 if(linesLeft - totalLines < 0)
-                    return crackParagraph(para);
-                else
                 {
-                    // There's enough space, no need to page break.
-                    linesLeft -= totalLines;
-                    return para.end + 1;
+                    try 
+                    {
+                        return crackParagraph(para);
+                    } 
+                    catch (CrackingException ex) 
+                    {
+                        System.getLogger(Paginator.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                    }
                 }
-                    
+                
+                // There's enough space, no need to page break.
+                linesLeft -= totalLines;
+                return para.end + 1;
             }
             case "Character":
             {
                 // Determine type of next elements
                 // ***If paren, needs space for all of char plus paren plus one for dialog
                 // ***If dialog, needs space for char + one for dialog
-                
-                // If there's enough space, no page break before character
-                // Otherwise, page break, don't crack paragraph
-            }
-            case "Parenthetical":
-            {
-                // There needs to be enough space for all of paren, no cracking.
+                totalLines = characterHelper(para, totalLines);
+                break;
             }
             case "Dialogue":
             {
                 // Crack dialogue to fit as much as possible into this page, if needed.
                 // If dialogue is cracked, there needs to be a cont. character line in the next page.
-            }
-            case "Transition":
-            {
-                // There needs to be enough space for all of transition, no cracking.
-            }
-            default:
-            {
-                // Unknown type? Throw an error, I guess.
+                
+                // Get character paragraph of dialogue, if it exists.
+                int i = 2;
+                Paragraph prev = new Paragraph(document, para.start - 1);
+                while(i != 0)
+                {
+                    switch(prev.type)
+                    {
+                        case "Parenthetical":
+                        {
+                            i--;
+                            break;
+                        }
+                        case "Dialogue":
+                        {
+                            i = 2;
+                            break;
+                        }
+                        default: i = 0;
+                    }
+                }
+                
+                // Crack paragraph to fit as much as possible into this page, if needed.
+                if(linesLeft - totalLines < 0)
+                {
+                    try 
+                    {
+                        // Crack paragraph.
+                        int newParaStart = crackParagraph(para);
+                        if(!prev.type.equals("Character"))
+                            return newParaStart; // No character line to insert, just return as normal.
+                        
+                        // Insert character line before the new paragraph with the "CONT" flag.
+                        Paragraph newPara = new Paragraph(document, newParaStart); // Grab the new paragraph.
+                        document.insertBeforeStart(newPara.e, "<p class=" + prev.type + " data-cracked=\"true\">" + prev.content + " (CONT.)</p>");
+                        
+                        // Return start of newly inserted character paragraph.
+                        return para.end + 2;
+                    } 
+                    catch (CrackingException ex) 
+                    {
+                        System.getLogger(Paginator.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                    }
+                }
+                
+                // There's enough space, no need to page break.
+                linesLeft -= totalLines;
+                return para.end + 1;
             }
         }
         
-        
-        
-        
-        if(linesLeft - totalLines)
-
-        if(linesLeft - totalLines < 0)
+        if(totalLines > linesPerPage)
         {
-            //System.out.println("Page break!");
-            // This page cannot fit this paragraph. Crack the paragraph to make it fit.
-            
-            // Action line gets cracked in two, fitting as much as possible in the new line.
-            
-            // Slug line must be followed by the next paragraph on the same page, if such a paragraph exists.
-            // OR: Slug line must have 2 lines after it, minimum. So linesLeft - totalLines > 1
-            // NOTE: This should probably be handled by scriptInvariables, not paginate, though it may
-            // become a paginate problem if it requires cracking.
-            
-            // Character, parenthetical, and dialogue lines cannot be seperated.
-            // But dialogue lines can be cracked
-            // Cracking dialogue requires putting in a "cont" character line.
-            
-            // Transition lines never get cracked. If they don't fit, they get skipped.
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            // Either split the paragraph in two, or shift the entire
-            // paragraph and connecting elements to the next page.
-
-            // Insert the page break.
-            document.insertBeforeStart(para.e, "<hr ID=\"" + pageCount + "\" data-spacer=\"" + linesLeft + "\"/>");
-
-            // Prepare for next loop.
-            pageCount++;
-            linesLeft = linesPerPage - totalLines;
+            // It doesn't matter what type the paragraph is, it must be cracked.
+            try 
+            {
+                return crackParagraph(para);
+            } 
+            catch (CrackingException ex) 
+            {
+                System.getLogger(Paginator.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            }
         }
-        else
+        else if(linesLeft - totalLines < 0)
         {
-            linesLeft -= totalLines;
+            // Not enough space! Insert a page break before the paragraph.
+            return pageBreak(para, totalLines);
         }
-        
-        
-        
-        
-        
-        
-        
-        // This value may need changing, depending on how the page break/document stuff works.
+            
+        // There's enough space, no need to page break.
+        linesLeft -= totalLines;
         return para.end + 1;
     }
+    
+    // Returns the total number of lines the given character paragraph needs,
+    // including any parentheticals that may come after.
+    private int characterHelper(Paragraph character, int characterLineCount) throws BadLocationException, IOException
+    {
+        // Grab the next paragraph.
+        Paragraph nextPara = new Paragraph(document, character.end + 1); // Stupid variable, I apologize for it.
+
+        // If the next paragraph is a parenthetical, we need space for all of it, plus one more.
+        // If it's anything else, we just need one extra space.
+        int nextCount = (nextPara.type.equals("Parenthetical")) ? greedyWordWrap(nextPara) + 1 : 1;
+
+        return characterLineCount + nextCount;
+    }
+    
+    // Returns the total number of lines the given character paragraph needs,
+    // including any parentheticals that may come after.
+    private int characterHelper(Paragraph character) throws BadLocationException, IOException
+    {
+        return characterHelper(character, greedyWordWrap(character));
+    }
+    
     
     // Calculate how many lines a paragraph will take using greedy word wrapping.
     // Return the number of lines.
@@ -234,7 +249,7 @@ public class Paginator
     // Remove the original paragraph and replace it with the two cracked paragraphs, with a page break in between.
     // Return the start of the second paragraph.
     // TODO: throw error if this method is called with plenty of space left!
-    private int crackParagraph(Paragraph para) throws BadLocationException, IOException
+    private int crackParagraph(Paragraph para) throws BadLocationException, IOException, CrackingException
     {
         // Get length of given paragraph.
         int[] lineWidth = para.getTypeChar(para.type);
@@ -262,6 +277,9 @@ public class Paginator
             endIndex += words[j].length() + 1;
         }
         
+        if(linesLeft >= 0)
+            throw new CrackingException("Paragraph " + para.start + " does not need cracking!");
+        
         // Split the contents of the paragraph into two.
         String firstParaContent = para.content.substring(0, endIndex);
         String secondParaContent = para.content.substring(endIndex);
@@ -273,11 +291,26 @@ public class Paginator
         para = new Paragraph(document, para.start);
 
         // Insert the second paragraph next to firstPara.
-        // Figure out some way to indicate that this paragraph is cracked!
+        // Use the data-cracked attribute to indicate this is a cracked paragraph.
+        document.insertAfterEnd(para.e, "<p class=" + para.type + " data-cracked=\"true\">" + secondParaContent + "</p>");
         
         // Insert a page break next to firstPara.
+        document.insertAfterEnd(para.e, "<hr ID=\"" + pageCount + "\" data-spacer=\"" + linesLeft + "\"/>");
+
+        // Prepare for next loop.
+        pageCount++;
+        linesLeft = linesPerPage;
         
         // Return the start of the second paragraph.
+        return para.end + 2;
+    }
+
+    private static class CrackingException extends Exception 
+    {
+        public CrackingException(String string) 
+        {
+            super(string);
+        }
     }
     
 }
