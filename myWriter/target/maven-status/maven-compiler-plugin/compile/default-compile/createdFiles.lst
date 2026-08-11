@@ -1,4 +1,6 @@
 com\mycompany\mywriter\Paragraph.class
+com\mycompany\mywriter\Paginator.class
 com\mycompany\mywriter\writingFrame$scriptFilter.class
 capsFilter.class
 com\mycompany\mywriter\writingFrame$8.class
+com\mycompany\mywriter\Paginator$CrackingException.class

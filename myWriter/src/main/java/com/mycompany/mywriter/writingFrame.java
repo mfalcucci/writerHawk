@@ -999,9 +999,6 @@ public class writingFrame extends javax.swing.JFrame {
     {
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         Position documentEnd = document.getEndPosition();
-        int linesLeft = linesPerPage;
-        
-        int pageCount = 2;
         int i = 2;
         Paragraph para = new Paragraph(document, i);
         
@@ -1024,7 +1021,8 @@ public class writingFrame extends javax.swing.JFrame {
             i = document.getParagraphElement(i).getEndOffset() + 1;
         }
         
-        // March through the entire document, maintaining script invariables.
+        // March through the entire document, maintaining script invariables
+        // and performing pagination.
         Paginator pagi = new Paginator(document);
         while(i < documentEnd.getOffset() - 1)
         {
@@ -1036,12 +1034,7 @@ public class writingFrame extends javax.swing.JFrame {
             // TODO: replace the inside of this with a paginate function that will join cracked paragraphs
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
-                document.removeElement(document.getParagraphElement(i));
-                
-                // If the next paragraph is cracked, append it to this paragraph.
-                // Only action lines and character lines can be cracked
-                // (Cracked char lines are actually cracked dialog lines)
-                
+                pagi.removePageBreak(i);
                 continue;
             }
             
@@ -1054,30 +1047,6 @@ public class writingFrame extends javax.swing.JFrame {
             // ** A slug line must always be followed by something, unless there is nothing after.
             
             i = pagi.paginate(para);
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            // Get element line count, subtract from lines left
-            // If lines left goes into negative, the elements (and connecting elements)
-            // need to go on a new page.
-            // Insert a spacer (to fill the linesLeft and a line seperator)
-            // Reset lines left
-            
-            
-            
-            
-
-            
-            
-            
         }
         
         return null;

@@ -19,7 +19,7 @@ public class Paginator
     private int linesLeft;
     
     // Lines per page isn't a hard and fast rule irl. We assign a value only for computing.
-    private final int linesPerPage = 54;
+    private int linesPerPage = 54;
     
     public Paginator(HTMLDocument doc)
     {
@@ -304,6 +304,19 @@ public class Paginator
         // Return the start of the second paragraph.
         return para.end + 2;
     }
+    
+    // Remove the page break at the given offset, and join the next paragraph
+    // if it's a cracked paragraph.
+    public void removePageBreak(int i)
+    {
+        // Remove the page break.
+        document.removeElement(document.getParagraphElement(i));
+        
+        // TODO: INSERT CRACK DEALING CODE HERE
+        // Note: hehe
+        
+        return;
+    }
 
     private static class CrackingException extends Exception 
     {
@@ -312,5 +325,4 @@ public class Paginator
             super(string);
         }
     }
-    
 }
