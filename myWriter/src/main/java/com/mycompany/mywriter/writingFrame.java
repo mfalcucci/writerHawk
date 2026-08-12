@@ -1026,6 +1026,7 @@ public class writingFrame extends javax.swing.JFrame {
         Paginator pagi = new Paginator(document);
         while(i < documentEnd.getOffset() - 1)
         {
+            para = new Paragraph(document, i);
             //System.out.println("linesLeft = " + linesLeft);
             //System.out.println(i + ", " + documentEnd.getOffset());
            

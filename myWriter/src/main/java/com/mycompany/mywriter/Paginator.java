@@ -111,6 +111,9 @@ public class Paginator
                 Paragraph prev = new Paragraph(document, para.start - 1);
                 while(i != 0)
                 {
+                    if(prev == null)
+                        break;
+                    
                     switch(prev.type)
                     {
                         case "Parenthetical":
@@ -134,7 +137,7 @@ public class Paginator
                     {
                         // Crack paragraph.
                         int newParaStart = crackParagraph(para);
-                        if(!prev.type.equals("Character"))
+                        if(prev == null || !prev.type.equals("Character"))
                             return newParaStart; // No character line to insert, just return as normal.
                         
                         // Insert character line before the new paragraph with the "CONT" flag.
@@ -142,7 +145,7 @@ public class Paginator
                         document.insertBeforeStart(newPara.e, "<p class=" + prev.type + " data-cracked=\"true\">" + prev.content + " (CONT.)</p>");
                         
                         // Return start of newly inserted character paragraph.
-                        return para.end + 2;
+                        return para.end + 3;
                     } 
                     catch (CrackingException ex) 
                     {
@@ -236,6 +239,7 @@ public class Paginator
     // Rreturns the start of the next paragraph.
     private int pageBreak(Paragraph para, int totalLines) throws BadLocationException, IOException
     {
+        System.out.println("Page break!");
         // Insert the page break.
         document.insertBeforeStart(para.e, "<hr ID=\"" + pageCount + "\" data-spacer=\"" + linesLeft + "\"/>");
 
@@ -251,6 +255,7 @@ public class Paginator
     // TODO: throw error if this method is called with plenty of space left!
     private int crackParagraph(Paragraph para) throws BadLocationException, IOException, CrackingException
     {
+        System.out.println("Cracking!");
         // Get length of given paragraph.
         int[] lineWidth = para.getTypeChar(para.type);
 
@@ -261,7 +266,7 @@ public class Paginator
         // Calculate word wrapping manually by marching through each word.
         int endIndex = 0;
         int spaceLeft = lineWidth[0];
-        for(int j = 0; j < words.length || linesLeft < 0; j++)
+        for(int j = 0; j < words.length && linesLeft > 0; j++)
         {
             if(words[j].length() + 1 > spaceLeft)
             {
@@ -277,8 +282,8 @@ public class Paginator
             endIndex += words[j].length() + 1;
         }
         
-        if(linesLeft >= 0)
-            throw new CrackingException("Paragraph " + para.start + " does not need cracking!");
+        if(linesLeft > 0)
+            throw new CrackingException("Paragraph " + para.start + " does not need cracking with " + linesLeft + " lines left!");
         
         // Split the contents of the paragraph into two.
         String firstParaContent = para.content.substring(0, endIndex);
@@ -301,8 +306,10 @@ public class Paginator
         pageCount++;
         linesLeft = linesPerPage;
         
+        System.out.println("Done cracking!");
+        
         // Return the start of the second paragraph.
-        return para.end + 2;
+        return para.end + 3;
     }
     
     // Remove the page break at the given offset, and join the next paragraph
