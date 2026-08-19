@@ -532,15 +532,15 @@ public class writingFrame extends javax.swing.JFrame {
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         System.out.println("Debug!");
         
-        int i = 0;
-        Position documentEnd = document.getEndPosition();
-        while(i < documentEnd.getOffset() - 1)
-        {
-            System.out.println(document.getParagraphElement(i).getName());
-            i = document.getParagraphElement(i).getEndOffset();
-        }
+//        int i = 0;
+//        Position documentEnd = document.getEndPosition();
+//        while(i < documentEnd.getOffset() - 1)
+//        {
+//            System.out.println(document.getParagraphElement(i).getName());
+//            i = document.getParagraphElement(i).getEndOffset();
+//        }
         
-//        System.out.println(textPane.getText());
+        System.out.println(textPane.getText());
 
 //        try {
 //            maintainScriptInvariables(null);
@@ -1030,12 +1030,21 @@ public class writingFrame extends javax.swing.JFrame {
             //System.out.println("linesLeft = " + linesLeft);
             //System.out.println(i + ", " + documentEnd.getOffset());
            
+            System.out.println(Paragraph.isParagraphCracked(para.e));
+            
             // Remove any page breaks we come across. We will add them back in later.
             // BUG: removing this will not join two cracked halves of a paragraph.
             // TODO: replace the inside of this with a paginate function that will join cracked paragraphs
             if(document.getParagraphElement(i).getName().equals("p-implied"))
             {
-                pagi.removePageBreak(i);
+                try 
+                {
+                    pagi.removePageBreak(i);
+                } catch (Paginator.CrackingException ex) 
+                {
+                    System.getLogger(writingFrame.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                }
+                
                 continue;
             }
             

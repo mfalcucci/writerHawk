@@ -59,8 +59,6 @@ public class Paragraph
     // Gets the type of paragraph at the given offset.
     public static String getParagraphType(Element e)
     {
-        // Stupid code snippit translation:
-        // In the document, get the paragraph at the offset, and get the class of that paragraph.
         try
         {
             return e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString();
@@ -69,6 +67,20 @@ public class Paragraph
         {
             // This can sometimes occur if there's no paragraph elements in the body text.
             return null;
+        }
+    }
+    
+    // Returns if the given paragraph is cracked or not.
+    public static boolean isParagraphCracked(Element e)
+    {
+        try
+        {
+            return Boolean.parseBoolean((String) e.getAttributes().getAttribute("data-cracked"));
+        }
+        catch (NullPointerException ex)
+        {
+            // This happens when the paragraph has no data-cracked attribute. So it isn't cracked.
+            return false;
         }
     }
     

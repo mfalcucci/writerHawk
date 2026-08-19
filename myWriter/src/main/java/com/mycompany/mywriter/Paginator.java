@@ -290,11 +290,11 @@ public class Paginator
         String secondParaContent = para.content.substring(endIndex);
         
         // Replace the current paragraph with our new, shorter firstPara.
-        document.setOuterHTML(para.e, "<p class=" + para.type + ">" + firstParaContent + "</p>");
+        document.setOuterHTML(para.e, "<p class=" + para.type + " data-cracked=\"true\">" + firstParaContent + "</p>");
         
         // Grab the new, updated Paragraph element.
         para = new Paragraph(document, para.start);
-
+        
         // Insert the second paragraph next to firstPara.
         // Use the data-cracked attribute to indicate this is a cracked paragraph.
         document.insertAfterEnd(para.e, "<p class=" + para.type + " data-cracked=\"true\">" + secondParaContent + "</p>");
@@ -314,7 +314,7 @@ public class Paginator
     
     // Remove the page break at the given offset, and join the next paragraph
     // if it's a cracked paragraph.
-    public void removePageBreak(int i)
+    public void removePageBreak(int i) throws BadLocationException, IOException, CrackingException
     {
         // Remove the page break.
         document.removeElement(document.getParagraphElement(i));
@@ -322,10 +322,33 @@ public class Paginator
         // TODO: INSERT CRACK DEALING CODE HERE
         // Note: hehe
         
+        // Get previous para
+        Paragraph prevPara = new Paragraph(document, i - 1);
+        
+        // Is previous para cracked?
+        
+        // Get next para (check that it's the same as the prev para)
+        // (And deal with dialogue edge case)
+        Paragraph nextPara = new Paragraph(document, i);
+        
+        if(!prevPara.type.equals("Dialogue") && !prevPara.type.equals(nextPara.type))
+        {
+            throw new CrackingException("Paragraph " + prevPara.start + " listed as cracked but does not match counterpart!");
+        }
+        else if(prevPara.type.equals("Dialogue") && !prevPara.type.equals(nextPara.type))
+        {
+            nextPara = new Paragraph(document, nextPara.end + 1);
+            if(prevPara.type.equals(nextPara.type))
+        }
+        
+        // Grab next para content, then delete it
+        
+        // Update prev para with the new stuff
+        
         return;
     }
 
-    private static class CrackingException extends Exception 
+    public static class CrackingException extends Exception 
     {
         public CrackingException(String string) 
         {
