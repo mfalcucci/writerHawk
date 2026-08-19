@@ -1029,8 +1029,6 @@ public class writingFrame extends javax.swing.JFrame {
             para = new Paragraph(document, i);
             //System.out.println("linesLeft = " + linesLeft);
             //System.out.println(i + ", " + documentEnd.getOffset());
-           
-            System.out.println(Paragraph.isParagraphCracked(para.e));
             
             // Remove any page breaks we come across. We will add them back in later.
             // BUG: removing this will not join two cracked halves of a paragraph.

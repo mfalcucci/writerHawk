@@ -319,14 +319,14 @@ public class Paginator
         // Remove the page break.
         document.removeElement(document.getParagraphElement(i));
         
-        // TODO: INSERT CRACK DEALING CODE HERE
-        // Note: hehe
-        
         // Get previous para
         Paragraph prevPara = new Paragraph(document, i - 1);
         
         // Is previous para cracked?
+        if(!Paragraph.isParagraphCracked(prevPara.e))
+            return;
         
+        System.out.println("Decracking!");
         // Get next para (check that it's the same as the prev para)
         // (And deal with dialogue edge case)
         Paragraph nextPara = new Paragraph(document, i);
@@ -337,13 +337,25 @@ public class Paginator
         }
         else if(prevPara.type.equals("Dialogue") && !prevPara.type.equals(nextPara.type))
         {
-            nextPara = new Paragraph(document, nextPara.end + 1);
-            if(prevPara.type.equals(nextPara.type))
+            // nextPara is probably a character line. Delete it.
+            document.removeElement(document.getParagraphElement(i));
+            nextPara = new Paragraph(document, i);
+            
+            if(!prevPara.type.equals(nextPara.type))
+            {
+                // nextPara is probably a paragraph line. Delete it.
+                document.removeElement(document.getParagraphElement(i));
+                nextPara = new Paragraph(document, i);
+                
+                if(!prevPara.type.equals(nextPara.type))
+                    throw new CrackingException("Paragraph " + prevPara.start + " listed as cracked but does not match counterpart!");
+            }
         }
         
-        // Grab next para content, then delete it
+        // Update prevPara with the content of nextPara appended to it.
+        document.setOuterHTML(prevPara.e, "<p class=" + prevPara.type + ">" + prevPara.content + nextPara.content + "</p>");
         
-        // Update prev para with the new stuff
+        document.removeElement(document.getParagraphElement(nextPara.start));
         
         return;
     }
