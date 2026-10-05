@@ -1,4 +1,4 @@
-package pleasework.javafx_html_test;
+package pleasework.sample;
 
 import java.io.IOException;
 import javafx.fxml.FXML;
