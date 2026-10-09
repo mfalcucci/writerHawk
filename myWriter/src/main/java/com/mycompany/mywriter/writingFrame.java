@@ -704,84 +704,6 @@ public class writingFrame extends javax.swing.JFrame {
         document.getStyleSheet().addRule(css);
     }
     
-    // Resize the HTML text so that it reflects the new font size.
-    // This means changing both the font size and the margins.
-    private void resizeTextArea_LEGACY()
-    {
-        System.out.println(textPane.getText());
-        
-        int fontSize = (int) fontSpinner.getValue();
-        int fontWidth = (int) Math.round(fontSize * 0.6); // 0.6 value derived via black magic.
-        String regex;
-        String replace;
-        int width;
-        int left;
-
-        // Split the script into its head and body. This will prevent changes from being made to the body.
-        String script[] = textPane.getText().split("</head>");
-
-        // Set the margins for action lines.
-        // Action lines run the full length of the margins.
-        width = fontWidth * Paragraph.actionWidth;
-        left = fontWidth * Paragraph.actionMargin;
-        
-        regex = "Action \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Action { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the dialogue lines.
-        // Dialogue is 1 inch from the left margin and 2.5 inches from the left margin
-        width = fontWidth * Paragraph.dialogueWidth;
-        left = fontWidth * Paragraph.dialogueMargin;
-        
-        regex = "Dialogue \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Dialogue { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the scene lines.
-        width = fontWidth * Paragraph.sceneWidth;
-        left = fontWidth * Paragraph.sceneMargin;
-        
-        regex = "Scene \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Scene { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the character lines.
-        width = fontWidth * Paragraph.characterWidth;
-        left = fontWidth * Paragraph.characterMargin;
-        
-        regex = "Character \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Character { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the parenthesis lines.
-        width = fontWidth * Paragraph.parenWidth;
-        left = fontWidth * Paragraph.parenMargin;
-        
-        regex = "Parenthetical \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Parenthetical { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the parenthesis lines.
-        width = fontWidth * Paragraph.transitionWidth;
-        left = fontWidth * Paragraph.transitionMarginLeft;
-        
-        regex = "Transition \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "Transition { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        // Set the margins for the page numbers.
-        width = fontWidth * Paragraph.pageNumberWidth;
-        left = fontWidth * Paragraph.pageNumberMarginLeft;
-        
-        regex = "PageNumber \\{ width: \\d+pt; font-size: \\d+pt; margin-left: \\d+pt;";
-        replace = "PageNumber { width: " + width + "pt; font-size: " + fontSize + "pt; margin-left: " + left + "pt;";
-        script[0] = script[0].replaceAll(regex, replace);
-        
-        
-        // Reattach head before returning.
-        textPane.setText(script[0] + "</head>" + script[1]);
-    }
     
     // Cycle the type being selected based on what is currently selected.
     // tab is true if this method was triggered by a tab hit, false if by an enter hit.
@@ -907,18 +829,6 @@ public class writingFrame extends javax.swing.JFrame {
         // This will trigger typeSelectListener.
         textPane.setCaretPosition(offset + 1);
     }
-//    
-//    // Parentheticals have weird edge cases with grabbing their content, this method deals with them.
-//    // Returns all the content, excluding the parenthesis, to the right of the offset, and removes said content from the parenthetical.
-//    private String insertNewElementParenHelper(HTMLDocument document, Element e, int offset, int start, int end)
-//    {
-//        String content = "";
-//        end = end - 1; // Small corrective factor, this places 'end' right after the last parenthesis.
-//        // If we're right at the start of the element, we 
-//        // Put the caret at the start of the new element.
-//        // This will trigger typeSelectListener.
-//        textPane.setCaretPosition(offset + 1);
-//    }
     
     // Parentheticals have weird edge cases with grabbing their content, this method deals with them.
     // Returns all the content, excluding the parenthesis, to the right of the offset, and removes said content from the parenthetical.
@@ -926,66 +836,44 @@ public class writingFrame extends javax.swing.JFrame {
     {
         String content = "";
         end = end - 1; // Small corrective factor, this pwant the whole element.
-        if(offset == start || offset == start + 1)
+        
+        try
         {
-            // Get the element's entire contents.
-            try 
+            if(offset == start || offset == start + 1)
             {
+                // Get the element's entire contents.
                 content = document.getText(start + 1, end - start - 2);
-            } 
-            catch (BadLocationException ex) 
-            {
-                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-                return null;
+
+                // Replace the element with empty parenthesis.
+                document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">()</p>");
+                
+                System.out.println(content);
+                return content;
             }
-            
-            // Replace the element with empty parenthesis.
-            try 
+            // If we're right at the end, we don't want anything.
+            else if (offset == end - 1 || offset == end)
             {
-                document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">()</p>"); 
-            } 
-            catch (BadLocationException | IOException ex)
-            {
-                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-                return null;
+                System.out.println(offset + " " + end);
+                // No need to grab content, there is none. No need to replace anything either.
+                return content;
             }
-            System.out.println(content);
-            return content;
-        }
-        // If we're right at the end, we don't want anything.
-        else if (offset == end - 1 || offset == end)
-        {
-            System.out.println(offset + " " + end);
-            // No need to grab content, there is none. No need to replace anything either.
-            return content;
-        }
-        // If we're in the middle, get everything to the right of the offset, minus the final parenthesis.
-        else
-        {
-            System.out.println("fizz");
-            // Grab the content from the offset to just before the end, so we don't grab the closing brackets.
-            try 
+            // If we're in the middle, get everything to the right of the offset, minus the final parenthesis.
+            else
             {
+                System.out.println("fizz");
+                // Grab the content from the offset to just before the end, so we don't grab the closing brackets.
                 content = document.getText(offset, end - 1 - offset);
-            } 
-            catch (BadLocationException ex) 
-            {
-                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-                return null;
-            }
-            
-            // Remove the content we grabbed from the current element by replacing it wholesale.
-            try 
-            {
+
+                // Remove the content we grabbed from the current element by replacing it wholesale.
                 document.setOuterHTML(e, "<p class=" + typeSelect.getSelectedValue() + ">" + document.getText(start, offset - start) + ")</p>"); 
-            } 
-            catch (BadLocationException | IOException ex)
-            {
-                Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
-                return null;
+
+                return content;
             }
-            
-            return content;
+        }
+        catch (BadLocationException | IOException ex) 
+        {
+            Logger.getLogger(writingFrame.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
         }
     }
     
