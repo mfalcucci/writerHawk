@@ -87,33 +87,18 @@ public class Paragraph
     // Return the character length and line offset for the given paragraph type.
     // The line offset is how many lines after the paragraph the type will take.
     // Return the values as an array; the first element is the line length, the second is the offset.
-    public static int[] getTypeChar(String type)
+    public static int[] getTypeChar(scriptType type)
     {
-        switch(type)
-        {
-            case "Scene":
-                return new int[]{sceneChar, 1};
-
-            case "Action":
-                return new int[]{actionChar, 1};
-
-            case "Character":
-                return new int[]{characterChar, 1};
-
-            case "Parenthetical":
-                return new int[]{parenChar, 0};
-
-            case "Dialogue":
-                return new int[]{dialogueChar, 0};
-
-            case "Transition":
-                return new int[]{transitionChar, 1};
-                
-            case "PageSep":
-                return new int[]{0, 0};
-            default:
-                return new int[]{-1, -1};
-        }
+        return switch (type) {
+            case SCENE -> new int[]{sceneChar, 1};
+            case ACTION -> new int[]{actionChar, 1};
+            case CHARACTER -> new int[]{characterChar, 1};
+            case PAREN -> new int[]{parenChar, 0};
+            case DIALOGUE -> new int[]{dialogueChar, 0};
+            case TRANS -> new int[]{transitionChar, 1};
+            case PAGESEP -> new int[]{0, 0};
+            default -> new int[]{-1, -1};
+        };
     }
     
     // Constant values for screenplay formatting. Values are given in points.

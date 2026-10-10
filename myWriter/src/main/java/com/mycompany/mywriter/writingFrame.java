@@ -882,8 +882,7 @@ public class writingFrame extends javax.swing.JFrame {
     // March through entire script, and make sure certain factors are always correct.
     // Parentheticals should always have parenthesis. 
     // Page breaks should be at 1 page intervals
-    // Returns a list of Scenes.
-    private ArrayList<Scene> maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException, IOException
+    private void maintainScriptInvariables(DocumentFilter.FilterBypass fb) throws BadLocationException, IOException
     {
         HTMLDocument document = (HTMLDocument) textPane.getDocument();
         Position documentEnd = document.getEndPosition();
@@ -942,10 +941,11 @@ public class writingFrame extends javax.swing.JFrame {
             // ** A character line and its parenthetial/dialogue line must be kept together
             // ** A slug line must always be followed by something, unless there is nothing after.
             
+            // Add in page breaks.
             i = pagi.paginate(para);
         }
         
-        return null;
+        return;
     }
     
     

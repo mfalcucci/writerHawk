@@ -39,9 +39,10 @@ public class Paginator
     // Returns the start offset of the next paragraph.
     public int paginate(Paragraph para) throws BadLocationException, IOException
     {
-        // Calculate number of lines using greedy word wrapping.
+        // Calculate number of lines in this paragraph using greedy word wrapping.
         int totalLines = greedyWordWrap(para);
         
+        // Count up the lines of anything that must go with this paragraph.
         // Certain paragraph types require more actions than just counting the lines.
         switch(para.type)
         {
@@ -76,11 +77,12 @@ public class Paginator
             }
             case "Action":
             {
-                // Crack paragraph to fit as much as possible into this page, if needed.
+                // Is there enough space for this line?
                 if(linesLeft - totalLines < 0)
                 {
                     try 
                     {
+                        // Not enough space, crack the paragraph to fit as much as possible.
                         return crackParagraph(para);
                     } 
                     catch (CrackingException ex) 
