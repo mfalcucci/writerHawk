@@ -5,6 +5,7 @@
 package Screenplay;
 
 import java.io.IOException;
+import java.util.Arrays;
 import javax.swing.text.BadLocationException;
 
 
@@ -76,13 +77,31 @@ public class Pager
     
     public int paginate(Div input)
     {
-        // Calculate how many lines the entire div will use
+        // Calculate how many lines the entire div will use.
+        int inputLineCount[] = greedyWordWrap(input);
+        int divLength = Arrays.stream(inputLineCount).sum() + 1; // Plus one to account for div padding.
         
         // Determine if the current page can fit the input.
-        // *** If it can, update the running total and return the end offset.
+        if(linesLeft - divLength >= 0)
+        {
+            // If it can, update the running total and return the end offset
+            linesLeft -= divLength;
+            return input.end;
+        }
         
         // If there's not enough space, crack the input.
         // *** Different cases will require different cracking procedures
+        
+        // March through the div
+        // Find the line that goes over the limit
+        // If it can be cracked, crack it
+        // If not, add the page break before the entire div
+        
+        
+        
+        
+        
+        
         
         // Update the current line to the first half of the crack.
         // Add a page break.
@@ -127,6 +146,19 @@ public class Pager
         }
         
         return totalLines;
+    }
+    
+    // Calculate the number of lines each Line object in the input div will take.
+    // Return an array of the number of needed lines for each Line.
+    private int[] greedyWordWrap(Div input)
+    {
+        int[] output = new int[input.lines.length]; // All divs have a padding of at least one.
+        for(int i = 0; i < input.lines.length; i++)
+        {
+            output[i] = greedyWordWrap(input.lines[i]);
+        }
+        
+        return output;
     }
     
     
