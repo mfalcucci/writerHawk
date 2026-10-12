@@ -4,6 +4,8 @@
  */
 package Screenplay;
 
+import java.util.HashSet;
+import java.util.Set;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -18,6 +20,8 @@ public class Scene extends Line
     protected Scene(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException, SceneException
     {
         super(script, offset, e, type);
+        // Set the width, margin, charLength, and padding values.
+        this.setDisplayValues(60, 0, 60, 1);
     }
     
     

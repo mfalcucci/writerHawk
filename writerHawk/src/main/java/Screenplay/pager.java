@@ -1,0 +1,163 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package Screenplay;
+
+
+/**
+ *
+ * @author falcu
+ */
+// Handles the page count and page breaks of a screenplay object. 
+public class pager 
+{
+    private Screenplay script;
+    private int pageCount = 1;
+    private int linesLeft;
+    
+    // Lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
+    private int linesPerPage = 54;
+    
+    public pager(Screenplay script)
+    {
+        this.script = script;
+        linesLeft = linesPerPage;
+    }
+    
+    public pager(Screenplay script, int numOfLinesLeft)
+    {
+        this.script = script;
+        linesLeft = numOfLinesLeft;
+    }
+    
+    // Analyzing a single line of the given script. Determines how many lines the line
+    // uses, how many are left in the page, and if any page breaks are neccessary.
+    // If a page break is needed, it will add one, cracking the line when possible.
+    // Input is a line that could either be an action line, or a transition line.
+    // Returns the offset of the next paragraph.
+    public int paginate(Line input)
+    {
+        // Calculate how many lines this line will use.
+        int inputLineCount = greedyWordWrap(input);
+        
+        // Determine if the current page can fit the input
+        if(linesLeft - inputLineCount >= 0)
+        {
+            // *** If it can, update the running total and return the end offset
+            linesLeft -= inputLineCount;
+            return input.end;
+        }
+        
+        // If there's not enough space, crack the input.
+        
+        
+        // Update the current line to the first half of the crack.
+        // Add a page break.
+        // Add the second crack.
+        // Return the start offset of the second crack.
+        return 0;
+    }
+    
+    public int paginate(Div input)
+    {
+        // Calculate how many lines the entire div will use
+        
+        // Determine if the current page can fit the input.
+        // *** If it can, update the running total and return the end offset.
+        
+        // If there's not enough space, crack the input.
+        // *** Different cases will require different cracking procedures
+        
+        // Update the current line to the first half of the crack.
+        // Add a page break.
+        // Add the second crack (another div).
+        // Return the start offset of the second crack.
+        return 0;
+    }
+    
+    
+    
+    
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    // Calculate how many lines a Line will take using greedy word wrapping.
+    // Return the number of lines.
+    private int greedyWordWrap(Line input)
+    {
+        // Split paragraph into words.
+        String[] words = input.content.split("[ -]");
+
+        // Get the total number of lines the paragraph consists of.
+        // Calculate word wrapping manually by marching through each word.
+        int spaceLeft = input.getCharLength();
+        int totalLines = 1 + input.getPadding();
+        for(int j = 0; j < words.length; j++)
+        {
+            // If the word is bigger than the amount of space left:
+            if(1 + words[j].length() > spaceLeft)
+            {
+                // Needs a new line, put the current word on that line.
+                spaceLeft = input.getCharLength() - words[j].length();
+                totalLines++;
+            }
+            else
+            {
+                spaceLeft -= words[j].length() + 1;
+            }
+        }
+        
+        return totalLines;
+    }
+    
+    private String[] crackLine(Line input, int numOfLines) throws CrackingException
+    {
+        // Split paragraph into words.
+        String[] words = input.content.split("[ -]");
+        
+        // Get all the content from input that can fit on numOfLines
+        int split = 0;
+        int spaceLeft = input.getCharLength();
+        for(int i = 0; numOfLines > 0 && i < words.length; i++)
+        {
+            // If the word is bigger than the amount of space left:
+            if(1 + words[i].length() > spaceLeft)
+            {
+                // Needs a new line, put the current word on that line.
+                spaceLeft = input.getCharLength() - words[i].length();
+                numOfLines--;
+                split = words[i].length() + 1;
+            }
+            else
+            {
+                spaceLeft -= words[i].length() + 1;
+                split = words[i].length() + 1;
+            }
+        }
+        
+        if(numOfLines > 0)
+            throw new CrackingException("Line object does not need cracking!");
+        
+        // Create output strings.
+        String[] output = new String[2];
+        output[0] = input.content.substring(0, split);
+        output[1] = input.content.substring(split);
+        return output;
+    }
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  EXCEPTIONS  /////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    private static class CrackingException extends Exception
+    {
+        public CrackingException(String m) 
+        {
+            super(m);
+        }
+    }
+}

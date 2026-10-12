@@ -27,6 +27,11 @@ public abstract class Line
     public int start;
     public int end;
     
+    // Values of how to display the line.
+    private int width;
+    private int margin;
+    private int charLength;
+    private int padding;
     
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////  CONSTRUCTORS  ///////////////////////////////////////////////
@@ -58,6 +63,11 @@ public abstract class Line
             case PAGESEP -> new PageSep(script, offset, e, type);
             case ERROR -> null;
         };
+    }
+    
+    public static Line getLine(Screenplay script, Element e) throws BadLocationException, LineException
+    {
+        return getLine(script, e.getStartOffset(), e);
     }
     
     public static Line getLine(Screenplay script, int offset) throws BadLocationException, LineException
@@ -126,7 +136,44 @@ public abstract class Line
         return getLine(script, div.getElement(0).getStartOffset(), div.getElement(0));
     }
 
+    
+    
 
+    
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    public int getWidth() 
+    {
+        return width;
+    }
+
+    public int getMargin() 
+    {
+        return margin;
+    }
+
+    public int getCharLength() 
+    {
+        return charLength;
+    }
+    
+    public int getPadding() 
+    {
+        return padding;
+    }
+    
+    protected void setDisplayValues(int width, int margin, int charLength, int padding)
+    {
+        this.width = width;
+        this.margin = margin;
+        this.charLength = charLength;
+        this.padding = padding;
+    }
+    
+    
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  EXCEPTIONS  /////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////

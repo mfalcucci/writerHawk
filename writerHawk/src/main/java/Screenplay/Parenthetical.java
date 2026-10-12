@@ -18,5 +18,7 @@ public class Parenthetical extends Line
     protected Parenthetical(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException
     {
         super(script, offset, e, type);
+        // Set the width, margin, charLength, and padding values.
+        this.setDisplayValues(20, 0, 20, 0);
     }
 }

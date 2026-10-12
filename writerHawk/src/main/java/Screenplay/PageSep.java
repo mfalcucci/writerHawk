@@ -16,5 +16,6 @@ public class PageSep extends Line
     protected PageSep(Screenplay script, int offset, Element e, lineType type) throws BadLocationException
     {
         super(script, offset, e, type);
+        this.setDisplayValues(0, 0, 0, 0);
     }
 }

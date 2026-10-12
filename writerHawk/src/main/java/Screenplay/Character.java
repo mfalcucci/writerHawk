@@ -17,6 +17,8 @@ public class Character extends Line
     protected Character(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, CharacterException, LineException
     {
         super(script, offset, e, type);
+        // Set the width, margin, charLength, and padding values.
+        this.setDisplayValues(35, 12, 35, 0);
     }
     
     

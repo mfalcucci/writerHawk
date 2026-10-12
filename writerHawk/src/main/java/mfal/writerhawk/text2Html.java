@@ -36,20 +36,20 @@ public class text2Html extends javax.swing.JFrame {
         // Set the htmlEditor to show the html document.
         myText.setText(script.textPane.getText());
         
-        //analyzeHTML();
-        int i = 0;
-        while(i < script.document.getLength())
-        {
-            Element e = script.document.getParagraphElement(i);
-            
-            try {
-                System.out.println(Line.getLine(script, i, e) + "\n\n");
-            } catch (BadLocationException | LineException | NullPointerException ex) {
-                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-            }
-            
-            i = e.getEndOffset();
-        }
+        analyzeHTML();
+//        int i = 0;
+//        while(i < script.document.getLength())
+//        {
+//            Element e = script.document.getParagraphElement(i);
+//            
+//            try {
+//                System.out.println(Line.getLine(script, i, e) + "\n\n");
+//            } catch (BadLocationException | LineException | NullPointerException ex) {
+//                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+//            }
+//            
+//            i = e.getEndOffset();
+//        }
         
     }
 

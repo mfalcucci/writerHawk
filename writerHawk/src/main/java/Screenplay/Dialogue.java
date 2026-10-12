@@ -16,6 +16,8 @@ public class Dialogue extends Line
     protected Dialogue(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException
     {
         super(script, offset, e, type);
+        // Set the width, margin, charLength, and padding values.
+        this.setDisplayValues(43, 6, 37, 0);
     }
     
 }
