@@ -97,8 +97,6 @@ public abstract class Line
     }
     
     
-    
-    
     ///////////////////////////////////////////////////////////////////////////////////////
     //////////////////////////  STATIC METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
@@ -136,8 +134,12 @@ public abstract class Line
         return getLine(script, div.getElement(0).getStartOffset(), div.getElement(0));
     }
 
-    
-    
+    // Returns the line after the target line.
+    // Assumes line is up to date.
+    public static Line getNextLine(Line target) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
+    {
+        return getLine(target.script, target.end);
+    }
 
     
     

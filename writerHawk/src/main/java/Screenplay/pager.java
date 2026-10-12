@@ -4,28 +4,31 @@
  */
 package Screenplay;
 
+import java.io.IOException;
+import javax.swing.text.BadLocationException;
+
 
 /**
  *
  * @author falcu
  */
 // Handles the page count and page breaks of a screenplay object. 
-public class pager 
+public class Pager 
 {
     private Screenplay script;
     private int pageCount = 1;
     private int linesLeft;
     
     // Lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private int linesPerPage = 54;
+    private final int linesPerPage = 54;
     
-    public pager(Screenplay script)
+    public Pager(Screenplay script)
     {
         this.script = script;
         linesLeft = linesPerPage;
     }
     
-    public pager(Screenplay script, int numOfLinesLeft)
+    public Pager(Screenplay script, int numOfLinesLeft)
     {
         this.script = script;
         linesLeft = numOfLinesLeft;
@@ -36,7 +39,7 @@ public class pager
     // If a page break is needed, it will add one, cracking the line when possible.
     // Input is a line that could either be an action line, or a transition line.
     // Returns the offset of the next paragraph.
-    public int paginate(Line input)
+    public int paginate(Line input) throws BadLocationException, IOException, Line.LineException
     {
         // Calculate how many lines this line will use.
         int inputLineCount = greedyWordWrap(input);
@@ -49,14 +52,26 @@ public class pager
             return input.end;
         }
         
-        // If there's not enough space, crack the input.
+        // If there's not enough space, a new page is needed. Crack the input.
+        String[] contents;
+        try 
+        {
+            contents = crackLineContent(input, linesLeft);
+        } 
+        catch (CrackingException ex) 
+        {
+            System.getLogger(Pager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            linesLeft -= inputLineCount;
+            return input.end;
+        }
         
+        // Update the contents of the target line to the first half of the crack.
+        script.updateLine(input, contents[0]);
         
-        // Update the current line to the first half of the crack.
-        // Add a page break.
-        // Add the second crack.
-        // Return the start offset of the second crack.
-        return 0;
+        // Create the new page with the second half of the crack.
+        pageCount++;
+        linesLeft = linesPerPage;
+        return script.insertPageBreak(input, contents[1], pageCount);
     }
     
     public int paginate(Div input)
@@ -114,13 +129,18 @@ public class pager
         return totalLines;
     }
     
-    private String[] crackLine(Line input, int numOfLines) throws CrackingException
+    
+    // Crack the content of a line in two, depending on how many lines are needed.
+    // Returns an array of Strings. The first value is the first half of the line's content,
+    // the second half is the remainder.
+    private String[] crackLineContent(Line input, int numOfLines) throws CrackingException
     {
         // Split paragraph into words.
         String[] words = input.content.split("[ -]");
         
         // Get all the content from input that can fit on numOfLines
-        int split = 0;
+        int prev = 0;
+        int splitIndex = 0;
         int spaceLeft = input.getCharLength();
         for(int i = 0; numOfLines > 0 && i < words.length; i++)
         {
@@ -130,13 +150,20 @@ public class pager
                 // Needs a new line, put the current word on that line.
                 spaceLeft = input.getCharLength() - words[i].length();
                 numOfLines--;
-                split = words[i].length() + 1;
             }
             else
             {
                 spaceLeft -= words[i].length() + 1;
-                split = words[i].length() + 1;
+                
             }
+            // We want to keep track of where in the input's contents we are so that
+            // we know where to crack the content into two (unequal) halves.
+            // But, with this algorithim, the last processed word will be the first word
+            // on the line that can't exist. So, each loop, we add the previous word's length
+            // to the split index, and record the current loop's word to prev. Then, in the
+            // next loop, once prev is confirmed to be on a real line, we confirm it to split.
+            splitIndex += prev;
+            prev = words[i].length() + 1;
         }
         
         if(numOfLines > 0)
@@ -144,8 +171,8 @@ public class pager
         
         // Create output strings.
         String[] output = new String[2];
-        output[0] = input.content.substring(0, split);
-        output[1] = input.content.substring(split);
+        output[0] = input.content.substring(0, splitIndex);
+        output[1] = input.content.substring(splitIndex);
         return output;
     }
     
