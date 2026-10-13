@@ -44,7 +44,7 @@ public class Screenplay
     }
     
     // Inserts a page break and the start of the next page after target.
-    public int insertPageBreak(Line target, String newContent, int pageNum) throws BadLocationException, IOException, LineException
+    public int insertPageBreakAfter(Line target, String newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
         String pageBreakHTML = "<hr ID=\"" + pageNum + "\"/>";
         String contentHTML = wrapHTML(target.type, newContent);
@@ -52,6 +52,15 @@ public class Screenplay
         return target.end;
     }
     
+    
+    
+    
+    public int insertPageBreakBefore(Div target, int pageNum) throws BadLocationException, IOException, LineException
+    {
+        String pageBreakHTML = "<hr ID=\"" + pageNum + "\"/>";
+        document.insertBeforeStart(target.e, pageBreakHTML);
+        return target.e.getEndOffset(); // I'm not sure if the offset will change because of the addition.
+    }
     
     
     

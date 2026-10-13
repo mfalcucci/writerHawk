@@ -72,34 +72,70 @@ public class Pager
         // Create the new page with the second half of the crack.
         pageCount++;
         linesLeft = linesPerPage;
-        return script.insertPageBreak(input, contents[1], pageCount);
+        return script.insertPageBreakAfter(input, contents[1], pageCount);
     }
     
-    public int paginate(Div input)
+    public int paginate(Div input) throws BadLocationException, IOException, Line.LineException
     {
         // Calculate how many lines the entire div will use.
-        int inputLineCount[] = greedyWordWrap(input);
-        int divLength = Arrays.stream(inputLineCount).sum() + 1; // Plus one to account for div padding.
+        int inputLineLengths[] = greedyWordWrap(input);
         
         // Determine if the current page can fit the input.
-        if(linesLeft - divLength >= 0)
+        // March through the div, subtracting each line length from linesLeft.
+        // If a page break is needed, it will be needed at the targetIndex line.
+        int targetIndex = 0;
+        while(targetIndex < input.lines.length && linesLeft > 0) // Divs have an extra line of padding. So, linesLeft must be greater than zero, not equal to.
         {
-            // If it can, update the running total and return the end offset
-            linesLeft -= divLength;
+            linesLeft -= inputLineLengths[targetIndex];
+            targetIndex++;
+        }
+        
+        if(linesLeft > 0)
+            return input.end;
+        
+        // There aren't enough lines. A new page is needed.
+        // Break will happen at target index.
+        
+        
+        // Three cases
+        // 1: Target is action
+        // *** crack action, place second half outside of div after pb
+        // 2: Target is dialogue
+        // *** crack dialogue, place second half along with duplicate of character line
+        // *** in new div after pb
+        // 3: Target is literally anything else
+        // *** Page break before div
+        
+        int output;
+        pageCount++;
+        try
+        {
+            switch (input.lines[targetIndex].type)
+            {
+                case DIALOGUE:
+                {
+                    String[] contents = crackLineContent(input.lines[targetIndex], linesLeft + inputLineLengths[targetIndex]);
+                    break;
+                }
+                case ACTION:
+                {
+                    break;
+                }
+                default:
+                {
+                    output = script.insertPageBreakBefore(input, pageCount);
+                }
+            }
+        }
+        catch (CrackingException ex)
+        {
+            System.getLogger(Pager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            linesLeft += inputLineLengths[targetIndex]; // THIS LINE IS WRONG
             return input.end;
         }
         
-        // If there's not enough space, crack the input.
-        // *** Different cases will require different cracking procedures
-        
-        // March through the div
-        // Find the line that goes over the limit
-        // If it can be cracked, crack it
-        // If not, add the page break before the entire div
-        
-        
-        
-        
+        linesLeft = linesPerPage;
+        return output;
         
         
         
@@ -107,7 +143,6 @@ public class Pager
         // Add a page break.
         // Add the second crack (another div).
         // Return the start offset of the second crack.
-        return 0;
     }
     
     
