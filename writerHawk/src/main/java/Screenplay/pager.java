@@ -114,11 +114,19 @@ public class Pager
             {
                 case DIALOGUE:
                 {
-                    String[] contents = crackLineContent(input.lines[targetIndex], linesLeft + inputLineLengths[targetIndex]);
                     break;
                 }
                 case ACTION:
                 {
+                    // Crack the action line in two.
+                    // We must add back in the target line length to linesLeft, since it got subtracted earlier.
+                    String[] contents = crackLineContent(input.lines[targetIndex], linesLeft + inputLineLengths[targetIndex]);
+                    
+                    // Update the target line.
+                    script.updateLine(input.lines[targetIndex], contents[0]);
+                    
+                    // Add a page break and new line after the input div.
+                    
                     break;
                 }
                 default:
