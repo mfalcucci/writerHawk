@@ -17,6 +17,21 @@ public class Transition extends Line
     {
         super(script, offset, e, type);
         // Set the width, margin, charLength, and padding values.
-        this.setDisplayValues(60, 45, 15, 1);
+        setTransDisplayValues();
+    }
+    
+    protected Transition(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        super(script, type, content);
+        setTransDisplayValues();
+    }
+    
+    private void setTransDisplayValues()
+    {
+        this.setDisplayValues(
+                60, // Width
+                45,  // Margin
+                15, // CharLength
+                1); // Padding
     }
 }

@@ -17,7 +17,22 @@ public class Action extends Line
     {
         super(script, offset, e, type);
         // Set the width, margin, charLength, and padding values.
-        this.setDisplayValues(60, 0, 60, 1);
+        setActionDisplayValues();
+    }
+    
+    protected Action(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        super(script, type, content);
+        setActionDisplayValues();
+    }
+    
+    private void setActionDisplayValues()
+    {
+        this.setDisplayValues(
+                60, // Width
+                0,  // Margin
+                60, // CharLength
+                1); // Padding
     }
     
 }

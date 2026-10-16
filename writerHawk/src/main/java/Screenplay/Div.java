@@ -5,6 +5,9 @@
 package Screenplay;
 
 import Screenplay.Line.LineException;
+import java.util.ArrayList;
+import static java.util.Arrays.copyOf;
+import static java.util.Arrays.copyOfRange;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -29,18 +32,69 @@ public class Div
     public Div(Screenplay script, Element e) throws BadLocationException, LineException, DivException
     {
         if(!e.getName().equals("div"))
-            throw new DivException("Input child is not a div!");
-
+        {
+            if(e.getParentElement().getName().equals("div"))
+                e = e.getParentElement();
+            else
+                throw new DivException("Input child is not a div!");
+        }
+        
         this.script = script;
         this.e = e;
         this.start = e.getStartOffset();
         this.end = e.getEndOffset();
         
-        lines = new Line[e.getElementCount()];
+        this.lines = new Line[e.getElementCount()];
         for(int i = 0; i < e.getElementCount(); i++)
         {
             lines[i] = Line.getLine(script, e.getElement(i));
         }
+    }
+    
+    public Div(Screenplay script, int offset) throws BadLocationException, LineException, DivException
+    {
+        Element e = script.document.getParagraphElement(offset);
+        this(script, e);
+    }
+    
+    // Seperating this constructor from the public one so it isn't accidentally called.
+    private Div(Screenplay script, Line[] lines)
+    {
+        this.script = script;
+        this.e = null;
+        this.lines = lines;
+    }
+    
+    // Creates an empty Div object with no element links to the script.
+    public static Div createEmptyDiv(Screenplay script, Line[] lines)
+    {
+        return new Div(script, lines);
+    }
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //////////////////////////  METHODS  //////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    // Split the div into two parts, seperating after the target index.
+    // If the target index is a dialogue or parenthetical, import the
+    // character line from the original div.
+    // Return the second half of the div.
+    public Div splitDiv(int targetIndex)
+    {
+        Line [] newList = copyOfRange(lines, targetIndex + 1, lines.length);
+        lines = copyOf(lines, targetIndex + 1);
+        return createEmptyDiv(script, newList);
+    }
+    
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    public String getHTML()
+    {
+        return "<div>" + Line.createHTML(lines) + "</div>";
     }
     
     
@@ -53,7 +107,7 @@ public class Div
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  EXCEPTIONS  /////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    private static class DivException extends Exception
+    public static class DivException extends Exception
     {
         public DivException(String m) 
         {

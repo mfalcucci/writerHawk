@@ -5,6 +5,7 @@
 package mfal.writerhawk;
 
 import Screenplay.*;
+import Screenplay.Div.DivException;
 import Screenplay.Line;
 import Screenplay.Line.LineException;
 import java.io.BufferedReader;
@@ -28,8 +29,8 @@ public class text2Html extends javax.swing.JFrame {
     public text2Html() {
         initComponents();
         
-        // TO DO: Add a problem file select system.
-        myHtml.setText(WriterHawk.readFileToString("pagingTest_v1.html"));
+        // TO DO: Add an actual file select system.
+        myHtml.setText(WriterHawk.readFileToString("pagingTest_v2.html"));
         
         // Create screenplay
         script = new Screenplay(myHtml);
@@ -52,10 +53,18 @@ public class text2Html extends javax.swing.JFrame {
             
             try 
             {
-                Line curr = Line.getLine(script, e);
-                i = myPager.paginate(curr);
+                if(e.getParentElement().getName().equals("div"))
+                {
+                    Div curr = new Div(script, e);
+                    i = myPager.paginate(curr);
+                }
+                else
+                {
+                    Line curr = Line.getLine(script, e);
+                    i = myPager.paginate(curr);
+                }
             } 
-            catch (BadLocationException | LineException | NullPointerException | IOException ex) 
+            catch (BadLocationException | LineException | NullPointerException | IOException | DivException ex) 
             {
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 i = e.getEndOffset();

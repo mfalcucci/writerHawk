@@ -17,7 +17,22 @@ public class Dialogue extends Line
     {
         super(script, offset, e, type);
         // Set the width, margin, charLength, and padding values.
-        this.setDisplayValues(43, 6, 37, 0);
+        setDialogueDisplayValues();
+    }
+    
+    protected Dialogue(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        super(script, type, content);
+        setDialogueDisplayValues();
+    }
+    
+    private void setDialogueDisplayValues()
+    {
+        this.setDisplayValues(
+                43, // Width
+                6,  // Margin
+                37, // CharLength
+                0); // Padding
     }
     
 }

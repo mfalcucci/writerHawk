@@ -18,10 +18,23 @@ public class Character extends Line
     {
         super(script, offset, e, type);
         // Set the width, margin, charLength, and padding values.
-        this.setDisplayValues(35, 12, 35, 0);
+        setCharacterDisplayValues();
     }
     
+    protected Character(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        super(script, type, content);
+        setCharacterDisplayValues();
+    }
     
+    private void setCharacterDisplayValues()
+    {
+        this.setDisplayValues(
+                35, // Width
+                12, // Margin
+                35, // CharLength
+                0); // Padding
+    }
     
     
     

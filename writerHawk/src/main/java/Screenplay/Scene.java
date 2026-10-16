@@ -21,8 +21,24 @@ public class Scene extends Line
     {
         super(script, offset, e, type);
         // Set the width, margin, charLength, and padding values.
-        this.setDisplayValues(60, 0, 60, 1);
+        setSceneDisplayValues();
     }
+    
+    protected Scene(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        super(script, type, content);
+        setSceneDisplayValues();
+    }
+    
+    private void setSceneDisplayValues()
+    {
+        this.setDisplayValues(
+                60, // Width
+                0,  // Margin
+                60, // CharLength
+                1); // Padding
+    }
+    
     
     
     

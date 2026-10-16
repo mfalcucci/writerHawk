@@ -19,6 +19,21 @@ public class Parenthetical extends Line
     {
         super(script, offset, e, type);
         // Set the width, margin, charLength, and padding values.
-        this.setDisplayValues(20, 0, 20, 0);
+        setParenDisplayValues();
+    }
+    
+    protected Parenthetical(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        super(script, type, content);
+        setParenDisplayValues();
+    }
+    
+    private void setParenDisplayValues()
+    {
+        this.setDisplayValues(
+                20, // Width
+                0,  // Margin
+                20, // CharLength
+                0); // Padding
     }
 }

@@ -47,6 +47,14 @@ public abstract class Line
         this.content = script.document.getText(start, end - start);
     }
     
+    protected Line(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        this.script = script;
+        this.e = null;
+        this.type = type;
+        this.content = content;
+    }
+    
     // The real constructors that will create the correct kind of line object.
     public static Line getLine(Screenplay script, int offset, Element e) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
     {
@@ -81,6 +89,22 @@ public abstract class Line
         return getLine(new Screenplay(textPane), offset);
     }
     
+    // Creates an "empty" line object with no element object. Used for inserting lines into the script.
+    public static Line createEmptyLine(Screenplay script, lineType type, String content) throws BadLocationException
+    {
+        return switch (type) 
+        {
+            case SCENE -> new Scene(script, type, content);
+            case ACTION -> new Action(script, type, content);
+            case CHAR -> new Character(script, type, content);
+            case PAREN -> new Parenthetical(script, type, content);
+            case DIALOGUE -> new Dialogue(script, type, content);
+            case TRANS -> new Transition(script, type, content);
+            case PAGESEP -> new PageSep(script, type, content);
+            case ERROR -> null;
+        };
+    }
+    
     
     
     
@@ -95,6 +119,8 @@ public abstract class Line
                 "\nType: " + this.type + 
                 "\nContent: " + content;
     }
+    
+    
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
@@ -140,6 +166,22 @@ public abstract class Line
     {
         return getLine(target.script, target.end);
     }
+    
+    // Creates an empty string to inject into a document.
+    public static String createHTML(lineType type, String content)
+    {
+        return "<p class=\"" + type + "\">" + content + "</p>";
+    }
+    
+    public static String createHTML(Line[] input)
+    {
+        String HTML = "";
+        for(int i = 0; i < input.length; i++)
+        {
+            HTML = HTML + input[i].getHTML();
+        }
+        return HTML;
+    }
 
     
     
@@ -173,6 +215,17 @@ public abstract class Line
         this.margin = margin;
         this.charLength = charLength;
         this.padding = padding;
+    }
+    
+    public boolean isEmpty()
+    {
+        return this.e == null;
+    }
+    
+    // Returns the HTML string for an existing line object.
+    public String getHTML()
+    {
+        return "<p class=\"" + type + "\">" + content + "</p>";
     }
     
     

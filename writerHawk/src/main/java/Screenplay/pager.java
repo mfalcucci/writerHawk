@@ -6,6 +6,7 @@ package Screenplay;
 
 import java.io.IOException;
 import java.util.Arrays;
+import static java.util.Arrays.copyOf;
 import javax.swing.text.BadLocationException;
 
 
@@ -20,8 +21,8 @@ public class Pager
     private int pageCount = 1;
     private int linesLeft;
     
-    // Lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private final int linesPerPage = 54;
+    // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
+    private final int linesPerPage = 5;
     
     public Pager(Screenplay script)
     {
@@ -72,10 +73,13 @@ public class Pager
         // Create the new page with the second half of the crack.
         pageCount++;
         linesLeft = linesPerPage;
-        return script.insertPageBreakAfter(input, contents[1], pageCount);
+        Line newContent = Line.createEmptyLine(script, input.type, contents[1]);
+        return script.insertPageBreakAfter(input, newContent, pageCount);
     }
     
-    public int paginate(Div input) throws BadLocationException, IOException, Line.LineException
+    
+    
+    public int paginate(Div input) throws BadLocationException, IOException, Line.LineException, Div.DivException
     {
         // Calculate how many lines the entire div will use.
         int inputLineLengths[] = greedyWordWrap(input);
@@ -95,16 +99,9 @@ public class Pager
         
         // There aren't enough lines. A new page is needed.
         // Break will happen at target index.
+        targetIndex--;
+        linesLeft += inputLineLengths[targetIndex];
         
-        
-        // Three cases
-        // 1: Target is action
-        // *** crack action, place second half outside of div after pb
-        // 2: Target is dialogue
-        // *** crack dialogue, place second half along with duplicate of character line
-        // *** in new div after pb
-        // 3: Target is literally anything else
-        // *** Page break before div
         
         int output;
         pageCount++;
@@ -114,19 +111,57 @@ public class Pager
             {
                 case DIALOGUE:
                 {
+                    // Crack the target dialogue in two
+                    // We must add back in the target line length to linesLeft, since it got subtracted earlier.
+                    String[] contents = crackLineContent(input.lines[targetIndex], linesLeft);
+                    
+                    // We must create two new divs: leftDiv, and rightDiv.
+                    // Start with getting the rightDiv's lines.
+                    Line[] rightDivLines;
+                    int i = 0;
+                    
+                    // Determine if the starting character line needs porting over.
+                    if(input.lines[0].type == lineType.CHAR)
+                    {
+                        rightDivLines = new Line[input.lines.length - targetIndex + 1];
+                        rightDivLines[0] = input.lines[0];
+                        i++;
+                    }
+                    else
+                    {
+                        rightDivLines = new Line[input.lines.length - targetIndex];
+                    }
+                    
+                    // Add the right half of the cracked dialogue line to the right div.
+                    rightDivLines[i] = Line.createEmptyLine(script, lineType.DIALOGUE, contents[1]);
+                    i++;
+                    // Copy the remainder of the input lines into rightDivLines.
+                    System.arraycopy(input.lines, targetIndex + 1, rightDivLines, i, rightDivLines.length - i);
+                    
+                    // Update the input div to end at the target input with new content
+                    Line[] leftDivLines = copyOf(input.lines, targetIndex + 1);
+                    leftDivLines[targetIndex] = Line.createEmptyLine(script, lineType.DIALOGUE, contents[0]);
+                    input = script.updateDiv(input, leftDivLines);
+                    
+                    // Actually create an empty Div object for the right div.
+                    Div newDiv = Div.createEmptyDiv(script, rightDivLines);
+                    
+                    // Insert page break and new empty div.
+                    output = script.insertPageBreakAfter(input, newDiv, pageCount);
                     break;
                 }
                 case ACTION:
                 {
                     // Crack the action line in two.
                     // We must add back in the target line length to linesLeft, since it got subtracted earlier.
-                    String[] contents = crackLineContent(input.lines[targetIndex], linesLeft + inputLineLengths[targetIndex]);
+                    String[] contents = crackLineContent(input.lines[targetIndex], linesLeft);
                     
                     // Update the target line.
                     script.updateLine(input.lines[targetIndex], contents[0]);
                     
                     // Add a page break and new line after the input div.
-                    
+                    Line newContent = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1]);
+                    output = script.insertPageBreakAfter(input, newContent, pageCount);
                     break;
                 }
                 default:
@@ -137,20 +172,19 @@ public class Pager
         }
         catch (CrackingException ex)
         {
+            // Div didn't need cracking in the end.
             System.getLogger(Pager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-            linesLeft += inputLineLengths[targetIndex]; // THIS LINE IS WRONG
+            while(targetIndex < inputLineLengths.length) // I suspect this may be wrong.
+            {
+                linesLeft -= inputLineLengths[targetIndex];
+                targetIndex++;
+            }
+            
             return input.end;
         }
         
         linesLeft = linesPerPage;
         return output;
-        
-        
-        
-        // Update the current line to the first half of the crack.
-        // Add a page break.
-        // Add the second crack (another div).
-        // Return the start offset of the second crack.
     }
     
     
@@ -190,6 +224,7 @@ public class Pager
         
         return totalLines;
     }
+   
     
     // Calculate the number of lines each Line object in the input div will take.
     // Return an array of the number of needed lines for each Line.
@@ -250,6 +285,17 @@ public class Pager
         output[1] = input.content.substring(splitIndex);
         return output;
     }
+    
+    
+    // Improved greedy word wrap
+    // Return Goals:
+    // ***int num of lines
+    // ***
+    // concept: greedyWordWrap returns an array of ints
+    // each cell is the index of end of the last word
+    // in the line.
+    // Length of the array is the number of lines
+    // Only annoying thing is that you'd have to always be subtract one
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
