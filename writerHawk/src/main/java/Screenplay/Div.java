@@ -29,6 +29,8 @@ public class Div
     // List of all the Line objects contained in the Div.
     public Line[] lines;
     
+    public static final int padding = 1;
+    
     public Div(Screenplay script, Element e) throws BadLocationException, LineException, DivException
     {
         if(!e.getName().equals("div"))
@@ -84,6 +86,25 @@ public class Div
         Line [] newList = copyOfRange(lines, targetIndex + 1, lines.length);
         lines = copyOf(lines, targetIndex + 1);
         return createEmptyDiv(script, newList);
+    }
+    
+    // Determines if the inputted Line object is the first of its kind in the div.
+    // Returns true is it is, false otherwise.
+    // If the input line is not in the div at all, returns false.
+    public boolean isFirstTypeOfLine(Line target)
+    {
+        for(int i = 0; i < lines.length; i++)
+        {
+            if(target.type == lines[i].type)
+            {
+                if(target == lines[i])
+                    return true;
+                else
+                    return false;
+            }
+        }
+        
+        return false;
     }
     
     

@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.text.BadLocationException;
@@ -37,6 +38,14 @@ public class Scene extends Line
                 0,  // Margin
                 60, // CharLength
                 1); // Padding
+    }
+    
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException
+    {
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakBefore(input, page.pageCount);
     }
     
     

@@ -4,6 +4,8 @@
  */
 package Screenplay;
 
+import Screenplay.Pager.CrackingException;
+import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -33,6 +35,36 @@ public class Action extends Line
                 0,  // Margin
                 60, // CharLength
                 1); // Padding
+    }
+    
+    // Paginate the line, specifically for ACTION lines.
+    // This is called when the action line is inside a div. In this case,
+    // the line can be cracked.
+    // Return the starting offset of the next element in the script.
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException
+    {
+        int lineCount = inputLineLengths[targetIndex].length + input.lines[targetIndex].getPadding() + Div.padding;
+        if(page.linesLeft - lineCount == -1)
+        {
+            // The div will just barely fit, it's the padding that brings it over.
+            // Let the next loop deal with putting a page break in.
+            page.linesLeft = 0;
+            return input.end;
+        }
+        
+        // Div will not fit. We need to crack the action line.
+        String[] contents = page.crackLineContent(input.lines[targetIndex], inputLineLengths[targetIndex][page.linesLeft - 1]);
+                    
+        // Update the target line.
+        script.updateLine(input.lines[targetIndex], contents[0]);
+
+        // Add a page break and new line after the input div.
+        Line newContent = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1]);
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakAfter(input, newContent, page.pageCount);
+
     }
     
 }

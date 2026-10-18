@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
@@ -34,6 +35,19 @@ public class Character extends Line
                 12, // Margin
                 35, // CharLength
                 0); // Padding
+    }
+    
+    
+    // Paginate the line, specifically for CHARACTER lines.
+    // This is called when the character line is inside a div. In this case,
+    // the line should never be cracked. The page break always goes before the div.
+    // Return the starting offset of the next element in the script.
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException
+    {
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakBefore(input, page.pageCount);
     }
     
     

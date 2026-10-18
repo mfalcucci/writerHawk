@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -35,5 +36,26 @@ public class Parenthetical extends Line
                 0,  // Margin
                 20, // CharLength
                 0); // Padding
+    }
+    
+    
+    
+    // Paginate the line, specifically for PAREN lines.
+    // This is called when the parenthetical line is inside a div. In this case,
+    // the line should never be cracked. But if the line isn't the first parenthetical
+    // in the div, the div should be cracked. Otherwise, the page break goes before the div.
+    // Return the starting offset of the next element in the script.
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException
+    {
+        // Is this the first paren?
+        
+        
+        
+        
+        
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakBefore(input, page.pageCount);
     }
 }

@@ -54,6 +54,25 @@ public class Screenplay
         return new Div(this, start); // Potentially memory leaky, since it creates a new object instead of updating the old one.
     }
     
+    // Inserts a page break before the target line.
+    // Returns the new end offset of the target.
+    public int insertPageBreakBefore(Line target, int pageNum) throws BadLocationException, IOException, LineException
+    {
+        document.insertBeforeStart(target.e, "<hr ID=\"" + pageNum + "\"/>");
+        return target.e.getEndOffset(); // I'm not sure if the offset will change because of the addition.
+    }
+    
+    // Inserts a page break before the target div. 
+    // Returns the new end offset of the target.
+    public int insertPageBreakBefore(Div target, int pageNum) throws BadLocationException, IOException, LineException
+    {
+        document.insertBeforeStart(target.e, "<hr ID=\"" + pageNum + "\"/>");
+        return target.e.getEndOffset(); // I'm not sure if the offset will change because of the addition.
+    }
+    
+    
+    
+    
     // Inserts a page break and the start of the next page after target.
     // Inputs are a target line, an empty line with the new content, and a page number.
     // Returns the start of the new page.
@@ -80,14 +99,7 @@ public class Screenplay
     
     
     
-    // Inserts a page break before the target div. 
-    // Returns the new end offset of the target.
-    public int insertPageBreakBefore(Div target, int pageNum) throws BadLocationException, IOException, LineException
-    {
-        String pageBreakHTML = "<hr ID=\"" + pageNum + "\"/>";
-        document.insertBeforeStart(target.e, pageBreakHTML);
-        return target.e.getEndOffset(); // I'm not sure if the offset will change because of the addition.
-    }
+    
     
     
     
