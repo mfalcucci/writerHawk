@@ -60,7 +60,7 @@ public class Parenthetical extends Line
         
         // The div must be cracked.
         Div newDiv = input.crackDiv(targetIndex);
-        input = script.updateDiv(input, input.lines);
+        script.updateDiv(input, input.lines);
         return script.insertPageBreakAfter(input, newDiv, page.pageCount);
     }
 }

@@ -50,25 +50,45 @@ public class Dialogue extends Line
         // Edge cases where target is first dialogue
         // *** linesLeft == 0 (no space at all)
         // *** *** PB before div, no cracking will fix this.
-        // *** linesLeft == inputLineLengths[targetIndex].length (perfect amount of space)
-        // *** *** Don't crack the line, but crack the div after the line.
         // *** else
         // *** Crack dialogue, crack div, update Ldiv and insert Rdiv w/ PB
         
         // Edge cases where target is not first dialogue
         // *** linesLeft == 0 (no space at all)
         // *** *** Don't crack line, but do crack div, import character line and paren, if they exist
-        // *** linesLeft == inputLineLengths[targetIndex].length (perfect amount of space)
-        // *** *** Don't crack the line, but crack the div after the line.
         // else
         // Crack dialogue, crack div, update Ldiv and insert Rdiv w/ PB
         
         
         
+        if(page.linesLeft == 0)
+        {
+            if(!input.isFirstTypeOfLine(input.lines[targetIndex]))
+            {
+                // Target line is not the first dialogue in the div.
+                // Don't crack line, but do crack the div.
+            }
+            else
+            {
+                // Target line is the first dialogue in the div.
+                // Page break before the input div, no amount of cracking will make this fit.
+                page.pageCount++;
+                page.resetLinesLeft();
+                return script.insertPageBreakBefore(input, page.pageCount);
+            }
+        }
+        
+        // Crack the dialogue line.
+        
+        // Crack the div.
+        
+        // Update Ldiv with the new content.
+        
+        // Insert page break and Rdiv.
+        
+        
         
         // Old code, puts PB before the div
-        page.pageCount++;
-        page.resetLinesLeft();
-        return script.insertPageBreakBefore(input, page.pageCount);
+        
     }
 }

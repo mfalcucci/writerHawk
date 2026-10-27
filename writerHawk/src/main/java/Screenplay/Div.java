@@ -19,12 +19,8 @@ import javax.swing.text.Element;
 public class Div 
 {
     // Parent screenplay and literal element object.
-    public Screenplay script;
-    public Element e;
-    
-    // Starting and ending offsets of div.
-    public int start;
-    public int end;
+    protected Screenplay script;
+    protected Element e;
     
     // List of all the Line objects contained in the Div.
     public Line[] lines;
@@ -43,8 +39,6 @@ public class Div
         
         this.script = script;
         this.e = e;
-        this.start = e.getStartOffset();
-        this.end = e.getEndOffset();
         
         this.lines = new Line[e.getElementCount()];
         for(int i = 0; i < e.getElementCount(); i++)
@@ -133,6 +127,17 @@ public class Div
         return false;
     }
     
+    // Reconstructs the div based on its element object.
+    // Used when the internals of a div have changed, but not the element itself.
+    public void refreshDiv() throws BadLocationException, LineException
+    {
+        this.lines = new Line[e.getElementCount()];
+        for(int i = 0; i < e.getElementCount(); i++)
+        {
+            lines[i] = Line.getLine(script, e.getElement(i));
+        }
+    }
+    
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
@@ -142,6 +147,16 @@ public class Div
     public String getHTML()
     {
         return "<div>" + Line.createHTML(lines) + "</div>";
+    }
+    
+    public int getStart()
+    {
+        return this.e.getStartOffset();
+    }
+    
+    public int getEnd()
+    {
+        return this.e.getEndOffset();
     }
     
     

@@ -50,7 +50,7 @@ public class Action extends Line
             // The div will just barely fit, it's the padding that brings it over.
             // Let the next loop deal with putting a page break in.
             page.linesLeft = 0;
-            return input.end;
+            return input.getEnd();
         }
         
         // Div will not fit. We need to crack the action line.

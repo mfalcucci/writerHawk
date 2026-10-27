@@ -37,21 +37,19 @@ public class Screenplay
     
     // Updates a given line on the document to have the inputted new content.
     // newContent will NOT be formatted in HTML.
-    // Returns an updated Line object.
-    public Line updateLine(Line target, String newContent) throws BadLocationException, IOException, LineException
+    public void updateLine(Line target, String newContent) throws BadLocationException, IOException, LineException
     {
-        int start = target.start;
+        int start = target.getStart();
         document.setOuterHTML(target.e, Line.createHTML(target.type, newContent));
-        return Line.getLine(this, start); // Potentially memory leaky, since it creates a new object instead of updating the old one.
+        target.refreshLine(start);
     }
     
     // Updates the given div on the document to have the new inputted lines.
     // Returns an updated Div object.
-    public Div updateDiv(Div target, Line[] newDivLines) throws BadLocationException, IOException, LineException, DivException
+    public void updateDiv(Div target, Line[] newDivLines) throws BadLocationException, IOException, LineException, DivException
     {
-        int start = target.start;
         document.setInnerHTML(target.e, Line.createHTML(newDivLines));
-        return new Div(this, start); // Potentially memory leaky, since it creates a new object instead of updating the old one.
+        target.refreshDiv();
     }
     
     // Inserts a page break before the target line.
@@ -79,7 +77,7 @@ public class Screenplay
     public int insertPageBreakAfter(Line target, Line newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
         document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
-        return target.end;
+        return target.getEnd();
     }
     
     // Inserts a page break and the start of the next page after target.
@@ -88,13 +86,13 @@ public class Screenplay
     public int insertPageBreakAfter(Div target, Line newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
         document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
-        return target.end;
+        return target.getEnd();
     }
     
     public int insertPageBreakAfter(Div target, Div newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
         document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
-        return target.end;
+        return target.getEnd();
     }
     
     

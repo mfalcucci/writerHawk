@@ -23,12 +23,8 @@ public abstract class Line
     public String content;
     
     // Parent screenplay and literal element object.
-    public Screenplay script;
-    public Element e;
-    
-    // Starting and ending offsets of element object.
-    public int start;
-    public int end;
+    protected Screenplay script;
+    protected Element e;
     
     // Values of how to display the line.
     private int width;
@@ -44,10 +40,8 @@ public abstract class Line
     {
         this.script = script;
         this.e = e;
-        this.start = e.getStartOffset();
-        this.end = e.getEndOffset() - 1;
         this.type = lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
-        this.content = script.document.getText(start, end - start);
+        this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart());
     }
     
     protected Line(Screenplay script, lineType type, String content) throws BadLocationException
@@ -118,9 +112,18 @@ public abstract class Line
     @Override
     public String toString()
     {
-        return "Name: " + e.getName() + " " + this.start + ", " + this.end + 
+        return "Name: " + e.getName() + " " + this.getStart() + ", " + this.getEnd() + 
                 "\nType: " + this.type + 
                 "\nContent: " + content;
+    }
+    
+    // Reconstructs the line based on the given offset.
+    // Used when the actual element object is overwritten in the script.
+    // Method assumes that the line type won't change, just its element and content.
+    protected void refreshLine(int offset) throws BadLocationException
+    {
+        this.e = script.document.getParagraphElement(offset);
+        this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart());
     }
     
     protected abstract int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException, DivException;
@@ -170,7 +173,7 @@ public abstract class Line
     // Assumes line is up to date.
     public static Line getNextLine(Line target) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
     {
-        return getLine(target.script, target.end);
+        return getLine(target.script, target.getEnd());
     }
     
     // Creates an empty string to inject into a document.
@@ -195,27 +198,37 @@ public abstract class Line
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    public int getWidth() 
+    public final int getStart()
+    {
+        return this.e.getStartOffset();
+    }
+    
+    public final int getEnd()
+    {
+        return this.e.getEndOffset();
+    }
+    
+    public final int getWidth() 
     {
         return width;
     }
 
-    public int getMargin() 
+    public final int getMargin() 
     {
         return margin;
     }
 
-    public int getCharLength() 
+    public final int getCharLength() 
     {
         return charLength;
     }
     
-    public int getPadding() 
+    public final int getPadding() 
     {
         return padding;
     }
     
-    protected void setDisplayValues(int width, int margin, int charLength, int padding)
+    protected final void setDisplayValues(int width, int margin, int charLength, int padding)
     {
         this.width = width;
         this.margin = margin;
@@ -223,7 +236,7 @@ public abstract class Line
         this.padding = padding;
     }
     
-    public boolean isEmpty()
+    public final boolean isEmpty()
     {
         return this.e == null;
     }

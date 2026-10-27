@@ -62,7 +62,7 @@ public class Pager
         {
             // *** If it can, update the running total and return the end offset
             linesLeft -= inputLineCount.length;
-            return input.end;
+            return input.getEnd();
         }
         
         // If there's not enough space, a new page is needed. 
@@ -76,11 +76,11 @@ public class Pager
         {
             System.getLogger(Pager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             linesLeft -= inputLineCount.length + input.getPadding();
-            return input.end;
+            return input.getEnd();
         }
         
         // Update the contents of the target line to the first half of the crack.
-        input = script.updateLine(input, contents[0]);
+        script.updateLine(input, contents[0]);
         
         // Create the new page with the second half of the crack.
         pageCount++;
@@ -129,7 +129,7 @@ public class Pager
         }
         
         if(endOfPage == false)
-            return input.end;
+            return input.getEnd();
         
         
         // Page break is needed. We may also need to crack the div as well.
