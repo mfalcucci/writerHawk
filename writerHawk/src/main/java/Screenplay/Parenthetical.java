@@ -49,13 +49,29 @@ public class Parenthetical extends Line
     protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException
     {
         // Is this the first paren?
+        if(input.isFirstTypeOfLine(input.lines[targetIndex]))
+        {
+            // No cracking needed. Page break before the div.
+            page.pageCount++;
+            page.resetLinesLeft();
+            return script.insertPageBreakBefore(input, page.pageCount);
+        }
+        
+        // Can't be easy; div needs cracking.
+        // We must create the R div
+        // Grab the character line from the L div, if there is one.
+        
+        // Create an array of Lines starting with char line, then everything to
+        // the right of targetIndex in L div.
+        
+        // Create an empty div for R div
+        
+        // Update L div with truncated list
+        
+        // Insert page break, then R div
         
         
         
         
-        
-        page.pageCount++;
-        page.resetLinesLeft();
-        return script.insertPageBreakBefore(input, page.pageCount);
     }
 }
