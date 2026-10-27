@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -32,5 +33,16 @@ public class PageSep extends Line
                 0,  // Margin
                 0,  // CharLength
                 0); // Padding
+    }
+    
+    // I'm still not convinced this line will ever be generated, but just in case.
+    // Method is almost certainly wrong. But it will be obviously wrong, so picking it up
+    // as a bug will be easy.
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException
+    {
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakBefore(input, page.pageCount);
     }
 }

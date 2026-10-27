@@ -71,11 +71,13 @@ public class Div
     //////////////////////////  METHODS  //////////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
-    // Crack the div into two parts, seperating before the target index.
+    // Crack the div into two parts.
     // If the target index is a dialogue or parenthetical, import the
     // character line from the original div.
+    // If the duplicate flag is true, then the target line must appear in both
+    // halves of the div. Otherwise, the div well seperate before the targetIndex.
     // Return the second half of the div.
-    public Div crackDiv(int targetIndex)
+    public Div crackDiv(int targetIndex, boolean duplicate)
     {
         Line[] newList;
         int i;
@@ -101,10 +103,12 @@ public class Div
             i = 0;
         }
         
+        int duplicateOffset = duplicate ? 1 : 0;
+        
         // Copy all lines after the targetIndex (inclusive) to newList, and remove
         // those lines from Divs line array.
         System.arraycopy(lines, targetIndex, newList, i, lines.length - targetIndex);
-        lines = copyOf(lines, targetIndex + 1);
+        lines = copyOf(lines, targetIndex + duplicateOffset);
         return createEmptyDiv(script, newList);
     }
     

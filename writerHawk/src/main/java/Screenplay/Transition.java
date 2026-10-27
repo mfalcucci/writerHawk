@@ -36,6 +36,9 @@ public class Transition extends Line
                 1); // Padding
     }
     
+    // I don't know if this method is actually right.
+    // Transitions can't be in a div, but one was, do we really want to PB the whole div?
+    // Who's the say. I'll fix this later.
     @Override
     protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException
     {

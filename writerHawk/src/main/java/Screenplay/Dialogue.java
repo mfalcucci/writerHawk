@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import Screenplay.Pager.CrackingException;
 import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
@@ -43,30 +44,25 @@ public class Dialogue extends Line
     // a character line in the div, that should be brought to the new div as well.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException, CrackingException
     {
-        
-
-        // Edge cases where target is first dialogue
-        // *** linesLeft == 0 (no space at all)
-        // *** *** PB before div, no cracking will fix this.
-        // *** else
-        // *** Crack dialogue, crack div, update Ldiv and insert Rdiv w/ PB
-        
-        // Edge cases where target is not first dialogue
-        // *** linesLeft == 0 (no space at all)
-        // *** *** Don't crack line, but do crack div, import character line and paren, if they exist
-        // else
-        // Crack dialogue, crack div, update Ldiv and insert Rdiv w/ PB
-        
-        
-        
+        // Edge cases: what if there's the perfect amount of space?
         if(page.linesLeft == 0)
         {
             if(!input.isFirstTypeOfLine(input.lines[targetIndex]))
             {
                 // Target line is not the first dialogue in the div.
                 // Don't crack line, but do crack the div.
+                // Crack the div.
+                Div Rdiv = input.crackDiv(targetIndex, false);
+
+                // Update Ldiv with the new content.
+                script.updateDiv(input, input.lines);
+
+                // Insert page break and Rdiv.
+                page.pageCount++;
+                page.resetLinesLeft();
+                return script.insertPageBreakAfter(input, Rdiv, page.pageCount);
             }
             else
             {
@@ -79,16 +75,18 @@ public class Dialogue extends Line
         }
         
         // Crack the dialogue line.
+        String[] contents = page.crackLineContent(input.lines[targetIndex], inputLineLengths[targetIndex][page.linesLeft - 1]);
         
         // Crack the div.
+        Div Rdiv = input.crackDiv(targetIndex, true);
         
         // Update Ldiv with the new content.
+        input.lines[input.lines.length - 1].content = contents[0];
+        script.updateDiv(input, input.lines);
         
         // Insert page break and Rdiv.
-        
-        
-        
-        // Old code, puts PB before the div
-        
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakAfter(input, Rdiv, page.pageCount);
     }
 }
