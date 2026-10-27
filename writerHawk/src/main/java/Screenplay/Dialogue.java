@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -35,4 +36,39 @@ public class Dialogue extends Line
                 0); // Padding
     }
     
+    
+    // Paginate the line, specifically for DIALOGUE lines.
+    // This is called when the dialogue line is inside a div. In this case,
+    // the line should be cracked, which also means cracking the div. If there is
+    // a character line in the div, that should be brought to the new div as well.
+    // Return the starting offset of the next element in the script.
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException
+    {
+        
+
+        // Edge cases where target is first dialogue
+        // *** linesLeft == 0 (no space at all)
+        // *** *** PB before div, no cracking will fix this.
+        // *** linesLeft == inputLineLengths[targetIndex].length (perfect amount of space)
+        // *** *** Don't crack the line, but crack the div after the line.
+        // *** else
+        // *** Crack dialogue, crack div, update Ldiv and insert Rdiv w/ PB
+        
+        // Edge cases where target is not first dialogue
+        // *** linesLeft == 0 (no space at all)
+        // *** *** Don't crack line, but do crack div, import character line and paren, if they exist
+        // *** linesLeft == inputLineLengths[targetIndex].length (perfect amount of space)
+        // *** *** Don't crack the line, but crack the div after the line.
+        // else
+        // Crack dialogue, crack div, update Ldiv and insert Rdiv w/ PB
+        
+        
+        
+        
+        // Old code, puts PB before the div
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakBefore(input, page.pageCount);
+    }
 }

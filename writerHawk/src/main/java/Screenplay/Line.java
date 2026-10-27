@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import Screenplay.Div.DivException;
 import Screenplay.Pager.CrackingException;
 import java.io.IOException;
 import javax.swing.text.BadLocationException;
@@ -122,7 +123,7 @@ public abstract class Line
                 "\nContent: " + content;
     }
     
-    protected abstract int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException;
+    protected abstract int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException, DivException;
 
     
     

@@ -77,13 +77,39 @@ public class Div
     //////////////////////////  METHODS  //////////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
-    // Split the div into two parts, seperating after the target index.
+    // Crack the div into two parts, seperating before the target index.
     // If the target index is a dialogue or parenthetical, import the
     // character line from the original div.
     // Return the second half of the div.
-    public Div splitDiv(int targetIndex)
+    public Div crackDiv(int targetIndex)
     {
-        Line [] newList = copyOfRange(lines, targetIndex + 1, lines.length);
+        Line[] newList;
+        int i;
+        boolean isTargetCharOrParen = lines[targetIndex].type == lineType.PAREN || lines[targetIndex].type == lineType.DIALOGUE;
+        
+        // If the targetIndex is a character or paren line, we need to import the
+        // div's character line, if one exists. Otherwise, we can skip it.
+        if(isTargetCharOrParen && lines[0].type == lineType.CHAR)
+        {
+            newList = new Line[1 + lines.length - targetIndex];
+            newList[0] = lines[0];
+            i = 1;
+        }
+        else if(isTargetCharOrParen && lines[1].type == lineType.CHAR)
+        {
+            newList = new Line[1 + lines.length - targetIndex];
+            newList[0] = lines[1];
+            i = 1;
+        }
+        else
+        {
+            newList = new Line[lines.length - targetIndex];
+            i = 0;
+        }
+        
+        // Copy all lines after the targetIndex (inclusive) to newList, and remove
+        // those lines from Divs line array.
+        System.arraycopy(lines, targetIndex, newList, i, lines.length - targetIndex);
         lines = copyOf(lines, targetIndex + 1);
         return createEmptyDiv(script, newList);
     }

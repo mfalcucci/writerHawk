@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 
@@ -33,5 +34,13 @@ public class Transition extends Line
                 45,  // Margin
                 15, // CharLength
                 1); // Padding
+    }
+    
+    @Override
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException
+    {
+        page.pageCount++;
+        page.resetLinesLeft();
+        return script.insertPageBreakBefore(input, page.pageCount);
     }
 }
