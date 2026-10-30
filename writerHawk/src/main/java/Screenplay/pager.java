@@ -162,7 +162,7 @@ public class Pager
             {
                 // Entire div just barely fits
                 linesLeft = 0; // Let the next loop deal with this.
-                return input.end;
+                return input.getEnd();
             }
             else
             {
@@ -223,7 +223,7 @@ public class Pager
                     // Update the input div to end at the target input with new content
                     Line[] leftDivLines = copyOf(input.lines, targetIndex + 1);
                     leftDivLines[targetIndex] = Line.createEmptyLine(script, lineType.DIALOGUE, contents[0]);
-                    input = script.updateDiv(input, leftDivLines);
+                    script.updateDiv(input, leftDivLines);
                     
                     // Actually create an empty Div object for the right div.
                     Div newDiv = Div.createEmptyDiv(script, rightDivLines);
@@ -262,7 +262,7 @@ public class Pager
                 targetIndex++;
             }
             
-            return input.end;
+            return input.getEnd();
         }
         
         linesLeft = linesPerPage;

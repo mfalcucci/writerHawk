@@ -9,8 +9,11 @@ import Screenplay.Div.DivException;
 import Screenplay.Line;
 import Screenplay.Line.LineException;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Paths;
+import javax.swing.JFileChooser;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.Element;
@@ -30,7 +33,10 @@ public class text2Html extends javax.swing.JFrame {
         initComponents();
         
         // TO DO: Add an actual file select system.
-        myHtml.setText(WriterHawk.readFileToString("pagingTest_v2.html"));
+        //myHtml.setText(WriterHawk.openFile(this));
+        
+        
+        //myHtml.setText(WriterHawk.readFileToString("pagingTest_v2.html"));
         
         // Create screenplay
         script = new Screenplay(myHtml);
@@ -39,7 +45,7 @@ public class text2Html extends javax.swing.JFrame {
         myText.setText(script.textPane.getText());
         
         
-        Pager myPager = new Pager(script);
+        myPager = new Pager(script);
         
         
         
@@ -87,6 +93,7 @@ public class text2Html extends javax.swing.JFrame {
         myText = new javax.swing.JTextArea();
         htmlScroll = new javax.swing.JScrollPane();
         myHtml = new javax.swing.JTextPane();
+        openFileButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -116,6 +123,9 @@ public class text2Html extends javax.swing.JFrame {
 
         jSplitPane1.setRightComponent(htmlScroll);
 
+        openFileButton.setText("Open File");
+        openFileButton.addActionListener(this::openFileButtonActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -123,11 +133,17 @@ public class text2Html extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jSplitPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 624, Short.MAX_VALUE)
                 .addContainerGap())
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jSplitPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 384, Short.MAX_VALUE)
+                .addComponent(jSplitPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 379, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                .addComponent(openFileButton)
                 .addContainerGap())
         );
 
@@ -147,6 +163,12 @@ public class text2Html extends javax.swing.JFrame {
         script.textPane.setText(myText.getText());
         currCaret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);
     }//GEN-LAST:event_myTextKeyTyped
+
+    private void openFileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openFileButtonActionPerformed
+        myHtml.setText(WriterHawk.openFile(this));
+        paginateTest();
+        myHtmlKeyTyped(null);
+    }//GEN-LAST:event_openFileButtonActionPerformed
 
     /**
      * @param args the command line arguments
@@ -182,11 +204,38 @@ public class text2Html extends javax.swing.JFrame {
     private javax.swing.JSplitPane jSplitPane1;
     private javax.swing.JTextPane myHtml;
     private javax.swing.JTextArea myText;
+    private javax.swing.JButton openFileButton;
     private javax.swing.JScrollPane textScroll;
     // End of variables declaration//GEN-END:variables
+    private Pager myPager;
 
-
-
+    private void paginateTest()
+    {
+        int i = 2;
+        while(i < script.document.getLength())
+        {
+            Element e = script.document.getParagraphElement(i);
+            
+            try 
+            {
+                if(e.getParentElement().getName().equals("div"))
+                {
+                    Div curr = new Div(script, e);
+                    i = myPager.paginate(curr);
+                }
+                else
+                {
+                    Line curr = Line.getLine(script, e);
+                    i = myPager.paginate(curr);
+                }
+            } 
+            catch (BadLocationException | LineException | NullPointerException | IOException | DivException ex) 
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i = e.getEndOffset();
+            }
+        }
+    }
 
 
     private void analyzeHTML()

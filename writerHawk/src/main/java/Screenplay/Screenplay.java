@@ -3,6 +3,7 @@ package Screenplay;
 
 import Screenplay.Div.DivException;
 import Screenplay.Line.LineException;
+import java.io.File;
 import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.html.HTMLDocument;
@@ -27,7 +28,7 @@ public class Screenplay
     {
         this.textPane = textPane;
         this.document = (HTMLDocument) textPane.getDocument();
-        this.document.getStyleSheet().addRule(WriterHawk.readFileToString("displayStyleSheet.css"));
+        this.document.getStyleSheet().addRule(WriterHawk.readFileToString(new File("displayStyleSheet.css")));
     }
     
     
