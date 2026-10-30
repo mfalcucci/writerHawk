@@ -26,22 +26,23 @@ public class WriterHawk {
     
     public static String openFile(javax.swing.JFrame parent)
     {
-        JFileChooser j = new JFileChooser(new File("D:\\NerdShit\\screenwritingSoftware\\writerHawk\\src\\test\\java"));
-        j.showOpenDialog(parent);
-        return readFileToString(j.getSelectedFile());
-    }
-    
-    public static String readFileToString(File input)
-    {
-        try 
+        try
         {
-            return Files.readString(input.toPath());
-        } 
+            String filePath = new File("").getCanonicalPath();
+            JFileChooser j = new JFileChooser(new File(filePath + "\\src\\test\\java"));
+            j.showOpenDialog(parent);
+            return readFileToString(j.getSelectedFile());
+        }
         catch (IOException ex) 
         {
             System.getLogger(WriterHawk.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             return null;
         }
+    }
+    
+    public static String readFileToString(File input) throws IOException
+    {
+        return Files.readString(input.toPath());
     }
     
     public static String readFileToString_LEGACY(String filename)

@@ -46,37 +46,6 @@ public class text2Html extends javax.swing.JFrame {
         
         
         myPager = new Pager(script);
-        
-        
-        
-        
-        
-//        analyzeHTML();
-        int i = 2;
-        while(i < script.document.getLength())
-        {
-            Element e = script.document.getParagraphElement(i);
-            
-            try 
-            {
-                if(e.getParentElement().getName().equals("div"))
-                {
-                    Div curr = new Div(script, e);
-                    i = myPager.paginate(curr);
-                }
-                else
-                {
-                    Line curr = Line.getLine(script, e);
-                    i = myPager.paginate(curr);
-                }
-            } 
-            catch (BadLocationException | LineException | NullPointerException | IOException | DivException ex) 
-            {
-                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                i = e.getEndOffset();
-            }
-        }
-        
     }
 
     /**
@@ -229,9 +198,16 @@ public class text2Html extends javax.swing.JFrame {
                     i = myPager.paginate(curr);
                 }
             } 
-            catch (BadLocationException | LineException | NullPointerException | IOException | DivException ex) 
+            catch (BadLocationException | LineException | IOException | DivException ex) 
             {
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i = e.getEndOffset();
+            }
+            catch (NullPointerException ex)
+            {
+                // This probably means that the given offset is "in-between" elements and should be ignored.
+                // Should probably change the constructors to throw a lineException and catch that instead, but
+                // I need to check what else throws a line exception.
                 i = e.getEndOffset();
             }
         }

@@ -28,7 +28,14 @@ public class Screenplay
     {
         this.textPane = textPane;
         this.document = (HTMLDocument) textPane.getDocument();
-        this.document.getStyleSheet().addRule(WriterHawk.readFileToString(new File("displayStyleSheet.css")));
+        try 
+        {
+            this.document.getStyleSheet().addRule(WriterHawk.readFileToString(new File("displayStyleSheet.css")));
+        } 
+        catch (IOException ex) 
+        {
+            System.getLogger(Screenplay.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
     }
     
     

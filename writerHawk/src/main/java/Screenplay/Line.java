@@ -55,7 +55,7 @@ public abstract class Line
     // The real constructors that will create the correct kind of line object.
     public static Line getLine(Screenplay script, int offset, Element e) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
     {
-        lineType type = lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
+        lineType type= lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
         
         return switch (type) 
         {
