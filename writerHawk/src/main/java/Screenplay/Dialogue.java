@@ -84,6 +84,16 @@ public class Dialogue extends Line
         input.lines[input.lines.length - 1].content = contents[0];
         script.updateDiv(input, input.lines);
         
+        // Update Rdiv with the new content.
+        if(Rdiv.lines[0].type == lineType.CHAR)
+        {
+            Rdiv.lines[1].content = contents[1];
+        }
+        else
+        {
+            Rdiv.lines[0].content = contents[1];
+        }
+        
         // Insert page break and Rdiv.
         page.pageCount++;
         page.resetLinesLeft();

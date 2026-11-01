@@ -45,7 +45,7 @@ public class Pager
     public int paginate(Line input) throws BadLocationException, IOException, Line.LineException
     {
         // Check if anything will fit on the page.
-        if(linesLeft == 0)
+        if(linesLeft <= 0)
         {
             // Not able to crack. Put entire line on next page.
             pageCount++;
@@ -61,7 +61,7 @@ public class Pager
         if(linesLeft - inputLineCount.length + input.getPadding() >= 0)
         {
             // *** If it can, update the running total and return the end offset
-            linesLeft -= inputLineCount.length;
+            linesLeft -= inputLineCount.length + input.getPadding();
             return input.getEnd();
         }
         
@@ -94,11 +94,11 @@ public class Pager
     public int paginate(Div input) throws BadLocationException, IOException, Line.LineException, Div.DivException
     {
         // Check if anything will fit on the page.
-        if(linesLeft == 0)
+        if(linesLeft <= 0)
         {
             // Not able to crack. Put entire line on next page.
             pageCount++;
-            linesLeft = linesPerPage;
+            resetLinesLeft();
             return script.insertPageBreakBefore(input, pageCount);
         }
 
@@ -110,14 +110,14 @@ public class Pager
         // We want to find the line that goes over the limit, if any do.
         int targetIndex = 0;
         boolean endOfPage = false;
-        int lineCount = 0;
+        int lineCount;
         while(targetIndex < inputLineLengths.length)
         {
-            lineCount = inputLineLengths[targetIndex].length + input.lines[targetIndex].getPadding() + Div.padding;
-            if(linesLeft - lineCount >= 0)
+            lineCount = inputLineLengths[targetIndex].length + input.lines[targetIndex].getPadding();
+            if(linesLeft - lineCount - Div.padding >= 0)
             {
                 // There is enough space, onto the next line.
-                linesLeft -= lineCount - Div.padding; // Remove the div padding so we can use it again next loop.
+                linesLeft -= lineCount; // Remove the div padding so we can use it again next loop.
                 targetIndex++;
             }
             else
@@ -129,13 +129,16 @@ public class Pager
         }
         
         if(endOfPage == false)
+        {
+            linesLeft -= Div.padding; // Add the div padding back in one last time.
             return input.getEnd();
-        
+        }
         
         // Page break is needed. We may also need to crack the div as well.
         try
         {
-            return input.lines[targetIndex].paginateHelper(this, input, inputLineLengths, targetIndex);
+            int output = input.lines[targetIndex].paginateHelper(this, input, inputLineLengths, targetIndex);
+            return output;
         }
         catch(CrackingException ex)
         {
@@ -162,7 +165,7 @@ public class Pager
     private int[] greedyWordWrap(Line input)
     {
         // Split paragraph into words.
-        String[] words = input.content.split("[ -]");
+        String[] words = input.content.replace("\n", "").split("[ -]");
         
         // Get the total number of lines the paragraph consists of.
         // Calculate word wrapping manually by marching through each word.
@@ -185,6 +188,7 @@ public class Pager
             contentIndex = contentIndex + 1 + words[j].length();
         }
         
+        totalLines.add(contentIndex); // Add the final line.
         return totalLines.stream().mapToInt(i->i).toArray();
         
     }
@@ -211,49 +215,6 @@ public class Pager
     }
     
     
-    // Calculate how many lines a Line will take using greedy word wrapping.
-    // Return the number of lines.
-    private int greedyWordWrap_LEGACY(Line input)
-    {
-        // Split paragraph into words.
-        String[] words = input.content.split("[ -]");
-
-        // Get the total number of lines the paragraph consists of.
-        // Calculate word wrapping manually by marching through each word.
-        int spaceLeft = input.getCharLength();
-        int totalLines = 1 + input.getPadding();
-        for(int j = 0; j < words.length; j++)
-        {
-            // If the word is bigger than the amount of space left:
-            if(1 + words[j].length() > spaceLeft)
-            {
-                // Needs a new line, put the current word on that line.
-                spaceLeft = input.getCharLength() - words[j].length();
-                totalLines++;
-            }
-            else
-            {
-                spaceLeft -= words[j].length() + 1;
-            }
-        }
-        
-        return totalLines;
-    }
-    
-    // Calculate the number of lines each Line object in the input div will take.
-    // Return an array of the number of needed lines for each Line.
-    private int[] greedyWordWrap_LEGACY(Div input)
-    {
-        int[] output = new int[input.lines.length]; // All divs have a padding of at least one.
-        for(int i = 0; i < input.lines.length; i++)
-        {
-            output[i] = greedyWordWrap_LEGACY(input.lines[i]);
-        }
-        
-        return output;
-    }
-    
-    
     // Crack the content of a line in two, depending on how many lines are needed.
     // Input is the target Line object, and the index to split its contents.
     // Split is inclusive to the right side.
@@ -272,48 +233,6 @@ public class Pager
     }
     
     
-    private String[] crackLineContent_LEGACY(Line input, int numOfLines) throws CrackingException
-    {
-        // Split paragraph into words.
-        String[] words = input.content.split("[ -]");
-        
-        // Get all the content from input that can fit on numOfLines
-        int prev = 0;
-        int splitIndex = 0;
-        int spaceLeft = input.getCharLength();
-        for(int i = 0; numOfLines > 0 && i < words.length; i++)
-        {
-            // If the word is bigger than the amount of space left:
-            if(1 + words[i].length() > spaceLeft)
-            {
-                // Needs a new line, put the current word on that line.
-                spaceLeft = input.getCharLength() - words[i].length();
-                numOfLines--;
-            }
-            else
-            {
-                spaceLeft -= words[i].length() + 1;
-                
-            }
-            // We want to keep track of where in the input's contents we are so that
-            // we know where to crack the content into two (unequal) halves.
-            // But, with this algorithim, the last processed word will be the first word
-            // on the line that can't exist. So, each loop, we add the previous word's length
-            // to the split index, and record the current loop's word to prev. Then, in the
-            // next loop, once prev is confirmed to be on a real line, we confirm it to split.
-            splitIndex += prev;
-            prev = words[i].length() + 1;
-        }
-        
-        if(numOfLines > 0)
-            throw new CrackingException("Line object does not need cracking!");
-        
-        // Create output strings.
-        String[] output = new String[2];
-        output[0] = input.content.substring(0, splitIndex);
-        output[1] = input.content.substring(splitIndex);
-        return output;
-    }
     
     
     // Improved greedy word wrap

@@ -81,17 +81,17 @@ public class Div
     {
         Line[] newList;
         int i;
-        boolean isTargetCharOrParen = lines[targetIndex].type == lineType.PAREN || lines[targetIndex].type == lineType.DIALOGUE;
+        boolean isTargetDiagOrParen = lines[targetIndex].type == lineType.PAREN || lines[targetIndex].type == lineType.DIALOGUE;
         
         // If the targetIndex is a character or paren line, we need to import the
         // div's character line, if one exists. Otherwise, we can skip it.
-        if(isTargetCharOrParen && lines[0].type == lineType.CHAR)
+        if(isTargetDiagOrParen && lines[0].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
             newList[0] = Line.createEmptyLine(script, lines[0].type, lines[0].content);
             i = 1;
         }
-        else if(isTargetCharOrParen && lines[1].type == lineType.CHAR)
+        else if(isTargetDiagOrParen && lines[1].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
             newList[0] = Line.createEmptyLine(script, lines[1].type, lines[1].content);
@@ -112,7 +112,7 @@ public class Div
             // Truncate the original array down to size, including targetIndex.
             // Then, replace the target with a duplicate.
             lines = copyOf(lines, targetIndex + 1);
-            lines[targetIndex + 1] = Line.createEmptyLine(script, lines[targetIndex + 1].type, lines[targetIndex + 1].content);
+            lines[targetIndex] = Line.createEmptyLine(script, lines[targetIndex].type, lines[targetIndex].content);
         }
         else
         {
