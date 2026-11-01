@@ -77,7 +77,7 @@ public class Div
     // If the duplicate flag is true, then the target line must appear in both
     // halves of the div. Otherwise, the div well seperate before the targetIndex.
     // Return the second half of the div.
-    public Div crackDiv(int targetIndex, boolean duplicate)
+    public Div crackDiv(int targetIndex, boolean duplicate) throws BadLocationException
     {
         Line[] newList;
         int i;
@@ -88,13 +88,13 @@ public class Div
         if(isTargetCharOrParen && lines[0].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
-            newList[0] = lines[0];
+            newList[0] = Line.createEmptyLine(script, lines[0].type, lines[0].content);
             i = 1;
         }
         else if(isTargetCharOrParen && lines[1].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
-            newList[0] = lines[1];
+            newList[0] = Line.createEmptyLine(script, lines[1].type, lines[1].content);
             i = 1;
         }
         else
@@ -103,12 +103,23 @@ public class Div
             i = 0;
         }
         
-        int duplicateOffset = duplicate ? 1 : 0;
-        
-        // Copy all lines after the targetIndex (inclusive) to newList, and remove
-        // those lines from Divs line array.
+        // Copy all lines after the targetIndex (inclusive) to newList.
         System.arraycopy(lines, targetIndex, newList, i, lines.length - targetIndex);
-        lines = copyOf(lines, targetIndex + duplicateOffset);
+        
+        // Do we need to create a duplicate of the target line in the original div?
+        if(duplicate)
+        {
+            // Truncate the original array down to size, including targetIndex.
+            // Then, replace the target with a duplicate.
+            lines = copyOf(lines, targetIndex + 1);
+            lines[targetIndex + 1] = Line.createEmptyLine(script, lines[targetIndex + 1].type, lines[targetIndex + 1].content);
+        }
+        else
+        {
+            // Truncate the original array down to size, excluding targetIndex.
+            lines = copyOf(lines, targetIndex);
+        }
+        
         return createEmptyDiv(script, newList);
     }
     
