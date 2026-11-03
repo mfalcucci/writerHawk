@@ -25,7 +25,7 @@ public class Div
     // List of all the Line objects contained in the Div.
     public Line[] lines;
     
-    public static final int padding = 1;
+    private int padding;
     
     public Div(Screenplay script, Element e) throws BadLocationException, LineException, DivException
     {
@@ -44,6 +44,15 @@ public class Div
         for(int i = 0; i < e.getElementCount(); i++)
         {
             lines[i] = Line.getLine(script, e.getElement(i));
+        }
+        
+        if(this.lines[lines.length - 1].type == lineType.ACTION || this.lines[lines.length - 1].type == lineType.SCENE)
+        {
+            padding = 0;
+        }
+        else
+        {
+            padding = 1;
         }
     }
     
@@ -172,6 +181,11 @@ public class Div
     public int getEnd()
     {
         return this.e.getEndOffset();
+    }
+    
+    public int getPadding()
+    {
+        return this.padding;
     }
     
     

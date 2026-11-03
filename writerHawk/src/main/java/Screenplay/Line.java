@@ -41,7 +41,7 @@ public abstract class Line
         this.script = script;
         this.e = e;
         this.type = lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
-        this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart());
+        this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart()).replace("\n", "");
     }
     
     protected Line(Screenplay script, lineType type, String content) throws BadLocationException

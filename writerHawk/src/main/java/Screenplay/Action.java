@@ -44,7 +44,7 @@ public class Action extends Line
     @Override
     protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException
     {
-        int lineCount = inputLineLengths[targetIndex].length + input.lines[targetIndex].getPadding() + Div.padding;
+        int lineCount = inputLineLengths[targetIndex].length + input.getPadding();
         if(page.linesLeft - lineCount == -1)
         {
             // The div will just barely fit, it's the padding that brings it over.

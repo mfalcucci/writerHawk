@@ -50,7 +50,7 @@ public class Pager
             // Not able to crack. Put entire line on next page.
             pageCount++;
             linesLeft = linesPerPage;
-            return script.insertPageBreakBefore(input, pageCount);
+            script.insertPageBreakBefore(input, pageCount);
         }
 
         // Something will fit on this page. But how much?
@@ -99,7 +99,7 @@ public class Pager
             // Not able to crack. Put entire line on next page.
             pageCount++;
             resetLinesLeft();
-            return script.insertPageBreakBefore(input, pageCount);
+            script.insertPageBreakBefore(input, pageCount);
         }
 
         // Something will fit on this page. But how much?
@@ -114,7 +114,7 @@ public class Pager
         while(targetIndex < inputLineLengths.length)
         {
             lineCount = inputLineLengths[targetIndex].length + input.lines[targetIndex].getPadding();
-            if(linesLeft - lineCount - Div.padding >= 0)
+            if(linesLeft - lineCount >= 0)
             {
                 // There is enough space, onto the next line.
                 linesLeft -= lineCount; // Remove the div padding so we can use it again next loop.
@@ -130,7 +130,7 @@ public class Pager
         
         if(endOfPage == false)
         {
-            linesLeft -= Div.padding; // Add the div padding back in one last time.
+            linesLeft -= input.getPadding(); // Add the div padding.
             return input.getEnd();
         }
         
@@ -165,7 +165,7 @@ public class Pager
     private int[] greedyWordWrap(Line input)
     {
         // Split paragraph into words.
-        String[] words = input.content.replace("\n", "").split("[ -]");
+        String[] words = input.content.split("[ -]");
         
         // Get the total number of lines the paragraph consists of.
         // Calculate word wrapping manually by marching through each word.
