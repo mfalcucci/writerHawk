@@ -52,6 +52,7 @@ public class Character extends Line
         input.refreshDiv();
         
         // Edge case: what if the entire input is too big to fit in a single page?
+        // We know that the target index will either be the first or second line.
         int totalLines;
         if(input.lines[0].type == lineType.SCENE)
         {
@@ -62,14 +63,15 @@ public class Character extends Line
             totalLines = inputLineLengths[0].length;
         }
         
-        
+        // TODO: come up with a better solution than this. For example, possibly force a crack.
         if(totalLines > page.linesLeft)
         {
             throw new LineException("This line cannot fit on this page, and cannot be cracked!");
         }
         
         // We need to paginate this div again, to get an accurate line count.
-        return page.paginate(input);
+        // This time, force a crack if needed.
+        return page.paginate(input, true);
     }
     
     

@@ -23,7 +23,7 @@ public class Pager
     protected int linesLeft;
     
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private final int linesPerPage = 5;
+    private final int linesPerPage = 54;
     
     public Pager(Screenplay script)
     {
@@ -91,7 +91,7 @@ public class Pager
     
     
     
-    public int paginate(Div input) throws BadLocationException, IOException, Line.LineException, Div.DivException
+    public int paginate(Div input, boolean force) throws BadLocationException, IOException, Line.LineException, Div.DivException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)
@@ -137,8 +137,40 @@ public class Pager
         // Page break is needed. We may also need to crack the div as well.
         try
         {
-            int output = input.lines[targetIndex].paginateHelper(this, input, inputLineLengths, targetIndex);
-            return output;
+            if(force == false)
+            {
+                // Let the target line deal with the pagination and its edge cases.
+                int output = input.lines[targetIndex].paginateHelper(this, input, inputLineLengths, targetIndex);
+                return output;
+            }
+            else
+            {
+                // Screw the edge cases, just cut the div in two.
+                // Crack the target line.
+                String[] contents = crackLineContent(input.lines[targetIndex], inputLineLengths[targetIndex][linesLeft - 1]);
+
+                // Crack the div.
+                Div Rdiv = input.crackDiv(targetIndex, true);
+
+                // Update Ldiv with the new content.
+                input.lines[input.lines.length - 1].content = contents[0];
+                script.updateDiv(input, input.lines);
+
+                // Update Rdiv with the new content.
+                if(Rdiv.lines[0].type == lineType.CHAR)
+                {
+                    Rdiv.lines[1].content = contents[1];
+                }
+                else
+                {
+                    Rdiv.lines[0].content = contents[1];
+                }
+
+                // Insert page break and Rdiv.
+                pageCount++;
+                resetLinesLeft();
+                return script.insertPageBreakAfter(input, Rdiv, pageCount);
+            }
         }
         catch(CrackingException ex)
         {

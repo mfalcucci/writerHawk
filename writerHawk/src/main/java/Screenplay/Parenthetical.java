@@ -55,7 +55,12 @@ public class Parenthetical extends Line
             // Do not crack div. Page break before.
             page.pageCount++;
             page.resetLinesLeft();
-            return script.insertPageBreakBefore(input, page.pageCount);
+            script.insertPageBreakBefore(input, page.pageCount);
+            input.refreshDiv();
+
+            // We need to paginate this div again, to get an accurate line count.
+            // This time, force a page break if needed.
+            return page.paginate(input, true);
         }
         
         // The div must be cracked.

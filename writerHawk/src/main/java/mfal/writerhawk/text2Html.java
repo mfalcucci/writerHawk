@@ -191,7 +191,7 @@ public class text2Html extends javax.swing.JFrame {
                 if(e.getParentElement().getName().equals("div"))
                 {
                     Div curr = new Div(script, e);
-                    i = myPager.paginate(curr);
+                    i = myPager.paginate(curr, false);
                 }
                 else
                 {

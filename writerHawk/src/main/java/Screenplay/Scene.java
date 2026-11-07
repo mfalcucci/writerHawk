@@ -56,7 +56,8 @@ public class Scene extends Line
         }
         
         // We need to paginate this div again, to get an accurate line count.
-        return page.paginate(input);
+        // This time, force crack if needed.
+        return page.paginate(input, true);
     }
     
     
