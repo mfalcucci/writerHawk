@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import Screenplay.Div.DivException;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
@@ -41,11 +42,21 @@ public class Scene extends Line
     }
     
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, DivException
     {
         page.pageCount++;
         page.resetLinesLeft();
-        return script.insertPageBreakBefore(input, page.pageCount);
+        script.insertPageBreakBefore(input, page.pageCount);
+        input.refreshDiv();
+        
+        // Edge case: what if the target line is too big to fit in a single page?
+        if(inputLineLengths[targetIndex].length > page.linesLeft)
+        {
+            throw new LineException("This line cannot fit on this page, and cannot be cracked!");
+        }
+        
+        // We need to paginate this div again, to get an accurate line count.
+        return page.paginate(input);
     }
     
     

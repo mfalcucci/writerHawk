@@ -4,6 +4,7 @@
  */
 package Screenplay;
 
+import Screenplay.Div.DivException;
 import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.text.BadLocationException;
@@ -43,11 +44,32 @@ public class Character extends Line
     // the line should never be cracked. The page break always goes before the div.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, DivException
     {
         page.pageCount++;
         page.resetLinesLeft();
-        return script.insertPageBreakBefore(input, page.pageCount);
+        script.insertPageBreakBefore(input, page.pageCount);
+        input.refreshDiv();
+        
+        // Edge case: what if the entire input is too big to fit in a single page?
+        int totalLines;
+        if(input.lines[0].type == lineType.SCENE)
+        {
+            totalLines = inputLineLengths[0].length + inputLineLengths[1].length;
+        }
+        else
+        {
+            totalLines = inputLineLengths[0].length;
+        }
+        
+        
+        if(totalLines > page.linesLeft)
+        {
+            throw new LineException("This line cannot fit on this page, and cannot be cracked!");
+        }
+        
+        // We need to paginate this div again, to get an accurate line count.
+        return page.paginate(input);
     }
     
     
