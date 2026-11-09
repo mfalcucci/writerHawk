@@ -23,7 +23,7 @@ public class Pager
     protected int linesLeft;
     
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private final int linesPerPage = 54;
+    private final int linesPerPage = 5;
     
     public Pager(Screenplay script)
     {
@@ -80,12 +80,12 @@ public class Pager
         }
         
         // Update the contents of the target line to the first half of the crack.
-        script.updateLine(input, contents[0]);
+        script.updateLine(input, contents[0], input.cracked);
         
         // Create the new page with the second half of the crack.
         pageCount++;
         linesLeft = linesPerPage;
-        Line newContent = Line.createEmptyLine(script, input.type, contents[1]);
+        Line newContent = Line.createEmptyLine(script, input.type, contents[1], true);
         return script.insertPageBreakAfter(input, newContent, pageCount);
     }
     
@@ -160,10 +160,12 @@ public class Pager
                 if(Rdiv.lines[0].type == lineType.CHAR)
                 {
                     Rdiv.lines[1].content = contents[1];
+                    Rdiv.lines[1].cracked = true;
                 }
                 else
                 {
                     Rdiv.lines[0].content = contents[1];
+                    Rdiv.lines[0].cracked = true;
                 }
 
                 // Insert page break and Rdiv.

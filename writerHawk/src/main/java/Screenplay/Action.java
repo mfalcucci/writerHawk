@@ -57,13 +57,13 @@ public class Action extends Line
         String[] contents = page.crackLineContent(input.lines[targetIndex], inputLineLengths[targetIndex][page.linesLeft - 1]);
                     
         // Update the target line.
-        script.updateLine(input.lines[targetIndex], contents[0]);
+        script.updateLine(input.lines[targetIndex], contents[0], input.lines[targetIndex].cracked);
 
         // Add a page break and new line after the input div.
-        Line newContent = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1], true);
+        Line newLine = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1], true);
         page.pageCount++;
         page.resetLinesLeft();
-        return script.insertPageBreakAfter(input, newContent, page.pageCount);
+        return script.insertPageBreakAfter(input, newLine, page.pageCount);
 
     }
     

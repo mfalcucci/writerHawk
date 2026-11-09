@@ -126,7 +126,7 @@ public class Div
             // Truncate the original array down to size, including targetIndex.
             // Then, replace the target with a duplicate.
             lines = copyOf(lines, targetIndex + 1);
-            lines[targetIndex] = Line.createEmptyLine(script, lines[targetIndex].type, lines[targetIndex].content, false);
+            lines[targetIndex] = Line.createEmptyLine(script, lines[targetIndex].type, lines[targetIndex].content, lines[targetIndex].cracked);
         }
         else
         {
@@ -165,6 +165,8 @@ public class Div
         {
             lines[i] = Line.getLine(script, e.getElement(i));
         }
+        
+        this.cracked = script.isCracked(e);
     }
     
     
@@ -175,7 +177,7 @@ public class Div
     
     public String getHTML()
     {
-        return "<div>" + Line.createHTML(lines) + "</div>";
+        return "<div data-cracked=\"" + cracked + "\">" + Line.createHTML(lines) + "</div>";
     }
     
     public int getStart()

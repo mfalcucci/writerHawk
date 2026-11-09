@@ -130,6 +130,7 @@ public abstract class Line
     {
         this.e = script.document.getParagraphElement(offset);
         this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart());
+        this.cracked = script.isCracked(e);
         
     }
     
@@ -181,16 +182,6 @@ public abstract class Line
     public static Line getNextLine(Line target) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
     {
         return getLine(target.script, target.getEnd());
-    }
-    
-    public static String createHTML(Line[] input, boolean cracked)
-    {
-        String HTML = "";
-        for(int i = 0; i < input.length; i++)
-        {
-            HTML = HTML + input[i].getHTML();
-        }
-        return HTML;
     }
     
     ///////////////////////////////////////////////////////////////////////////////////////
@@ -254,6 +245,16 @@ public abstract class Line
     public static String createHTML(lineType type, String content, boolean cracked)
     {
         return "<p class=\"" + type + "\" data-cracked=\"" + cracked + "\">" + content + "</p>";
+    }
+    
+    public static String createHTML(Line[] input)
+    {
+        String HTML = "";
+        for(int i = 0; i < input.length; i++)
+        {
+            HTML = HTML + input[i].getHTML();
+        }
+        return HTML;
     }
     
     

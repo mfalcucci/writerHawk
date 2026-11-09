@@ -88,7 +88,7 @@ public class Dialogue extends Line
         
         // Update Ldiv with the new content.
         input.lines[input.lines.length - 1].content = contents[0];
-        script.updateDiv(input, input.lines, false);
+        script.updateDiv(input, input.lines);
         
         // Update Rdiv with the new content.
         if(Rdiv.lines[0].type == lineType.CHAR)
