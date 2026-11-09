@@ -24,9 +24,9 @@ public class Parenthetical extends Line
         setParenDisplayValues();
     }
     
-    protected Parenthetical(Screenplay script, lineType type, String content) throws BadLocationException
+    protected Parenthetical(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        super(script, type, content);
+        super(script, type, content, cracked);
         setParenDisplayValues();
     }
     

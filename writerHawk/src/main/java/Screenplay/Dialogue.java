@@ -22,9 +22,9 @@ public class Dialogue extends Line
         setDialogueDisplayValues();
     }
     
-    protected Dialogue(Screenplay script, lineType type, String content) throws BadLocationException
+    protected Dialogue(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        super(script, type, content);
+        super(script, type, content, cracked);
         setDialogueDisplayValues();
     }
     
@@ -66,7 +66,8 @@ public class Dialogue extends Line
             }
             else
             {
-                // Target line is the first dialogue in the div.
+                // Target line is the first dialogue in the div, and we know it can't be the last line in the div either.
+                // Otherwise it wouldn't have gotten this far.
                 // Page break before the input div, no amount of cracking will make this fit.
                 page.pageCount++;
                 page.resetLinesLeft();
@@ -87,16 +88,18 @@ public class Dialogue extends Line
         
         // Update Ldiv with the new content.
         input.lines[input.lines.length - 1].content = contents[0];
-        script.updateDiv(input, input.lines);
+        script.updateDiv(input, input.lines, false);
         
         // Update Rdiv with the new content.
         if(Rdiv.lines[0].type == lineType.CHAR)
         {
             Rdiv.lines[1].content = contents[1];
+            Rdiv.lines[1].cracked = true;
         }
         else
         {
             Rdiv.lines[0].content = contents[1];
+            Rdiv.lines[0].cracked = true;
         }
         
         // Insert page break and Rdiv.

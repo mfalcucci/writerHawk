@@ -21,6 +21,7 @@ public class Div
     // Parent screenplay and literal element object.
     protected Screenplay script;
     protected Element e;
+    public boolean cracked;
     
     // List of all the Line objects contained in the Div.
     public Line[] lines;
@@ -29,6 +30,7 @@ public class Div
     
     public Div(Screenplay script, Element e) throws BadLocationException, LineException, DivException
     {
+        // Check that the given element is actually a div.
         if(!e.getName().equals("div"))
         {
             if(e.getParentElement().getName().equals("div"))
@@ -39,7 +41,9 @@ public class Div
         
         this.script = script;
         this.e = e;
+        this.cracked = script.isCracked(e);
         
+        // Get all the lines in the div.
         this.lines = new Line[e.getElementCount()];
         for(int i = 0; i < e.getElementCount(); i++)
         {
@@ -63,17 +67,18 @@ public class Div
     }
     
     // Seperating this constructor from the public one so it isn't accidentally called.
-    private Div(Screenplay script, Line[] lines)
+    private Div(Screenplay script, Line[] lines, boolean cracked)
     {
         this.script = script;
         this.e = null;
+        this.cracked = cracked;
         this.lines = lines;
     }
     
     // Creates an empty Div object with no element links to the script.
-    public static Div createEmptyDiv(Screenplay script, Line[] lines)
+    public static Div createEmptyDiv(Screenplay script, Line[] lines, boolean cracked)
     {
-        return new Div(script, lines);
+        return new Div(script, lines, cracked);
     }
     
     ///////////////////////////////////////////////////////////////////////////////////////
@@ -97,13 +102,13 @@ public class Div
         if(isTargetDiagOrParen && lines[0].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
-            newList[0] = Line.createEmptyLine(script, lines[0].type, lines[0].content);
+            newList[0] = Line.createEmptyLine(script, lines[0].type, lines[0].content, false);
             i = 1;
         }
         else if(isTargetDiagOrParen && lines[1].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
-            newList[0] = Line.createEmptyLine(script, lines[1].type, lines[1].content);
+            newList[0] = Line.createEmptyLine(script, lines[1].type, lines[1].content, false);
             i = 1;
         }
         else
@@ -121,7 +126,7 @@ public class Div
             // Truncate the original array down to size, including targetIndex.
             // Then, replace the target with a duplicate.
             lines = copyOf(lines, targetIndex + 1);
-            lines[targetIndex] = Line.createEmptyLine(script, lines[targetIndex].type, lines[targetIndex].content);
+            lines[targetIndex] = Line.createEmptyLine(script, lines[targetIndex].type, lines[targetIndex].content, false);
         }
         else
         {
@@ -129,7 +134,7 @@ public class Div
             lines = copyOf(lines, targetIndex);
         }
         
-        return createEmptyDiv(script, newList);
+        return createEmptyDiv(script, newList, true);
     }
     
     // Determines if the inputted Line object is the first of its kind in the div.

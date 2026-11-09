@@ -23,9 +23,9 @@ public class Character extends Line
         setCharacterDisplayValues();
     }
     
-    protected Character(Screenplay script, lineType type, String content) throws BadLocationException
+    protected Character(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        super(script, type, content);
+        super(script, type, content, cracked);
         setCharacterDisplayValues();
     }
     

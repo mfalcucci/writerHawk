@@ -6,6 +6,7 @@ import Screenplay.Line.LineException;
 import java.io.File;
 import java.io.IOException;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Element;
 import javax.swing.text.html.HTMLDocument;
 import mfal.writerhawk.WriterHawk;
 /*
@@ -45,18 +46,18 @@ public class Screenplay
     
     // Updates a given line on the document to have the inputted new content.
     // newContent will NOT be formatted in HTML.
-    public void updateLine(Line target, String newContent) throws BadLocationException, IOException, LineException
+    public void updateLine(Line target, String newContent, boolean cracked) throws BadLocationException, IOException, LineException
     {
         int start = target.getStart();
-        document.setOuterHTML(target.e, Line.createHTML(target.type, newContent));
+        document.setOuterHTML(target.e, Line.createHTML(target.type, newContent, cracked));
         target.refreshLine(start);
     }
     
     // Updates the given div on the document to have the new inputted lines.
     // Returns an updated Div object.
-    public void updateDiv(Div target, Line[] newDivLines) throws BadLocationException, IOException, LineException, DivException
+    public void updateDiv(Div target, Line[] newDivLines, boolean cracked) throws BadLocationException, IOException, LineException, DivException
     {
-        document.setInnerHTML(target.e, Line.createHTML(newDivLines));
+        document.setInnerHTML(target.e, Line.createHTML(newDivLines, cracked));
         target.refreshDiv();
     }
     
@@ -82,24 +83,24 @@ public class Screenplay
     // Inserts a page break and the start of the next page after target.
     // Inputs are a target line, an empty line with the new content, and a page number.
     // Returns the start of the new page.
-    public int insertPageBreakAfter(Line target, Line newContent, int pageNum) throws BadLocationException, IOException, LineException
+    public int insertPageBreakAfter(Line target, Line newContent, int pageNum, boolean cracked) throws BadLocationException, IOException, LineException
     {
-        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
+        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML(cracked));
         return target.getEnd();
     }
     
     // Inserts a page break and the start of the next page after target.
     // Inputs are a target div, an empty line with the new content, and a page number.
     // Returns the start of the new page.
-    public int insertPageBreakAfter(Div target, Line newContent, int pageNum) throws BadLocationException, IOException, LineException
+    public int insertPageBreakAfter(Div target, Line newContent, int pageNum, boolean cracked) throws BadLocationException, IOException, LineException
     {
-        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
+        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML(cracked));
         return target.getEnd();
     }
     
-    public int insertPageBreakAfter(Div target, Div newContent, int pageNum) throws BadLocationException, IOException, LineException
+    public int insertPageBreakAfter(Div target, Div newContent, int pageNum, boolean cracked) throws BadLocationException, IOException, LineException
     {
-        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
+        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML(cracked));
         return target.getEnd();
     }
     
@@ -114,5 +115,9 @@ public class Screenplay
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
+    public boolean isCracked(Element e)
+    {
+        return Boolean.parseBoolean(e.getAttributes().getAttribute("data-cracked").toString());
+    }
     
 }

@@ -20,9 +20,9 @@ public class PageSep extends Line
         setPageSepDisplayValues();
     }
     
-    protected PageSep(Screenplay script, lineType type, String content) throws BadLocationException
+    protected PageSep(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        super(script, type, content);
+        super(script, type, content, cracked);
         setPageSepDisplayValues();
     }
     

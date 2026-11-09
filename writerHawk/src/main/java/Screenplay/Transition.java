@@ -21,9 +21,9 @@ public class Transition extends Line
         setTransDisplayValues();
     }
     
-    protected Transition(Screenplay script, lineType type, String content) throws BadLocationException
+    protected Transition(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        super(script, type, content);
+        super(script, type, content, cracked);
         setTransDisplayValues();
     }
     

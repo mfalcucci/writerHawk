@@ -21,6 +21,7 @@ public abstract class Line
 {
     public lineType type;
     public String content;
+    public boolean cracked;
     
     // Parent screenplay and literal element object.
     protected Screenplay script;
@@ -36,20 +37,24 @@ public abstract class Line
     ////////////////////////  CONSTRUCTORS  ///////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
+    // Builds a "full" line object with an element attached.
     protected Line(Screenplay script, int offset, Element e, lineType type) throws BadLocationException
     {
         this.script = script;
         this.e = e;
         this.type = lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
         this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart()).replace("\n", "");
+        this.cracked = script.isCracked(e);
     }
     
-    protected Line(Screenplay script, lineType type, String content) throws BadLocationException
+    // Builds an "empty" line object with no element attached.
+    protected Line(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
         this.script = script;
         this.e = null;
         this.type = type;
         this.content = content;
+        this.cracked = cracked;
     }
     
     // The real constructors that will create the correct kind of line object.
@@ -87,17 +92,17 @@ public abstract class Line
     }
     
     // Creates an "empty" line object with no element object. Used for inserting lines into the script.
-    public static Line createEmptyLine(Screenplay script, lineType type, String content) throws BadLocationException
+    public static Line createEmptyLine(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
         return switch (type) 
         {
-            case SCENE -> new Scene(script, type, content);
-            case ACTION -> new Action(script, type, content);
-            case CHAR -> new Character(script, type, content);
-            case PAREN -> new Parenthetical(script, type, content);
-            case DIALOGUE -> new Dialogue(script, type, content);
-            case TRANS -> new Transition(script, type, content);
-            case PAGESEP -> new PageSep(script, type, content);
+            case SCENE -> new Scene(script, type, content, cracked);
+            case ACTION -> new Action(script, type, content, cracked);
+            case CHAR -> new Character(script, type, content, cracked);
+            case PAREN -> new Parenthetical(script, type, content, cracked);
+            case DIALOGUE -> new Dialogue(script, type, content, cracked);
+            case TRANS -> new Transition(script, type, content, cracked);
+            case PAGESEP -> new PageSep(script, type, content, cracked);
             case ERROR -> null;
         };
     }
@@ -113,7 +118,8 @@ public abstract class Line
     public String toString()
     {
         return "Name: " + e.getName() + " " + this.getStart() + ", " + this.getEnd() + 
-                "\nType: " + this.type + 
+                "\nType: " + this.type +
+                "\nCracked: " + this.cracked +
                 "\nContent: " + content;
     }
     
@@ -124,6 +130,7 @@ public abstract class Line
     {
         this.e = script.document.getParagraphElement(offset);
         this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart());
+        
     }
     
     protected abstract int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException, DivException;
@@ -176,13 +183,7 @@ public abstract class Line
         return getLine(target.script, target.getEnd());
     }
     
-    // Creates an empty string to inject into a document.
-    public static String createHTML(lineType type, String content)
-    {
-        return "<p class=\"" + type + "\">" + content + "</p>";
-    }
-    
-    public static String createHTML(Line[] input)
+    public static String createHTML(Line[] input, boolean cracked)
     {
         String HTML = "";
         for(int i = 0; i < input.length; i++)
@@ -191,9 +192,6 @@ public abstract class Line
         }
         return HTML;
     }
-
-    
-    
     
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
@@ -241,10 +239,21 @@ public abstract class Line
         return this.e == null;
     }
     
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////  HTML  /////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
     // Returns the HTML string for an existing line object.
     public String getHTML()
     {
-        return "<p class=\"" + type + "\">" + content + "</p>";
+        return createHTML(this.type, this.content, this.cracked);
+    }
+    
+    // Creates an empty string to inject into a document.
+    public static String createHTML(lineType type, String content, boolean cracked)
+    {
+        return "<p class=\"" + type + "\" data-cracked=\"" + cracked + "\">" + content + "</p>";
     }
     
     

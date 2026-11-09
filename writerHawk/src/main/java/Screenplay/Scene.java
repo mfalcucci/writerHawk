@@ -19,6 +19,7 @@ public class Scene extends Line
 {
     public Line sceneStart;
     
+    // Creates a "full" Scene object, with an element attached.
     protected Scene(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException, SceneException
     {
         super(script, offset, e, type);
@@ -26,9 +27,10 @@ public class Scene extends Line
         setSceneDisplayValues();
     }
     
-    protected Scene(Screenplay script, lineType type, String content) throws BadLocationException
+    // Creates an "empty" Scene object, with no elements attached.
+    protected Scene(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        super(script, type, content);
+        super(script, type, content, cracked);
         setSceneDisplayValues();
     }
     
