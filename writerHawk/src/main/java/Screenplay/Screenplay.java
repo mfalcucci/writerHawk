@@ -7,8 +7,10 @@ import java.io.File;
 import java.io.IOException;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
+import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
 import mfal.writerhawk.WriterHawk;
+import mfal.writerhawk.text2Html;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
@@ -24,6 +26,7 @@ public class Screenplay
 {
     public HTMLDocument document;
     public javax.swing.JTextPane textPane;
+    public Pager pager;
     
     public Screenplay(javax.swing.JTextPane textPane)
     {
@@ -37,11 +40,13 @@ public class Screenplay
         {
             System.getLogger(Screenplay.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
+        
+        this.pager = new Pager(this);
     }
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
-    //////////////////////////  METHODS  //////////////////////////////////////////////////
+    //////////////////////////  SCREENPLAY METHODS METHODS  ///////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
     // Updates a given line on the document to have the inputted new content.
@@ -106,9 +111,84 @@ public class Screenplay
     
     
     
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  INTERNAL METHODS METHODS  ///////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    public void resetPager()
+    {
+        pager = new Pager(this);
+    }
+    
+    public void paginateTest()
+    {
+        int i = 2;
+        while(i < this.document.getLength())
+        {
+            Element e = this.document.getParagraphElement(i);
+            
+            try 
+            {
+                if(e.getParentElement().getName().equals("div"))
+                {
+                    Div curr = new Div(this, e);
+                    i = this.pager.paginate(curr, false);
+                }
+                else
+                {
+                    Line curr = Line.getLine(this, e);
+                    i = this.pager.paginate(curr);
+                }
+            } 
+            catch (BadLocationException | LineException | IOException | DivException ex) 
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i = e.getEndOffset();
+            }
+            catch (NullPointerException ex)
+            {
+                // This probably means that the given offset is "in-between" elements and should be ignored.
+                // Should probably change the constructors to throw a lineException and catch that instead, but
+                // I need to check what else throws a line exception.
+                i = e.getEndOffset();
+            }
+        }
+    }
     
     
     
+    public void depaginate()
+    {
+        for(int i = 2; i < pager.pageCount; i++)
+        {
+            Element pageBreak = document.getElement(document.getDefaultRootElement(), HTML.Attribute.ID, i);
+            
+            // Get the lines on either side of the page break.
+            
+            // Remove the page break.
+            
+            // Is the right line cracked?
+            
+            // If so, join it with the left line
+            // ***Does the cracked line type on the right match the left line type?
+            // ***If not, that's an... error? Could also ignore it.
+            // ***Append the right line content to the left line
+            
+            
+            // Cases, where right line is cracked
+            // line X line
+            // *** Easy. Just append right to left, delete right
+            // line X div
+            // *** Not possible? Log an error and move on.
+            // div X line
+            // *** append line content to div, remove line, move on
+            // div X div
+            // *** find the line in RDiv that is cracked.
+            // *** append to final line in LDiv
+            // *** append every other element in RDiv to LDiv (maybe use the literal elements?)
+            // *** remove RDiv, move on.
+        }
+    }
     
     
     ///////////////////////////////////////////////////////////////////////////////////////

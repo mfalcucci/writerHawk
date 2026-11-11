@@ -25,17 +25,21 @@ public class Pager
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
     private final int linesPerPage = 5;
     
-    public Pager(Screenplay script)
+    protected Pager(Screenplay script)
     {
         this.script = script;
         linesLeft = linesPerPage;
     }
     
-    public Pager(Screenplay script, int numOfLinesLeft)
+    protected Pager(Screenplay script, int numOfLinesLeft)
     {
         this.script = script;
         linesLeft = numOfLinesLeft;
     }
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  MAIN METHODS  ///////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
     
     // Analyzing a single line of the given script. Determines how many lines the line
     // uses, how many are left in the page, and if any page breaks are neccessary.
@@ -90,7 +94,12 @@ public class Pager
     }
     
     
-    
+    // Analyzes a Div within a script. Determines if the input Div can fit on
+    // the current page. If it can, it updates the running total. If not,
+    // it determines which specific line in the div goes over, and throws
+    // to the paginate helper method of that type of line to determine
+    // how it should be handled. 
+    //Returns the start of the next element, which may be the right half of the cracked div.
     public int paginate(Div input, boolean force) throws BadLocationException, IOException, Line.LineException, Div.DivException
     {
         // Check if anything will fit on the page.
@@ -181,7 +190,6 @@ public class Pager
         }
         
     }
-    
     
     
     

@@ -43,9 +43,6 @@ public class text2Html extends javax.swing.JFrame {
         
         // Set the htmlEditor to show the html document.
         myText.setText(script.textPane.getText());
-        
-        
-        myPager = new Pager(script);
     }
 
     /**
@@ -135,8 +132,8 @@ public class text2Html extends javax.swing.JFrame {
 
     private void openFileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openFileButtonActionPerformed
         myHtml.setText(WriterHawk.openFile(this));
-        myPager = new Pager(script);
-        paginateTest();
+        script.resetPager();
+        script.paginateTest();
         myHtmlKeyTyped(null);
     }//GEN-LAST:event_openFileButtonActionPerformed
 
@@ -177,42 +174,8 @@ public class text2Html extends javax.swing.JFrame {
     private javax.swing.JButton openFileButton;
     private javax.swing.JScrollPane textScroll;
     // End of variables declaration//GEN-END:variables
-    private Pager myPager;
 
-    private void paginateTest()
-    {
-        int i = 2;
-        while(i < script.document.getLength())
-        {
-            Element e = script.document.getParagraphElement(i);
-            
-            try 
-            {
-                if(e.getParentElement().getName().equals("div"))
-                {
-                    Div curr = new Div(script, e);
-                    i = myPager.paginate(curr, false);
-                }
-                else
-                {
-                    Line curr = Line.getLine(script, e);
-                    i = myPager.paginate(curr);
-                }
-            } 
-            catch (BadLocationException | LineException | IOException | DivException ex) 
-            {
-                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                i = e.getEndOffset();
-            }
-            catch (NullPointerException ex)
-            {
-                // This probably means that the given offset is "in-between" elements and should be ignored.
-                // Should probably change the constructors to throw a lineException and catch that instead, but
-                // I need to check what else throws a line exception.
-                i = e.getEndOffset();
-            }
-        }
-    }
+    
 
 
     private void analyzeHTML()
