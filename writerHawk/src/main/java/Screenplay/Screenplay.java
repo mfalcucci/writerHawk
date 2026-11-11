@@ -195,19 +195,6 @@ public class Screenplay
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
-    public boolean isCracked(Element e)
-    {
-        boolean output;
-        try
-        {
-            output = Boolean.parseBoolean(e.getAttributes().getAttribute("data-cracked").toString());
-        }
-        catch(NullPointerException ex)
-        {
-            output = false;
-        }
-        
-        return output;
-    }
+    
     
 }

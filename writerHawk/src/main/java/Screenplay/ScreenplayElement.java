@@ -1,0 +1,97 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package Screenplay;
+
+import java.io.IOException;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.Element;
+import mfal.writerhawk.text2Html;
+
+/**
+ *
+ * @author thesu
+ */
+public abstract class ScreenplayElement 
+{
+    // Parent screenplay and literal element object.
+    protected Screenplay script;
+    protected Element e;
+    public boolean cracked;
+    
+    // Creates a ScreenplayElement object.
+    protected ScreenplayElement(Screenplay script, Element e)
+    {
+        this.script = script;
+        this.e = e;
+        this.cracked = isCracked();
+    }
+
+    // Creates an empty ScreenplayElement object with no actual element inside it.
+    protected ScreenplayElement(Screenplay script, boolean cracked)
+    {
+        this.script = script;
+        this.e = null;
+        this.cracked = cracked;
+    }
+    
+    public static ScreenplayElement getScreenplayElement(Screenplay script, Element e) throws BadLocationException, Line.LineException, Div.DivException
+    {
+        switch (e.getParentElement().getName())
+        {
+            case "div":
+            {
+                return new Div(script, e);
+            }
+            case "p":
+            {
+                return Line.getLine(script, e);
+            }
+            default:
+            {
+                return null;
+            }
+        }
+    }
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    
+//    private static ScreenplayElementType getElementType(Element e)
+//    {
+//        return switch (e.getParentElement().getName()) 
+//        {
+//            case "div" -> ScreenplayElementType.DIV;
+//            case "p" -> ScreenplayElementType.LINE;
+//            default -> ScreenplayElementType.ERROR;
+//        };
+//    }
+    
+    // Returns true if the element is cracked. False otherwise.
+    private boolean isCracked()
+    {
+        boolean output;
+        try
+        {
+            output = Boolean.parseBoolean(e.getAttributes().getAttribute("data-cracked").toString());
+        }
+        catch(NullPointerException ex)
+        {
+            output = false;
+        }
+        
+        return output;
+    }
+    
+    
+    
+    public enum ScreenplayElementType
+    {
+        LINE,
+        DIV,
+        ERROR;
+    }
+}

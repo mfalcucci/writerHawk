@@ -16,13 +16,8 @@ import javax.swing.text.Element;
  * @author falcu
  */
 // A collection of line objects that tend to go together.
-public class Div 
+public class Div extends ScreenplayElement
 {
-    // Parent screenplay and literal element object.
-    protected Screenplay script;
-    protected Element e;
-    public boolean cracked;
-    
     // List of all the Line objects contained in the Div.
     public Line[] lines;
     
@@ -39,9 +34,10 @@ public class Div
                 throw new DivException("Input child is not a div!");
         }
         
-        this.script = script;
-        this.e = e;
-        this.cracked = script.isCracked(e);
+//        this.script = script;
+//        this.e = e;
+//        this.cracked = script.isCracked(e);
+        super(script, e);
         
         // Get all the lines in the div.
         this.lines = new Line[e.getElementCount()];
@@ -67,11 +63,10 @@ public class Div
     }
     
     // Seperating this constructor from the public one so it isn't accidentally called.
+    // Creates an empty Div without a literal element object inside it.
     private Div(Screenplay script, Line[] lines, boolean cracked)
     {
-        this.script = script;
-        this.e = null;
-        this.cracked = cracked;
+        super(script, cracked);
         this.lines = lines;
     }
     

@@ -14,9 +14,9 @@ import javax.swing.text.Element;
  */
 public class Transition extends Line
 {
-    protected Transition(Screenplay script, int offset, Element e, lineType type) throws BadLocationException
+    protected Transition(Screenplay script, Element e, lineType type) throws BadLocationException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         // Set the width, margin, charLength, and padding values.
         setTransDisplayValues();
     }

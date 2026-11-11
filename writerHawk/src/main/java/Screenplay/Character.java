@@ -16,9 +16,9 @@ import javax.swing.text.Element;
  */
 public class Character extends Line 
 {
-    protected Character(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, CharacterException, LineException
+    protected Character(Screenplay script, Element e, lineType type) throws BadLocationException, CharacterException, LineException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         // Set the width, margin, charLength, and padding values.
         setCharacterDisplayValues();
     }

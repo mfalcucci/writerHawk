@@ -20,9 +20,9 @@ public class Scene extends Line
     public Line sceneStart;
     
     // Creates a "full" Scene object, with an element attached.
-    protected Scene(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException, SceneException
+    protected Scene(Screenplay script, Element e, lineType type) throws BadLocationException, LineException, SceneException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         // Set the width, margin, charLength, and padding values.
         setSceneDisplayValues();
     }

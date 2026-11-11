@@ -17,9 +17,9 @@ public class Parenthetical extends Line
 {
     public Character speaker;
     
-    protected Parenthetical(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException
+    protected Parenthetical(Screenplay script, Element e, lineType type) throws BadLocationException, LineException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         // Set the width, margin, charLength, and padding values.
         setParenDisplayValues();
     }

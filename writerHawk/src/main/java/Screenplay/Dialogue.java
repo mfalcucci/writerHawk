@@ -15,9 +15,9 @@ import javax.swing.text.Element;
  */
 public class Dialogue extends Line 
 {
-    protected Dialogue(Screenplay script, int offset, Element e, lineType type) throws BadLocationException, LineException
+    protected Dialogue(Screenplay script, Element e, lineType type) throws BadLocationException, LineException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         // Set the width, margin, charLength, and padding values.
         setDialogueDisplayValues();
     }

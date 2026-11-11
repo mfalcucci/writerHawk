@@ -15,9 +15,9 @@ import javax.swing.text.Element;
  */
 public class Action extends Line 
 {
-    protected Action(Screenplay script, int offset, Element e, lineType type) throws BadLocationException
+    protected Action(Screenplay script, Element e, lineType type) throws BadLocationException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         // Set the width, margin, charLength, and padding values.
         setActionDisplayValues();
     }

@@ -17,15 +17,10 @@ import javax.swing.text.html.HTMLDocument;
  * @author falcu
  */
 // Line objects are the actual content of a screenplay. They describe the actual written lines.
-public abstract class Line 
+public abstract class Line extends ScreenplayElement
 {
     public lineType type;
     public String content;
-    public boolean cracked;
-    
-    // Parent screenplay and literal element object.
-    protected Screenplay script;
-    protected Element e;
     
     // Values of how to display the line.
     private int width;
@@ -38,52 +33,43 @@ public abstract class Line
     ///////////////////////////////////////////////////////////////////////////////////////
     
     // Builds a "full" line object with an element attached.
-    protected Line(Screenplay script, int offset, Element e, lineType type) throws BadLocationException
+    protected Line(Screenplay script, Element e, lineType type) throws BadLocationException
     {
-        this.script = script;
-        this.e = e;
-        this.type = lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
+        super(script, e);
+        this.type = type;
         this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart()).replace("\n", "");
-        this.cracked = script.isCracked(e);
     }
     
     // Builds an "empty" line object with no element attached.
     protected Line(Screenplay script, lineType type, String content, boolean cracked) throws BadLocationException
     {
-        this.script = script;
-        this.e = null;
+        super(script, cracked);
         this.type = type;
         this.content = content;
-        this.cracked = cracked;
     }
     
     // The real constructors that will create the correct kind of line object.
-    public static Line getLine(Screenplay script, int offset, Element e) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
+    public static Line getLine(Screenplay script, Element e) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
     {
         lineType type= lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
         
         return switch (type) 
         {
-            case SCENE -> new Scene(script, offset, e, type);
-            case ACTION -> new Action(script, offset, e, type);
-            case CHAR -> new Character(script, offset, e, type);
-            case PAREN -> new Parenthetical(script, offset, e, type);
-            case DIALOGUE -> new Dialogue(script, offset, e, type);
-            case TRANS -> new Transition(script, offset, e, type);
-            case PAGESEP -> new PageSep(script, offset, e, type);
+            case SCENE -> new Scene(script, e, type);
+            case ACTION -> new Action(script, e, type);
+            case CHAR -> new Character(script, e, type);
+            case PAREN -> new Parenthetical(script, e, type);
+            case DIALOGUE -> new Dialogue(script, e, type);
+            case TRANS -> new Transition(script, e, type);
+            case PAGESEP -> new PageSep(script, e, type);
             case ERROR -> null;
         };
-    }
-    
-    public static Line getLine(Screenplay script, Element e) throws BadLocationException, LineException
-    {
-        return getLine(script, e.getStartOffset(), e);
     }
     
     public static Line getLine(Screenplay script, int offset) throws BadLocationException, LineException
     {
         Element e = script.document.getParagraphElement(offset);
-        return getLine(script, offset, e);
+        return getLine(script, e);
     }
     
     public static Line getLine(javax.swing.JTextPane textPane, int offset) throws BadLocationException, LineException
@@ -174,7 +160,7 @@ public abstract class Line
             throw new LineException("Parent Element is not a div!");
         }
         
-        return getLine(script, div.getElement(0).getStartOffset(), div.getElement(0));
+        return getLine(script, div.getElement(0));
     }
 
     // Returns the line after the target line.

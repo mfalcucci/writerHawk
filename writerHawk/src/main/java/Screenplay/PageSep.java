@@ -14,9 +14,9 @@ import javax.swing.text.Element;
  */
 public class PageSep extends Line 
 {
-    protected PageSep(Screenplay script, int offset, Element e, lineType type) throws BadLocationException
+    protected PageSep(Screenplay script, Element e, lineType type) throws BadLocationException
     {
-        super(script, offset, e, type);
+        super(script, e, type);
         setPageSepDisplayValues();
     }
     
