@@ -26,7 +26,6 @@ public abstract class Line extends ScreenplayElement
     private int width;
     private int margin;
     private int charLength;
-    private int padding;
     
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////  CONSTRUCTORS  ///////////////////////////////////////////////
@@ -116,7 +115,7 @@ public abstract class Line extends ScreenplayElement
     {
         this.e = script.document.getParagraphElement(offset);
         this.content = script.document.getText(this.getStart(), this.getEnd() - this.getStart());
-        this.cracked = script.isCracked(e);
+        this.cracked = super.isCracked();
         
     }
     
@@ -173,15 +172,6 @@ public abstract class Line extends ScreenplayElement
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    public final int getStart()
-    {
-        return this.e.getStartOffset();
-    }
-    
-    public final int getEnd()
-    {
-        return this.e.getEndOffset();
-    }
     
     public final int getWidth() 
     {
@@ -196,11 +186,6 @@ public abstract class Line extends ScreenplayElement
     public final int getCharLength() 
     {
         return charLength;
-    }
-    
-    public final int getPadding() 
-    {
-        return padding;
     }
     
     protected final void setDisplayValues(int width, int margin, int charLength, int padding)
@@ -222,6 +207,7 @@ public abstract class Line extends ScreenplayElement
     ///////////////////////////////////////////////////////////////////////////////////////
     
     // Returns the HTML string for an existing line object.
+    @Override
     public String getHTML()
     {
         return createHTML(this.type, this.content, this.cracked);

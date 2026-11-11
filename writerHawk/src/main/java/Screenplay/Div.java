@@ -161,7 +161,7 @@ public class Div extends ScreenplayElement
             lines[i] = Line.getLine(script, e.getElement(i));
         }
         
-        this.cracked = script.isCracked(e);
+        this.cracked = super.isCracked();
     }
     
     
@@ -170,24 +170,10 @@ public class Div extends ScreenplayElement
     ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
+    @Override
     public String getHTML()
     {
         return "<div data-cracked=\"" + cracked + "\">" + Line.createHTML(lines) + "</div>";
-    }
-    
-    public int getStart()
-    {
-        return this.e.getStartOffset();
-    }
-    
-    public int getEnd()
-    {
-        return this.e.getEndOffset();
-    }
-    
-    public int getPadding()
-    {
-        return this.padding;
     }
     
     

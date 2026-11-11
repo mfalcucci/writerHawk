@@ -3,6 +3,7 @@ package Screenplay;
 
 import Screenplay.Div.DivException;
 import Screenplay.Line.LineException;
+import static Screenplay.ScreenplayElement.*;
 import java.io.File;
 import java.io.IOException;
 import javax.swing.text.BadLocationException;
@@ -125,33 +126,56 @@ public class Screenplay
         int i = 2;
         while(i < this.document.getLength())
         {
-            Element e = this.document.getParagraphElement(i);
-            
-            try 
+            //Element e = this.document.getParagraphElement(i);
+            try
             {
-                if(e.getParentElement().getName().equals("div"))
-                {
-                    Div curr = new Div(this, e);
-                    i = this.pager.paginate(curr, false);
-                }
+                ScreenplayElement e = getScreenplayElement(this, this.document.getParagraphElement(i));
+                
+                if(e instanceof Line line)
+                    i = this.pager.paginate(line);
+                else if(e instanceof Div div)
+                    i = this.pager.paginate(div, false);
                 else
-                {
-                    Line curr = Line.getLine(this, e);
-                    i = this.pager.paginate(curr);
-                }
-            } 
+                    i = e.getEnd();
+            }
             catch (BadLocationException | LineException | IOException | DivException ex) 
             {
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                i = e.getEndOffset();
+                i = this.document.getParagraphElement(i).getEndOffset();
             }
             catch (NullPointerException ex)
             {
                 // This probably means that the given offset is "in-between" elements and should be ignored.
                 // Should probably change the constructors to throw a lineException and catch that instead, but
                 // I need to check what else throws a line exception.
-                i = e.getEndOffset();
+                i = this.document.getParagraphElement(i).getEndOffset();
             }
+            
+//            try 
+//            {
+//                if(e.getParentElement().getName().equals("div"))
+//                {
+//                    Div curr = new Div(this, e);
+//                    i = this.pager.paginate(curr, false);
+//                }
+//                else
+//                {
+//                    Line curr = Line.getLine(this, e);
+//                    i = this.pager.paginate(curr);
+//                }
+//            } 
+//            catch (BadLocationException | LineException | IOException | DivException ex) 
+//            {
+//                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+//                i = e.getEndOffset();
+//            }
+//            catch (NullPointerException ex)
+//            {
+//                // This probably means that the given offset is "in-between" elements and should be ignored.
+//                // Should probably change the constructors to throw a lineException and catch that instead, but
+//                // I need to check what else throws a line exception.
+//                i = e.getEndOffset();
+//            }
         }
     }
     

@@ -19,6 +19,7 @@ public abstract class ScreenplayElement
     protected Screenplay script;
     protected Element e;
     public boolean cracked;
+    int padding;
     
     // Creates a ScreenplayElement object.
     protected ScreenplayElement(Screenplay script, Element e)
@@ -71,7 +72,7 @@ public abstract class ScreenplayElement
 //    }
     
     // Returns true if the element is cracked. False otherwise.
-    private boolean isCracked()
+    boolean isCracked()
     {
         boolean output;
         try
@@ -84,6 +85,29 @@ public abstract class ScreenplayElement
         }
         
         return output;
+    }
+    
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    public abstract String getHTML();
+    
+    public final int getStart()
+    {
+        return this.e.getStartOffset();
+    }
+    
+    public final int getEnd()
+    {
+        return this.e.getEndOffset();
+    }
+    
+    public final int getPadding()
+    {
+        return this.padding;
     }
     
     
