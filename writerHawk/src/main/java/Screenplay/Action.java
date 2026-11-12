@@ -42,7 +42,7 @@ public class Action extends Line
     // the line can be cracked.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException, CrackingException
     {
         int lineCount = inputLineLengths[targetIndex].length + input.getPadding();
         if(page.linesLeft - lineCount == -1)
@@ -51,6 +51,18 @@ public class Action extends Line
             // Let the next loop deal with putting a page break in.
             page.linesLeft = 0;
             return input.getEnd();
+        }
+        else if(page.linesLeft == 0)
+        {
+            // No amount of cracking will fix this.
+            page.pageCount++;
+            page.resetLinesLeft();
+            script.insertPageBreakBefore(input, page.pageCount);
+            input.refreshDiv();
+            
+            // We need to paginate this div again, to get an accurate line count.
+            // This time, force crack if needed.
+            return page.paginate(input, true);
         }
         
         // Div will not fit. We need to crack the action line.
