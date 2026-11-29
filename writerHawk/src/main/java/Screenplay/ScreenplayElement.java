@@ -37,7 +37,7 @@ public abstract class ScreenplayElement
         this.cracked = cracked;
     }
     
-    public static ScreenplayElement getScreenplayElement(Screenplay script, Element e) throws BadLocationException, Line.LineException, Div.DivException
+    public static ScreenplayElement getScreenplayElement(Screenplay script, Element e) throws BadLocationException, Line.LineException, Div.DivException, ScreenplayElementException
     {
         switch (e.getParentElement().getName())
         {
@@ -48,6 +48,10 @@ public abstract class ScreenplayElement
             case "p":
             {
                 return Line.getLine(script, e);
+            }
+            case "body":
+            {
+                throw new ScreenplayElementException("Don't give us a body element!");
             }
             default:
             {
@@ -117,5 +121,17 @@ public abstract class ScreenplayElement
         LINE,
         DIV,
         ERROR;
+    }
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////  EXCEPTIONS  /////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    public static class ScreenplayElementException extends Exception
+    {
+        public ScreenplayElementException(String m)
+        {
+            super(m);
+        }
     }
 }

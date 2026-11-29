@@ -123,7 +123,14 @@ public class Screenplay
     
     public void paginateTest()
     {
-        int i = 2;
+        Element body = this.document.getDefaultRootElement().getElement(1);
+        if(body.getElementCount() < 1)
+        {
+            // Nothing in the script!
+            return;
+        }
+        
+        int i = body.getElement(0).getStartOffset() + 1;
         while(i < this.document.getLength())
         {
             //Element e = this.document.getParagraphElement(i);
