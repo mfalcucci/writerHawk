@@ -40,7 +40,7 @@ public class Transition extends Line
     // Transitions can't be in a div, but one was, do we really want to PB the whole div?
     // Who's the say. I'll fix this later.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException
     {
         page.pageCount++;
         page.resetLinesLeft();

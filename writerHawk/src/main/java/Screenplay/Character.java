@@ -44,7 +44,7 @@ public class Character extends Line
     // the line should never be cracked. The page break always goes before the div.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, DivException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException
     {
         page.pageCount++;
         page.resetLinesLeft();

@@ -100,7 +100,7 @@ public class Pager
     // to the paginate helper method of that type of line to determine
     // how it should be handled. 
     //Returns the start of the next element, which may be the right half of the cracked div.
-    public int paginate(Div input, boolean force) throws BadLocationException, IOException, Line.LineException, Div.DivException
+    public int paginate(Div input, boolean force) throws BadLocationException, IOException, ScreenplayElement.ScreenplayElementException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)

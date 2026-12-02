@@ -44,7 +44,7 @@ public class Scene extends Line
     }
     
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, DivException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException
     {
         page.pageCount++;
         page.resetLinesLeft();
@@ -68,7 +68,7 @@ public class Scene extends Line
     
     
     
-    public static class SceneException extends LineException
+    public static class SceneException extends ScreenplayElementException
     {
         public SceneException(String m)
         {

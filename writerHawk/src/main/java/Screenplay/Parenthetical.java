@@ -17,7 +17,7 @@ public class Parenthetical extends Line
 {
     public Character speaker;
     
-    protected Parenthetical(Screenplay script, Element e, lineType type) throws BadLocationException, LineException
+    protected Parenthetical(Screenplay script, Element e, lineType type) throws BadLocationException, ScreenplayElementException
     {
         super(script, e, type);
         // Set the width, margin, charLength, and padding values.
@@ -47,7 +47,7 @@ public class Parenthetical extends Line
     // in the div, the div should be cracked. Otherwise, the page break goes before the div.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, DivException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException
     {
         // Is this the first paren?
         if(input.isFirstTypeOfLine(input.lines[targetIndex]))

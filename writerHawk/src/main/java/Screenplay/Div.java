@@ -23,7 +23,7 @@ public class Div extends ScreenplayElement
     
     private int padding;
     
-    public Div(Screenplay script, Element e) throws BadLocationException, LineException, DivException
+    public Div(Screenplay script, Element e) throws BadLocationException, ScreenplayElementException
     {
         // Check that the given element is actually a div.
         if(!e.getName().equals("div"))
@@ -56,7 +56,7 @@ public class Div extends ScreenplayElement
         }
     }
     
-    public Div(Screenplay script, int offset) throws BadLocationException, LineException, DivException
+    public Div(Screenplay script, int offset) throws BadLocationException, ScreenplayElementException
     {
         Element e = script.document.getParagraphElement(offset);
         this(script, e);
@@ -153,7 +153,7 @@ public class Div extends ScreenplayElement
     
     // Reconstructs the div based on its element object.
     // Used when the internals of a div have changed, but not the element itself.
-    public void refreshDiv() throws BadLocationException, LineException
+    public void refreshDiv() throws BadLocationException, ScreenplayElementException
     {
         this.lines = new Line[e.getElementCount()];
         for(int i = 0; i < e.getElementCount(); i++)
@@ -186,7 +186,7 @@ public class Div extends ScreenplayElement
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  EXCEPTIONS  /////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    public static class DivException extends Exception
+    public static class DivException extends ScreenplayElementException
     {
         public DivException(String m) 
         {

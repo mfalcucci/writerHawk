@@ -42,7 +42,7 @@ public class Action extends Line
     // the line can be cracked.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException, CrackingException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException, CrackingException
     {
         int lineCount = inputLineLengths[targetIndex].length + input.getPadding();
         if(page.linesLeft - lineCount == -1)

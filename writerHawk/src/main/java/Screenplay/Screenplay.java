@@ -61,7 +61,7 @@ public class Screenplay
     
     // Updates the given div on the document to have the new inputted lines.
     // Returns an updated Div object.
-    public void updateDiv(Div target, Line[] newDivLines) throws BadLocationException, IOException, LineException, DivException
+    public void updateDiv(Div target, Line[] newDivLines) throws BadLocationException, IOException, ScreenplayElementException
     {
         document.setInnerHTML(target.e, Line.createHTML(newDivLines));
         target.refreshDiv();
@@ -145,7 +145,7 @@ public class Screenplay
                 else
                     i = e.getEnd();
             }
-            catch (BadLocationException | LineException | IOException | DivException ex) 
+            catch (BadLocationException | IOException | ScreenplayElementException ex) 
             {
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 i = this.document.getParagraphElement(i).getEndOffset();

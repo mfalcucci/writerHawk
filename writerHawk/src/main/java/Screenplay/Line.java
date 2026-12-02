@@ -48,7 +48,7 @@ public abstract class Line extends ScreenplayElement
     }
     
     // The real constructors that will create the correct kind of line object.
-    public static Line getLine(Screenplay script, Element e) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
+    public static Line getLine(Screenplay script, Element e) throws BadLocationException, NullPointerException, ScreenplayElementException
     {
         lineType type= lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
         
@@ -65,13 +65,13 @@ public abstract class Line extends ScreenplayElement
         };
     }
     
-    public static Line getLine(Screenplay script, int offset) throws BadLocationException, LineException
+    public static Line getLine(Screenplay script, int offset) throws BadLocationException, ScreenplayElementException
     {
         Element e = script.document.getParagraphElement(offset);
         return getLine(script, e);
     }
     
-    public static Line getLine(javax.swing.JTextPane textPane, int offset) throws BadLocationException, LineException
+    public static Line getLine(javax.swing.JTextPane textPane, int offset) throws BadLocationException, ScreenplayElementException
     {
         return getLine(new Screenplay(textPane), offset);
     }
@@ -119,7 +119,7 @@ public abstract class Line extends ScreenplayElement
         
     }
     
-    protected abstract int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, CrackingException, DivException;
+    protected abstract int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException, CrackingException;
 
     
     
@@ -150,7 +150,7 @@ public abstract class Line extends ScreenplayElement
     }
     
     // Gets the leader line of a group of lines.
-    protected static Line getLeader(Screenplay script, Element e) throws BadLocationException, LineException
+    protected static Line getLeader(Screenplay script, Element e) throws BadLocationException, ScreenplayElementException
     {
         Element div = e.getParentElement();
         
@@ -164,7 +164,7 @@ public abstract class Line extends ScreenplayElement
 
     // Returns the line after the target line.
     // Assumes line is up to date.
-    public static Line getNextLine(Line target) throws BadLocationException, LineException, Character.CharacterException, NullPointerException
+    public static Line getNextLine(Line target) throws BadLocationException, ScreenplayElementException, NullPointerException
     {
         return getLine(target.script, target.getEnd());
     }
@@ -233,7 +233,7 @@ public abstract class Line extends ScreenplayElement
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  EXCEPTIONS  /////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    public static class LineException extends Exception
+    public static class LineException extends ScreenplayElementException
     {
         public LineException(String m)
         {

@@ -15,7 +15,7 @@ import javax.swing.text.Element;
  */
 public class Dialogue extends Line 
 {
-    protected Dialogue(Screenplay script, Element e, lineType type) throws BadLocationException, LineException
+    protected Dialogue(Screenplay script, Element e, lineType type) throws BadLocationException, ScreenplayElementException
     {
         super(script, e, type);
         // Set the width, margin, charLength, and padding values.
@@ -44,7 +44,7 @@ public class Dialogue extends Line
     // a character line in the div, that should be brought to the new div as well.
     // Return the starting offset of the next element in the script.
     @Override
-    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, LineException, Div.DivException, CrackingException
+    protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException, CrackingException
     {
         // Edge cases: what if there's the perfect amount of space?
         if(page.linesLeft == 0)
