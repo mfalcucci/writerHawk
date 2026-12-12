@@ -145,10 +145,15 @@ public class Screenplay
                 else
                     i = e.getEnd();
             }
-            catch (BadLocationException | IOException | ScreenplayElementException ex) 
+            catch (BadLocationException | IOException ex) 
             {
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 i = this.document.getParagraphElement(i).getEndOffset();
+            }
+            catch (ScreenplayElementException ex)
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i++;
             }
             catch (NullPointerException ex)
             {
@@ -188,17 +193,35 @@ public class Screenplay
     
     
     
-    public void depaginate()
+    public void depaginate() throws BadLocationException, ScreenplayElementException
     {
         for(int i = 2; i < pager.pageCount; i++)
         {
             Element pageBreak = document.getElement(document.getDefaultRootElement(), HTML.Attribute.ID, i);
             
             // Get the lines on either side of the page break.
+            ScreenplayElement left = getScreenplayElement(this, document.getParagraphElement(pageBreak.getStartOffset() - 1));
+            ScreenplayElement right = getScreenplayElement(this, document.getParagraphElement(pageBreak.getEndOffset()));
             
             // Remove the page break.
+            document.removeElement(pageBreak);
             
-            // Is the right line cracked?
+            // Is the right line cracked? If not, nothing else is needed.
+            if(!right.isCracked())
+                continue;
+            
+            // Join the two ScreenplayElements based on their composition.
+            if(left instanceof Line L && right instanceof Line R)
+                lineXline(L, R);
+            else if(left instanceof Div L && right instanceof Line R)
+                divXline(L, R);
+            else if(left instanceof Div L && right instanceof Div R)
+                divXdiv(L, R);
+            else if(left instanceof Line L && right instanceof Div R)
+            {
+                // This isn't possible? Throw an error.
+                throw new
+            }
             
             // If so, join it with the left line
             // ***Does the cracked line type on the right match the left line type?
@@ -225,7 +248,32 @@ public class Screenplay
     ///////////////////////////////////////////////////////////////////////////////////////
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
+    private void lineXline(Line left, Line right)
+    {
+        // Check that the two lines match types.
+        
+        // Append the right line's contents to the left line.
+        
+        // Delete the right line.
+        return;
+    }
     
+    private void divXline(Div left, Line right)
+    {
+        // Confirm that the cracked element in div matches the right line.
+        
+        // Append the right line's content to the cracked line in the left div.
+        
+        // Delete the right line.
+        return;
+    }
     
-    
+    private void divXdiv(Div left, Div right)
+    {
+        // *** find the line in RDiv that is cracked.
+        // *** append to final line in LDiv
+        // *** append every other element in RDiv to LDiv (maybe use the literal elements?)
+        // *** remove RDiv, move on.
+        return;
+    }
 }

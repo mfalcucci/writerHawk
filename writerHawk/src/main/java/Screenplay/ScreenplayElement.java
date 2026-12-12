@@ -45,13 +45,9 @@ public abstract class ScreenplayElement
             {
                 return new Div(script, e);
             }
-            case "p":
-            {
-                return Line.getLine(script, e);
-            }
             case "body":
             {
-                throw new ScreenplayElementException("Don't give us a body element!");
+                return Line.getLine(script, e);
             }
             default:
             {
