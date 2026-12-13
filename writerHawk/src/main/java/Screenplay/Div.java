@@ -176,6 +176,16 @@ public class Div extends ScreenplayElement
         return "<div data-cracked=\"" + cracked + "\">" + Line.createHTML(lines) + "</div>";
     }
     
+    public int getCrackedLineIndex()
+    {
+        for(int i = 0; i < lines.length; i++)
+        {
+            if(lines[i].cracked)
+                return i;
+        }
+        return -1;
+    }
+    
     
     
     

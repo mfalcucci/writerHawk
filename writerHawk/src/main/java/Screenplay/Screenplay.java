@@ -193,7 +193,7 @@ public class Screenplay
     
     
     
-    public void depaginate() throws BadLocationException, ScreenplayElementException
+    public void depaginate() throws BadLocationException, IOException, ScreenplayElementException
     {
         for(int i = 2; i < pager.pageCount; i++)
         {
@@ -220,9 +220,11 @@ public class Screenplay
             else if(left instanceof Line L && right instanceof Div R)
             {
                 // This isn't possible? Throw an error.
-                throw new
+                throw new ScreenplayElementException("Error found in depagination: A line can be cracked into a div!");
             }
             
+            // TODO: ADD A TRY CATCH HERE FOR SCREENPLAYEXCEPTIONS!
+            Pick up here;
             // If so, join it with the left line
             // ***Does the cracked line type on the right match the left line type?
             // ***If not, that's an... error? Could also ignore it.
@@ -248,32 +250,61 @@ public class Screenplay
     ///////////////////////////////////////////////////////////////////////////////////////
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    private void lineXline(Line left, Line right)
+    private void lineXline(Line left, Line right) throws ScreenplayElementException, BadLocationException, IOException
     {
         // Check that the two lines match types.
+        if(left.type != right.type)
+            // Can't happen. Throw an error, but it may get ignored.
+            throw new ScreenplayElementException("Line X Line type mismatch on depagination!");
         
         // Append the right line's contents to the left line.
+        String newContent = left.content + right.content;
+        updateLine(left, newContent, false);
         
         // Delete the right line.
-        return;
+        document.removeElement(right.e);
     }
     
-    private void divXline(Div left, Line right)
+    private void divXline(Div left, Line right) throws ScreenplayElementException, BadLocationException, IOException
     {
+        int i = left.getCrackedLineIndex();
+
         // Confirm that the cracked element in div matches the right line.
+        if(left.lines[i].type != right.type)
+            // Can't happen. Throw an error, but it may get ignored.
+            throw new ScreenplayElementException("Div X Line type mismatch on depagination!");
         
         // Append the right line's content to the cracked line in the left div.
+        String newContent = left.lines[i].content + right.content;
+        left.lines[i].content = newContent;
+        updateDiv(left, left.lines);
         
         // Delete the right line.
-        return;
+        document.removeElement(right.e);
     }
     
-    private void divXdiv(Div left, Div right)
+    private void divXdiv(Div left, Div right) throws ScreenplayElementException, BadLocationException, IOException
     {
-        // *** find the line in RDiv that is cracked.
-        // *** append to final line in LDiv
-        // *** append every other element in RDiv to LDiv (maybe use the literal elements?)
-        // *** remove RDiv, move on.
-        return;
+        int leftIndex = left.lines.length - 1; // By necessity, the last line in the div must be the cracked one.
+        int rightIndex = right.getCrackedLineIndex();
+        
+        // Confirm that the cracked element in div matches the right line.
+        if(left.lines[leftIndex].type != left.lines[leftIndex].type)
+            // Can't happen. Throw an error, but it may get ignored.
+            throw new ScreenplayElementException("Div X Div type mismatch on depagination!");
+        
+        // Append the right line's content to the cracked line in the left div.
+        String newContent = left.lines[leftIndex].content + left.lines[rightIndex].content;
+        left.lines[leftIndex].content = newContent;
+        
+        // Combine the lines array in the left and right div, starting from but not including the cracked line in the right div.
+        Line[] newDivLines = new Line[left.lines.length + right.lines.length - rightIndex - 1];
+        System.arraycopy(left.lines, 0, newDivLines, 0, left.lines.length);
+        if(rightIndex + 1 < right.lines.length) // Ensures that the right cracked line was not the last line in the div.
+            System.arraycopy(right.lines, rightIndex + 1, newDivLines, left.lines.length + 1, right.lines.length - rightIndex - 1);
+        
+        // Update the left div, and delete the right div.
+        updateDiv(left, newDivLines);
+        document.removeElement(right.e);
     }
 }
