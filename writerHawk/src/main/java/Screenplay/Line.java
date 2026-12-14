@@ -50,7 +50,7 @@ public abstract class Line extends ScreenplayElement
     // The real constructors that will create the correct kind of line object.
     public static Line getLine(Screenplay script, Element e) throws BadLocationException, NullPointerException, ScreenplayElementException
     {
-        lineType type= lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
+        lineType type = lineType.toType(e.getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
         
         return switch (type) 
         {

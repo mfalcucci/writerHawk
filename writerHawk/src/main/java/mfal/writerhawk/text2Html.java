@@ -60,6 +60,8 @@ public class text2Html extends javax.swing.JFrame {
         htmlScroll = new javax.swing.JScrollPane();
         myHtml = new javax.swing.JTextPane();
         openFileButton = new javax.swing.JButton();
+        depagButton = new javax.swing.JButton();
+        repagButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -92,6 +94,12 @@ public class text2Html extends javax.swing.JFrame {
         openFileButton.setText("Open File");
         openFileButton.addActionListener(this::openFileButtonActionPerformed);
 
+        depagButton.setText("Depaginate");
+        depagButton.addActionListener(this::depagButtonActionPerformed);
+
+        repagButton.setText("Repaginate");
+        repagButton.addActionListener(this::repagButtonActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -102,6 +110,10 @@ public class text2Html extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -109,7 +121,10 @@ public class text2Html extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jSplitPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 379, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(openFileButton)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(openFileButton)
+                    .addComponent(depagButton)
+                    .addComponent(repagButton))
                 .addContainerGap())
         );
 
@@ -133,10 +148,26 @@ public class text2Html extends javax.swing.JFrame {
     private void openFileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openFileButtonActionPerformed
         myHtml.setText(WriterHawk.openFile(this));
         script.resetPager();
-        script.paginateTest();
+        script.paginate();
         myHtmlKeyTyped(null);
     }//GEN-LAST:event_openFileButtonActionPerformed
 
+    private void depagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_depagButtonActionPerformed
+        depagStatusTest = script.textPane.getText();
+        script.depaginate();
+    }//GEN-LAST:event_depagButtonActionPerformed
+
+    private void repagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_repagButtonActionPerformed
+        script.resetPager();
+        script.paginate();
+        if(depagStatusTest.equals(script.textPane.getText()))
+            System.out.println("State is preserved!");
+        else
+            System.out.println("Fuck!");
+    }//GEN-LAST:event_repagButtonActionPerformed
+
+    String depagStatusTest = "";
+    
     /**
      * @param args the command line arguments
      */
@@ -167,11 +198,13 @@ public class text2Html extends javax.swing.JFrame {
     
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton depagButton;
     private javax.swing.JScrollPane htmlScroll;
     private javax.swing.JSplitPane jSplitPane1;
     private javax.swing.JTextPane myHtml;
     private javax.swing.JTextArea myText;
     private javax.swing.JButton openFileButton;
+    private javax.swing.JButton repagButton;
     private javax.swing.JScrollPane textScroll;
     // End of variables declaration//GEN-END:variables
 

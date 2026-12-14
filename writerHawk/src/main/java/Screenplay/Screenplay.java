@@ -121,7 +121,7 @@ public class Screenplay
         pager = new Pager(this);
     }
     
-    public void paginateTest()
+    public void paginate()
     {
         Element body = this.document.getDefaultRootElement().getElement(1);
         if(body.getElementCount() < 1)
@@ -163,86 +163,56 @@ public class Screenplay
                 i = this.document.getParagraphElement(i).getEndOffset();
             }
             
-//            try 
-//            {
-//                if(e.getParentElement().getName().equals("div"))
-//                {
-//                    Div curr = new Div(this, e);
-//                    i = this.pager.paginate(curr, false);
-//                }
-//                else
-//                {
-//                    Line curr = Line.getLine(this, e);
-//                    i = this.pager.paginate(curr);
-//                }
-//            } 
-//            catch (BadLocationException | LineException | IOException | DivException ex) 
-//            {
-//                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-//                i = e.getEndOffset();
-//            }
-//            catch (NullPointerException ex)
-//            {
-//                // This probably means that the given offset is "in-between" elements and should be ignored.
-//                // Should probably change the constructors to throw a lineException and catch that instead, but
-//                // I need to check what else throws a line exception.
-//                i = e.getEndOffset();
-//            }
         }
     }
     
     
     
-    public void depaginate() throws BadLocationException, IOException, ScreenplayElementException
+    public void depaginate()
     {
-        for(int i = 2; i < pager.pageCount; i++)
+        // March through every element in the document, looking for pagebreaks.
+        Element body = document.getDefaultRootElement().getElement(1);
+        for(int i = 0; i < body.getElementCount(); i++)
         {
-            Element pageBreak = document.getElement(document.getDefaultRootElement(), HTML.Attribute.ID, i);
-            
-            // Get the lines on either side of the page break.
-            ScreenplayElement left = getScreenplayElement(this, document.getParagraphElement(pageBreak.getStartOffset() - 1));
-            ScreenplayElement right = getScreenplayElement(this, document.getParagraphElement(pageBreak.getEndOffset()));
-            
-            // Remove the page break.
-            document.removeElement(pageBreak);
-            
-            // Is the right line cracked? If not, nothing else is needed.
-            if(!right.isCracked())
+            Element e = body.getElement(i);
+            if(!e.getName().equals("p-implied"))
+                // Only pageBreaks have an ID. If it has none, we can ignore it.
                 continue;
             
-            // Join the two ScreenplayElements based on their composition.
-            if(left instanceof Line L && right instanceof Line R)
-                lineXline(L, R);
-            else if(left instanceof Div L && right instanceof Line R)
-                divXline(L, R);
-            else if(left instanceof Div L && right instanceof Div R)
-                divXdiv(L, R);
-            else if(left instanceof Line L && right instanceof Div R)
+            // pageBreak has been found. Remove it and join the adjacent ScreenplayElements.
+            try
             {
-                // This isn't possible? Throw an error.
-                throw new ScreenplayElementException("Error found in depagination: A line can be cracked into a div!");
+                Element pageBreak = e.getElement(0);
+                
+                // Get the lines on either side of the page break.
+                ScreenplayElement left = getScreenplayElement(this, body.getElement(i - 1));
+                ScreenplayElement right = getScreenplayElement(this, body.getElement(i + 1));
+
+                // Remove the page break.
+                document.removeElement(pageBreak);
+
+                // Is the right line cracked? If not, nothing else is needed.
+                if(!right.isCracked())
+                    continue;
+
+                // Join the two ScreenplayElements based on their composition.
+                if(left instanceof Line L && right instanceof Line R)
+                    lineXline(L, R);
+                else if(left instanceof Div L && right instanceof Line R)
+                    divXline(L, R);
+                else if(left instanceof Div L && right instanceof Div R)
+                    divXdiv(L, R);
+                else if(left instanceof Line L && right instanceof Div R)
+                {
+                    // This isn't possible? Throw an error.
+                    throw new ScreenplayElementException("Error found in depagination: A line can't be cracked into a div!");
+                }
+            }
+            catch (ScreenplayElementException | BadLocationException | IOException ex)
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             }
             
-            // TODO: ADD A TRY CATCH HERE FOR SCREENPLAYEXCEPTIONS!
-            Pick up here;
-            // If so, join it with the left line
-            // ***Does the cracked line type on the right match the left line type?
-            // ***If not, that's an... error? Could also ignore it.
-            // ***Append the right line content to the left line
-            
-            
-            // Cases, where right line is cracked
-            // line X line
-            // *** Easy. Just append right to left, delete right
-            // line X div
-            // *** Not possible? Log an error and move on.
-            // div X line
-            // *** append line content to div, remove line, move on
-            // div X div
-            // *** find the line in RDiv that is cracked.
-            // *** append to final line in LDiv
-            // *** append every other element in RDiv to LDiv (maybe use the literal elements?)
-            // *** remove RDiv, move on.
         }
     }
     
