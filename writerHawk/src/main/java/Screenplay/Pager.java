@@ -46,7 +46,7 @@ public class Pager
     // If a page break is needed, it will add one, cracking the line when possible.
     // Input is a line that could either be an action line, or a transition line.
     // Returns the offset of the next paragraph.
-    public int paginate(Line input) throws BadLocationException, IOException, Line.LineException
+    protected int paginate(Line input) throws BadLocationException, IOException, Line.LineException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)
@@ -100,7 +100,7 @@ public class Pager
     // to the paginate helper method of that type of line to determine
     // how it should be handled. 
     //Returns the start of the next element, which may be the right half of the cracked div.
-    public int paginate(Div input, boolean force) throws BadLocationException, IOException, ScreenplayElement.ScreenplayElementException
+    protected int paginate(Div input, boolean force) throws BadLocationException, IOException, ScreenplayElement.ScreenplayElementException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)

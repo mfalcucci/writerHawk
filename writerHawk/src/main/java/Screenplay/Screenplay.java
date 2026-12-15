@@ -71,7 +71,7 @@ public class Screenplay
     // Returns the new end offset of the target.
     public int insertPageBreakBefore(Line target, int pageNum) throws BadLocationException, IOException, LineException
     {
-        document.insertBeforeStart(target.e, "<hr ID=\"" + pageNum + "\"/>");
+        document.insertBeforeStart(target.e, PageSep.createHTML(pageNum));
         return target.e.getEndOffset(); // I'm not sure if the offset will change because of the addition.
     }
     
@@ -79,7 +79,7 @@ public class Screenplay
     // Returns the new end offset of the target.
     public int insertPageBreakBefore(Div target, int pageNum) throws BadLocationException, IOException, LineException
     {
-        document.insertBeforeStart(target.e, "<hr ID=\"" + pageNum + "\"/>");
+        document.insertBeforeStart(target.e, PageSep.createHTML(pageNum));
         return target.e.getEndOffset(); // I'm not sure if the offset will change because of the addition.
     }
     
@@ -91,7 +91,7 @@ public class Screenplay
     // Returns the start of the new page.
     public int insertPageBreakAfter(Line target, Line newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
-        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
+        document.insertAfterEnd(target.e, PageSep.createHTML(pageNum) + newContent.getHTML());
         return target.getEnd();
     }
     
@@ -100,13 +100,13 @@ public class Screenplay
     // Returns the start of the new page.
     public int insertPageBreakAfter(Div target, Line newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
-        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
+        document.insertAfterEnd(target.e, PageSep.createHTML(pageNum) + newContent.getHTML());
         return target.getEnd();
     }
     
     public int insertPageBreakAfter(Div target, Div newContent, int pageNum) throws BadLocationException, IOException, LineException
     {
-        document.insertAfterEnd(target.e, "<hr ID=\"" + pageNum + "\"/>" + newContent.getHTML());
+        document.insertAfterEnd(target.e, PageSep.createHTML(pageNum) + newContent.getHTML());
         return target.getEnd();
     }
     
@@ -172,19 +172,37 @@ public class Screenplay
     {
         // March through every element in the document, looking for pagebreaks.
         Element body = document.getDefaultRootElement().getElement(1);
-        for(int i = 0; i < body.getElementCount(); i++)
+        int i = 0;
+        while(i < body.getElementCount())
         {
             Element e = body.getElement(i);
             if(!e.getName().equals("p-implied"))
+            {
                 // Only pageBreaks have an ID. If it has none, we can ignore it.
+                i++;
                 continue;
-            
+            }
             // pageBreak has been found. Remove it and join the adjacent ScreenplayElements.
             try
             {
                 Element pageBreak = e.getElement(0);
                 
                 // Get the lines on either side of the page break.
+                // Confirm they're not page breaks first.
+                if(isPageBreak(body.getElement(i - 1)))
+                {
+                    // Left element is a page break. Remove it, and restart the loop.
+                    document.removeElement(body.getElement(i - 1));
+                    i--; // Decrement so that we restart on the same element.
+                    continue;
+                }
+                else if(isPageBreak(body.getElement(i + 1)))
+                {
+                    // Right element is a page break. Remove it, and restart the loop.
+                    document.removeElement(body.getElement(i + 1));
+                    continue;
+                }
+                
                 ScreenplayElement left = getScreenplayElement(this, body.getElement(i - 1));
                 ScreenplayElement right = getScreenplayElement(this, body.getElement(i + 1));
 
@@ -211,6 +229,7 @@ public class Screenplay
             catch (ScreenplayElementException | BadLocationException | IOException ex)
             {
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i++;
             }
             
         }

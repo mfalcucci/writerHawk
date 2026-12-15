@@ -17,7 +17,6 @@ public enum lineType
     PAREN,
     DIALOGUE,
     TRANS,
-    PAGESEP,
     ERROR;
     
     @Override
@@ -30,7 +29,6 @@ public enum lineType
             case PAREN -> "Parenthetical";
             case DIALOGUE -> "Dialogue";
             case TRANS -> "Transition";
-            case PAGESEP -> "PageSep";
             case ERROR -> "ERROR";
         };
     }
@@ -44,7 +42,6 @@ public enum lineType
             case "Parenthetical" -> PAREN;
             case "Dialogue" -> DIALOGUE;
             case "Transition" -> TRANS;
-            case "PageSep" -> PAGESEP;
             default -> ERROR;
         };
     }

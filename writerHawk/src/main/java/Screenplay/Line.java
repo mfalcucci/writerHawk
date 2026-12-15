@@ -60,7 +60,6 @@ public abstract class Line extends ScreenplayElement
             case PAREN -> new Parenthetical(script, e, type);
             case DIALOGUE -> new Dialogue(script, e, type);
             case TRANS -> new Transition(script, e, type);
-            case PAGESEP -> new PageSep(script, e, type);
             case ERROR -> null;
         };
     }
@@ -87,7 +86,6 @@ public abstract class Line extends ScreenplayElement
             case PAREN -> new Parenthetical(script, type, content, cracked);
             case DIALOGUE -> new Dialogue(script, type, content, cracked);
             case TRANS -> new Transition(script, type, content, cracked);
-            case PAGESEP -> new PageSep(script, type, content, cracked);
             case ERROR -> null;
         };
     }

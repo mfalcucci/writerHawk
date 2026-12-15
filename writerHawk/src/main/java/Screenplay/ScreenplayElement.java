@@ -47,11 +47,18 @@ public abstract class ScreenplayElement
             }
             case "body":
             {
+                if(e.getName().equals("p-implied"))
+                    return new PageSep(script, e);
+                
                 return Line.getLine(script, e);
+            }
+            case "p-implied":
+            {
+                return new PageSep(script, e);
             }
             default:
             {
-                return null;
+                throw new ScreenplayElementException("Unknown element type!");
             }
         }
     }
@@ -85,6 +92,11 @@ public abstract class ScreenplayElement
         }
         
         return output;
+    }
+    
+    protected static boolean isPageBreak(Element e)
+    {
+        return e.getName().equals("p-implied") || e.getParentElement().getName().equals("p-implied");
     }
     
     
