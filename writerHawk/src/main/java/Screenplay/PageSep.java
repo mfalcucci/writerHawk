@@ -22,10 +22,18 @@ public class PageSep extends ScreenplayElement
     
     protected PageSep(Screenplay script, Element e) throws BadLocationException
     {
+        Element outer;
         if(e.getName().equals("p-implied"))
-            return this(script, e, e.getElement(0));
+        {
+            outer = e;
+            this.inner = e.getElement(0);
+        }
         else
-            return this(script, e.getParentElement(), e);
+        {
+            outer = e.getParentElement();
+            this.inner = e;
+        }
+        super(script, outer);
     }
     
     private PageSep(Screenplay script, Element outer, Element inner)

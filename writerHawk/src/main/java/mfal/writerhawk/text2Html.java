@@ -155,11 +155,13 @@ public class text2Html extends javax.swing.JFrame {
     private void depagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_depagButtonActionPerformed
         depagStatusTest = script.textPane.getText();
         script.depaginate();
+        myHtmlKeyTyped(null);
     }//GEN-LAST:event_depagButtonActionPerformed
 
     private void repagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_repagButtonActionPerformed
         script.resetPager();
         script.paginate();
+        myHtmlKeyTyped(null);
         if(depagStatusTest.equals(script.textPane.getText()))
             System.out.println("State is preserved!");
         else

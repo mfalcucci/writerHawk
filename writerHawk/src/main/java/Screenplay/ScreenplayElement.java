@@ -37,20 +37,40 @@ public abstract class ScreenplayElement
         this.cracked = cracked;
     }
     
+    // Used to create ScreenplayElements based on what kind of element the input e is.
     public static ScreenplayElement getScreenplayElement(Screenplay script, Element e) throws BadLocationException, Line.LineException, Div.DivException, ScreenplayElementException
     {
-        switch (e.getParentElement().getName())
+        String parent = e.getParentElement().getName();
+        String child = e.getName();
+        
+        // Dumb nested switch, but it'll have to do.
+        switch (parent)
         {
+            case "body":
+            {
+                switch (child)
+                {
+                    case "p":
+                    {
+                        return Line.getLine(script, e);
+                    }
+                    case "div":
+                    {
+                        return new Div(script, e);
+                    }
+                    case "p-implied":
+                    {
+                        return new PageSep(script, e);
+                    }
+                    default:
+                    {
+                        throw new ScreenplayElementException("Parent " + parent + " and Child " + child + " are an unknown element type!");
+                    }
+                }
+            }
             case "div":
             {
                 return new Div(script, e);
-            }
-            case "body":
-            {
-                if(e.getName().equals("p-implied"))
-                    return new PageSep(script, e);
-                
-                return Line.getLine(script, e);
             }
             case "p-implied":
             {
@@ -58,7 +78,7 @@ public abstract class ScreenplayElement
             }
             default:
             {
-                throw new ScreenplayElementException("Unknown element type!");
+                throw new ScreenplayElementException("Parent " + parent + " and Child " + child + " are an unknown element type!");
             }
         }
     }
