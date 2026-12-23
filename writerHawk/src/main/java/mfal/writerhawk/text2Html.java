@@ -54,6 +54,7 @@ public class text2Html extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        typeButtons = new javax.swing.ButtonGroup();
         jSplitPane1 = new javax.swing.JSplitPane();
         textScroll = new javax.swing.JScrollPane();
         myText = new javax.swing.JTextArea();
@@ -62,6 +63,12 @@ public class text2Html extends javax.swing.JFrame {
         openFileButton = new javax.swing.JButton();
         depagButton = new javax.swing.JButton();
         repagButton = new javax.swing.JButton();
+        sceneButton = new javax.swing.JToggleButton();
+        actionButton = new javax.swing.JToggleButton();
+        charButton = new javax.swing.JToggleButton();
+        parenButton = new javax.swing.JToggleButton();
+        diagButton = new javax.swing.JToggleButton();
+        transButton = new javax.swing.JToggleButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -100,26 +107,68 @@ public class text2Html extends javax.swing.JFrame {
         repagButton.setText("Repaginate");
         repagButton.addActionListener(this::repagButtonActionPerformed);
 
+        typeButtons.add(sceneButton);
+        sceneButton.setText("Scene");
+
+        typeButtons.add(actionButton);
+        actionButton.setText("Action");
+
+        typeButtons.add(charButton);
+        charButton.setText("Character");
+
+        typeButtons.add(parenButton);
+        parenButton.setText("Parenthetical");
+
+        typeButtons.add(diagButton);
+        diagButton.setText("Dialogue");
+
+        typeButtons.add(transButton);
+        transButton.setText("Transition");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jSplitPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 624, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(sceneButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(actionButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(charButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(parenButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(diagButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(transButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE))))
+                    .addComponent(jSplitPane1))
                 .addContainerGap())
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jSplitPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 379, Short.MAX_VALUE)
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(sceneButton)
+                    .addComponent(actionButton)
+                    .addComponent(charButton)
+                    .addComponent(parenButton)
+                    .addComponent(diagButton)
+                    .addComponent(transButton))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jSplitPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(openFileButton)
@@ -127,6 +176,8 @@ public class text2Html extends javax.swing.JFrame {
                     .addComponent(repagButton))
                 .addContainerGap())
         );
+
+        actionButton.getAccessibleContext().setAccessibleName("Action");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -200,14 +251,21 @@ public class text2Html extends javax.swing.JFrame {
     
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JToggleButton actionButton;
+    private javax.swing.JToggleButton charButton;
     private javax.swing.JButton depagButton;
+    private javax.swing.JToggleButton diagButton;
     private javax.swing.JScrollPane htmlScroll;
     private javax.swing.JSplitPane jSplitPane1;
     private javax.swing.JTextPane myHtml;
     private javax.swing.JTextArea myText;
     private javax.swing.JButton openFileButton;
+    private javax.swing.JToggleButton parenButton;
     private javax.swing.JButton repagButton;
+    private javax.swing.JToggleButton sceneButton;
     private javax.swing.JScrollPane textScroll;
+    private javax.swing.JToggleButton transButton;
+    private javax.swing.ButtonGroup typeButtons;
     // End of variables declaration//GEN-END:variables
 
     
