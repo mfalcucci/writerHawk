@@ -4,6 +4,9 @@
  */
 package Screenplay;
 
+import javax.swing.text.html.HTML;
+import javax.swing.text.html.HTMLDocument;
+
 /**
  *
  * @author falcu
@@ -44,5 +47,27 @@ public enum lineType
             case "Transition" -> TRANS;
             default -> ERROR;
         };
+    }
+    
+    // On input of a document and an offset within that document, return
+    // the line type of the offset.
+    public static lineType getType(HTMLDocument document, int offset)
+    {
+        // Ugly bit of a spaghetti code. Breaking it down:
+        // From the document, get the element at the offset.
+        // Get the attribute set of that element.
+        // Get the CLASS attribute from that attr set, covert it to a string.
+        // Finally, covert the string to a lineType. Return the lineType.
+        lineType output;
+        try
+        {
+            output = toType(document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
+        }
+        catch(NullPointerException ex)
+        {
+            return ERROR;
+        }
+        
+        return output;
     }
 }

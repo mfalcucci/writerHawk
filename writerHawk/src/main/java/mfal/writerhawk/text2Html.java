@@ -60,15 +60,16 @@ public class text2Html extends javax.swing.JFrame {
         myText = new javax.swing.JTextArea();
         htmlScroll = new javax.swing.JScrollPane();
         myHtml = new javax.swing.JTextPane();
-        openFileButton = new javax.swing.JButton();
-        depagButton = new javax.swing.JButton();
-        repagButton = new javax.swing.JButton();
         sceneButton = new javax.swing.JToggleButton();
         actionButton = new javax.swing.JToggleButton();
         charButton = new javax.swing.JToggleButton();
         parenButton = new javax.swing.JToggleButton();
         diagButton = new javax.swing.JToggleButton();
         transButton = new javax.swing.JToggleButton();
+        jPanel1 = new javax.swing.JPanel();
+        openFileButton = new javax.swing.JButton();
+        depagButton = new javax.swing.JButton();
+        repagButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -89,6 +90,7 @@ public class text2Html extends javax.swing.JFrame {
         jSplitPane1.setLeftComponent(textScroll);
 
         myHtml.setContentType("text/html"); // NOI18N
+        myHtml.addCaretListener(this::myHtmlCaretUpdate);
         myHtml.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 myHtmlKeyTyped(evt);
@@ -97,15 +99,6 @@ public class text2Html extends javax.swing.JFrame {
         htmlScroll.setViewportView(myHtml);
 
         jSplitPane1.setRightComponent(htmlScroll);
-
-        openFileButton.setText("Open File");
-        openFileButton.addActionListener(this::openFileButtonActionPerformed);
-
-        depagButton.setText("Depaginate");
-        depagButton.addActionListener(this::depagButtonActionPerformed);
-
-        repagButton.setText("Repaginate");
-        repagButton.addActionListener(this::repagButtonActionPerformed);
 
         typeButtons.add(sceneButton);
         sceneButton.setText("Scene");
@@ -125,22 +118,49 @@ public class text2Html extends javax.swing.JFrame {
         typeButtons.add(transButton);
         transButton.setText("Transition");
 
+        openFileButton.setText("Open File");
+        openFileButton.addActionListener(this::openFileButtonActionPerformed);
+
+        depagButton.setText("Depaginate");
+        depagButton.addActionListener(this::depagButtonActionPerformed);
+
+        repagButton.setText("Repaginate");
+        repagButton.addActionListener(this::repagButtonActionPerformed);
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(openFileButton)
+                    .addComponent(depagButton)
+                    .addComponent(repagButton))
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jSplitPane1)
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(0, 0, Short.MAX_VALUE))
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(sceneButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -152,8 +172,8 @@ public class text2Html extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(diagButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(transButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE))))
-                    .addComponent(jSplitPane1))
+                                .addComponent(transButton, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE))
+                            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -167,17 +187,12 @@ public class text2Html extends javax.swing.JFrame {
                     .addComponent(parenButton)
                     .addComponent(diagButton)
                     .addComponent(transButton))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jSplitPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(openFileButton)
-                    .addComponent(depagButton)
-                    .addComponent(repagButton))
+                .addComponent(jSplitPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 338, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
-
-        actionButton.getAccessibleContext().setAccessibleName("Action");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -219,6 +234,12 @@ public class text2Html extends javax.swing.JFrame {
             System.out.println("Fuck!");
     }//GEN-LAST:event_repagButtonActionPerformed
 
+    private void myHtmlCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_myHtmlCaretUpdate
+        //System.out.println("Boop!");
+        javax.swing.JTextPane textPane = (javax.swing.JTextPane) evt.getSource();
+        switchType(lineType.getType((HTMLDocument) textPane.getDocument(), textPane.getCaretPosition()));
+    }//GEN-LAST:event_myHtmlCaretUpdate
+
     String depagStatusTest = "";
     
     /**
@@ -256,6 +277,7 @@ public class text2Html extends javax.swing.JFrame {
     private javax.swing.JButton depagButton;
     private javax.swing.JToggleButton diagButton;
     private javax.swing.JScrollPane htmlScroll;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JSplitPane jSplitPane1;
     private javax.swing.JTextPane myHtml;
     private javax.swing.JTextArea myText;
@@ -269,7 +291,29 @@ public class text2Html extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 
     
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////  INTERNAL METHODS  //////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    private void switchType(lineType type)
+    {
+        switch(type)
+        {
+            case SCENE -> sceneButton.setSelected(true);
+            case ACTION -> actionButton.setSelected(true);
+            case CHAR -> charButton.setSelected(true);
+            case PAREN -> parenButton.setSelected(true);
+            case DIALOGUE -> diagButton.setSelected(true);
+            case TRANS -> transButton.setSelected(true);
+            default -> typeButtons.clearSelection();
+        }
+    }
 
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////  DEBUG METHODS  ///////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
 
     private void analyzeHTML()
     {
