@@ -187,6 +187,13 @@ public class Screenplay
             {
                 Element pageBreak = e.getElement(0);
                 
+                // Edge case: first element in script is a page break?
+                if(i == 0)
+                {
+                    document.removeElement(pageBreak);
+                    continue;
+                }
+                
                 // Get the lines on either side of the page break.
                 // Confirm they're not page breaks first.
                 if(isPageBreak(body.getElement(i - 1)))
