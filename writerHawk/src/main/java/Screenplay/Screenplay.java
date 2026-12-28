@@ -37,8 +37,11 @@ public class Screenplay
         {
             this.document.getStyleSheet().addRule(WriterHawk.readFileToString(new File("displayStyleSheet.css")));
             this.document.setDocumentFilter(new ScreenplayFilter(this));
+            
+//            Element e = this.document.getDefaultRootElement().getElement(1);
+//            this.document.setInnerHTML(e, Line.createHTML(lineType.ACTION, "", false));
         } 
-        catch (IOException ex) 
+        catch(IOException ex) 
         {
             System.getLogger(Screenplay.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
@@ -122,188 +125,11 @@ public class Screenplay
         pager = new Pager(this);
     }
     
-    public void paginate()
-    {
-        Element body = this.document.getDefaultRootElement().getElement(1);
-        if(body.getElementCount() < 1)
-        {
-            // Nothing in the script!
-            return;
-        }
-        
-        int i = body.getElement(0).getStartOffset() + 1;
-        while(i < this.document.getLength())
-        {
-            //Element e = this.document.getParagraphElement(i);
-            try
-            {
-                ScreenplayElement e = getScreenplayElement(this, this.document.getParagraphElement(i));
-                
-                if(e instanceof Line line)
-                    i = this.pager.paginate(line);
-                else if(e instanceof Div div)
-                    i = this.pager.paginate(div, false);
-                else
-                    i = e.getEnd();
-            }
-            catch (BadLocationException | IOException ex) 
-            {
-                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                i = this.document.getParagraphElement(i).getEndOffset();
-            }
-            catch (ScreenplayElementException ex)
-            {
-                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                i++;
-            }
-            catch (NullPointerException ex)
-            {
-                // This probably means that the given offset is "in-between" elements and should be ignored.
-                // Should probably change the constructors to throw a lineException and catch that instead, but
-                // I need to check what else throws a line exception.
-                i = this.document.getParagraphElement(i).getEndOffset();
-            }
-            
-        }
-    }
     
-    
-    
-    public void depaginate()
-    {
-        // March through every element in the document, looking for pagebreaks.
-        Element body = document.getDefaultRootElement().getElement(1);
-        int i = 0;
-        while(i < body.getElementCount() - 1)
-        {
-            Element e = body.getElement(i);
-            if(!e.getName().equals("p-implied"))
-            {
-                // Only pageBreaks have an ID. If it has none, we can ignore it.
-                i++;
-                continue;
-            }
-            // pageBreak has been found. Remove it and join the adjacent ScreenplayElements.
-            try
-            {
-                Element pageBreak = e.getElement(0);
-                
-                // Edge case: first element in script is a page break?
-                if(i == 0)
-                {
-                    document.removeElement(pageBreak);
-                    continue;
-                }
-                
-                // Get the lines on either side of the page break.
-                // Confirm they're not page breaks first.
-                if(isPageBreak(body.getElement(i - 1)))
-                {
-                    // Left element is a page break. Remove it, and restart the loop.
-                    document.removeElement(body.getElement(i - 1));
-                    i--; // Decrement so that we restart on the same element.
-                    continue;
-                }
-                else if(isPageBreak(body.getElement(i + 1)))
-                {
-                    // Right element is a page break. Remove it, and restart the loop.
-                    document.removeElement(body.getElement(i + 1));
-                    continue;
-                }
-                
-                ScreenplayElement left = getScreenplayElement(this, body.getElement(i - 1));
-                ScreenplayElement right = getScreenplayElement(this, body.getElement(i + 1));
-
-                // Remove the page break.
-                document.removeElement(pageBreak);
-
-                // Is the right line cracked? If not, nothing else is needed.
-                if(!right.isCracked())
-                    continue;
-
-                // Join the two ScreenplayElements based on their composition.
-                if(left instanceof Line L && right instanceof Line R)
-                    lineXline(L, R);
-                else if(left instanceof Div L && right instanceof Line R)
-                    divXline(L, R);
-                else if(left instanceof Div L && right instanceof Div R)
-                    divXdiv(L, R);
-                else if(left instanceof Line L && right instanceof Div R)
-                {
-                    // This isn't possible? Throw an error.
-                    throw new ScreenplayElementException("Error found in depagination: A line can't be cracked into a div!");
-                }
-            }
-            catch (ScreenplayElementException | BadLocationException | IOException ex)
-            {
-                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                i++;
-            }
-            
-        }
-    }
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
-    private void lineXline(Line left, Line right) throws ScreenplayElementException, BadLocationException, IOException
-    {
-        // Check that the two lines match types.
-        if(left.type != right.type)
-            // Can't happen. Throw an error, but it may get ignored.
-            throw new ScreenplayElementException("Line X Line type mismatch on depagination!");
-        
-        // Append the right line's contents to the left line.
-        String newContent = left.content + " " + right.content;
-        updateLine(left, newContent, false);
-        
-        // Delete the right line.
-        document.removeElement(right.e);
-    }
     
-    private void divXline(Div left, Line right) throws ScreenplayElementException, BadLocationException, IOException
-    {
-        int i = left.lines.length - 1;
-
-        // Confirm that the cracked element in div matches the right line.
-        if(left.lines[i].type != right.type)
-            // Can't happen. Throw an error, but it may get ignored.
-            throw new ScreenplayElementException("Div X Line type mismatch on depagination!");
-        
-        // Append the right line's content to the cracked line in the left div.
-        String newContent = left.lines[i].content + " " + right.content;
-        left.lines[i].content = newContent;
-        updateDiv(left, left.lines);
-        
-        // Delete the right line.
-        document.removeElement(right.e);
-    }
-    
-    private void divXdiv(Div left, Div right) throws ScreenplayElementException, BadLocationException, IOException
-    {
-        int leftIndex = left.lines.length - 1; // By necessity, the last line in the div must be the cracked one.
-        int rightIndex = right.getCrackedLineIndex();
-        int offset = 0;
-        
-        // Confirm that the cracked element in div matches the right line.
-        if(left.lines[leftIndex].type == right.lines[rightIndex].type)
-        {
-            // In this case, the leftIndex and rightIndex need to be combined.
-            // Append the right line's content to the cracked line in the left div.
-            String newContent = left.lines[leftIndex].content + " " + right.lines[rightIndex].content;
-            left.lines[leftIndex].content = newContent;
-            offset = 1;
-        }
-        
-        // Combine the lines array in the left and right div, starting from but not including the cracked line in the right div.
-        Line[] newDivLines = new Line[left.lines.length + right.lines.length - rightIndex - offset];
-        System.arraycopy(left.lines, 0, newDivLines, 0, left.lines.length);
-        if(rightIndex + offset < right.lines.length) // Ensures that the right cracked line was not the last dialogue line in the div.
-            System.arraycopy(right.lines, rightIndex + offset, newDivLines, left.lines.length + 1, right.lines.length - rightIndex - offset);
-        
-        // Update the left div, and delete the right div.
-        updateDiv(left, newDivLines);
-        document.removeElement(right.e);
-    }
 }

@@ -20,6 +20,7 @@ public enum lineType
     PAREN,
     DIALOGUE,
     TRANS,
+    PAGESEP,
     ERROR;
     
     @Override
@@ -32,6 +33,7 @@ public enum lineType
             case PAREN -> "Parenthetical";
             case DIALOGUE -> "Dialogue";
             case TRANS -> "Transition";
+            case PAGESEP -> "Page Break";
             case ERROR -> "ERROR";
         };
     }
@@ -45,6 +47,9 @@ public enum lineType
             case "Parenthetical" -> PAREN;
             case "Dialogue" -> DIALOGUE;
             case "Transition" -> TRANS;
+            case "Page Break" -> PAGESEP;
+            case "hr" -> PAGESEP;
+            case "p-implied" -> PAGESEP;
             default -> ERROR;
         };
     }
@@ -58,16 +63,23 @@ public enum lineType
         // Get the attribute set of that element.
         // Get the CLASS attribute from that attr set, covert it to a string.
         // Finally, covert the string to a lineType. Return the lineType.
-        lineType output;
+        lineType output = ERROR;
         try
         {
             output = toType(document.getParagraphElement(offset).getAttributes().getAttribute(HTML.Attribute.CLASS).toString());
         }
         catch(NullPointerException ex)
         {
-            return ERROR;
+            if(document.getParagraphElement(offset).getName().equals("p-implied") || document.getParagraphElement(offset).getName().equals("hr"))
+            {
+                output = PAGESEP;
+            }
+            else
+                output = ERROR;
         }
-        
-        return output;
+        finally
+        {
+            return output;
+        }
     }
 }

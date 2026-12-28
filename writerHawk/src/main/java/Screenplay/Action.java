@@ -62,7 +62,7 @@ public class Action extends Line
             
             // We need to paginate this div again, to get an accurate line count.
             // This time, force crack if needed.
-            return page.paginate(input, true);
+            return page.paginateElement(input, true);
         }
         
         // Div will not fit. We need to crack the action line.

@@ -71,7 +71,7 @@ public class Character extends Line
         
         // We need to paginate this div again, to get an accurate line count.
         // This time, force a crack if needed.
-        return page.paginate(input, true);
+        return page.paginateElement(input, true);
     }
     
     

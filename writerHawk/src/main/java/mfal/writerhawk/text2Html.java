@@ -64,6 +64,7 @@ public class text2Html extends javax.swing.JFrame {
         openFileButton = new javax.swing.JButton();
         depagButton = new javax.swing.JButton();
         repagButton = new javax.swing.JButton();
+        updateMyTextButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -121,18 +122,23 @@ public class text2Html extends javax.swing.JFrame {
         repagButton.setText("Repaginate");
         repagButton.addActionListener(this::repagButtonActionPerformed);
 
+        updateMyTextButton.setText("Update HTML Viewer");
+        updateMyTextButton.addActionListener(this::updateMyTextButtonActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(updateMyTextButton)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -141,7 +147,8 @@ public class text2Html extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(openFileButton)
                     .addComponent(depagButton)
-                    .addComponent(repagButton))
+                    .addComponent(repagButton)
+                    .addComponent(updateMyTextButton))
                 .addContainerGap())
         );
 
@@ -215,7 +222,7 @@ public class text2Html extends javax.swing.JFrame {
         
         // Replace the Screenplay filter by creating a whole new screenplay object.
         script = new Screenplay(myHtml);
-        script.paginate();
+        script.pager.paginate();
         
         // Update the debug viewer.
         myHtmlKeyTyped(null);
@@ -223,13 +230,13 @@ public class text2Html extends javax.swing.JFrame {
 
     private void depagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_depagButtonActionPerformed
         depagStatusTest = script.textPane.getText();
-        script.depaginate();
+        script.pager.depaginate();
         myHtmlKeyTyped(null);
     }//GEN-LAST:event_depagButtonActionPerformed
 
     private void repagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_repagButtonActionPerformed
-        script.resetPager();
-        script.paginate();
+        script.pager.resetPager();
+        script.pager.paginate();
         myHtmlKeyTyped(null);
         if(depagStatusTest.equals(script.textPane.getText()))
             System.out.println("State is preserved!");
@@ -243,7 +250,7 @@ public class text2Html extends javax.swing.JFrame {
         javax.swing.JTextPane textPane = (javax.swing.JTextPane) evt.getSource();
         lineType type = lineType.getType((HTMLDocument) textPane.getDocument(), textPane.getCaretPosition());
         
-        if(type == lineType.ERROR)
+        if(type == lineType.PAGESEP)
         {
             // Caret is at a page break, an invalid position. Jump it to the opposite side.
             // Grab the offending element. Since we don't know which script this element is coming from,
@@ -270,6 +277,10 @@ public class text2Html extends javax.swing.JFrame {
         
         switchType(type);
     }//GEN-LAST:event_myHtmlCaretUpdate
+
+    private void updateMyTextButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateMyTextButtonActionPerformed
+        myHtmlKeyTyped(null);
+    }//GEN-LAST:event_updateMyTextButtonActionPerformed
 
     String depagStatusTest = "";
     
@@ -319,6 +330,7 @@ public class text2Html extends javax.swing.JFrame {
     private javax.swing.JScrollPane textScroll;
     private javax.swing.JToggleButton transButton;
     private javax.swing.ButtonGroup typeButtons;
+    private javax.swing.JButton updateMyTextButton;
     // End of variables declaration//GEN-END:variables
 
     

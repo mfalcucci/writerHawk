@@ -76,7 +76,7 @@ public class Dialogue extends Line
 
                 // We need to paginate this div again, to get an accurate line count.
                 // This time, force a page break if needed.
-                return page.paginate(input, true);
+                return page.paginateElement(input, true);
             }
         }
         

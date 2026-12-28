@@ -4,11 +4,15 @@
  */
 package Screenplay;
 
+import static Screenplay.ScreenplayElement.getScreenplayElement;
+import static Screenplay.ScreenplayElement.isPageBreak;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import static java.util.Arrays.copyOf;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Element;
+import mfal.writerhawk.text2Html;
 
 
 /**
@@ -41,12 +45,135 @@ public class Pager
     ////////////////////////////  MAIN METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
+    // Inserts page breaks into the script.
+    public void paginate()
+    {
+        Element body = script.document.getDefaultRootElement().getElement(1);
+        if(body.getElementCount() < 1)
+        {
+            // Nothing in the script!
+            return;
+        }
+        
+        int i = body.getElement(0).getStartOffset() + 1;
+        while(i < script.document.getLength())
+        {
+            //Element e = this.document.getParagraphElement(i);
+            try
+            {
+                ScreenplayElement e = getScreenplayElement(script, script.document.getParagraphElement(i));
+                
+                if(e instanceof Line line)
+                    i = paginateElement(line);
+                else if(e instanceof Div div)
+                    i = paginateElement(div, false);
+                else
+                    i = e.getEnd();
+            }
+            catch (BadLocationException | IOException ex) 
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i = script.document.getParagraphElement(i).getEndOffset();
+            }
+            catch (ScreenplayElement.ScreenplayElementException ex)
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i++;
+            }
+            catch (NullPointerException ex)
+            {
+                // This probably means that the given offset is "in-between" elements and should be ignored.
+                // Should probably change the constructors to throw a lineException and catch that instead, but
+                // I need to check what else throws a line exception.
+                i = script.document.getParagraphElement(i).getEndOffset();
+            }
+            
+        }
+    }
+    
+    
+    // Removes page breaks from a script.
+    public void depaginate()
+    {
+        // March through every element in the document, looking for pagebreaks.
+        Element body = this.script.document.getDefaultRootElement().getElement(1);
+        int i = 0;
+        while(i < body.getElementCount() - 1)
+        {
+            Element e = body.getElement(i);
+            if(!e.getName().equals("p-implied"))
+            {
+                // Only pageBreaks have an ID. If it has none, we can ignore it.
+                i++;
+                continue;
+            }
+            // pageBreak has been found. Remove it and join the adjacent ScreenplayElements.
+            try
+            {
+                Element pageBreak = e.getElement(0);
+                
+                // Edge case: first element in script is a page break?
+                if(i == 0)
+                {
+                    script.document.removeElement(pageBreak);
+                    continue;
+                }
+                
+                // Get the lines on either side of the page break.
+                // Confirm they're not page breaks first.
+                if(isPageBreak(body.getElement(i - 1)))
+                {
+                    // Left element is a page break. Remove it, and restart the loop.
+                    script.document.removeElement(body.getElement(i - 1));
+                    i--; // Decrement so that we restart on the same element.
+                    continue;
+                }
+                else if(isPageBreak(body.getElement(i + 1)))
+                {
+                    // Right element is a page break. Remove it, and restart the loop.
+                    script.document.removeElement(body.getElement(i + 1));
+                    continue;
+                }
+                
+                ScreenplayElement left = getScreenplayElement(script, body.getElement(i - 1));
+                ScreenplayElement right = getScreenplayElement(script, body.getElement(i + 1));
+
+                // Remove the page break.
+                script.document.removeElement(pageBreak);
+
+                // Is the right line cracked? If not, nothing else is needed.
+                if(!right.isCracked())
+                    continue;
+
+                // Join the two ScreenplayElements based on their composition.
+                if(left instanceof Line L && right instanceof Line R)
+                    lineXline(L, R);
+                else if(left instanceof Div L && right instanceof Line R)
+                    divXline(L, R);
+                else if(left instanceof Div L && right instanceof Div R)
+                    divXdiv(L, R);
+                else if(left instanceof Line L && right instanceof Div R)
+                {
+                    // This isn't possible? Throw an error.
+                    throw new ScreenplayElement.ScreenplayElementException("Error found in depagination: A line can't be cracked into a div!");
+                }
+            }
+            catch (ScreenplayElement.ScreenplayElementException | BadLocationException | IOException ex)
+            {
+                System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                i++;
+            }
+            
+        }
+    }
+    
+    
     // Analyzing a single line of the given script. Determines how many lines the line
     // uses, how many are left in the page, and if any page breaks are neccessary.
     // If a page break is needed, it will add one, cracking the line when possible.
     // Input is a line that could either be an action line, or a transition line.
     // Returns the offset of the next paragraph.
-    protected int paginate(Line input) throws BadLocationException, IOException, Line.LineException
+    protected int paginateElement(Line input) throws BadLocationException, IOException, Line.LineException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)
@@ -100,7 +227,7 @@ public class Pager
     // to the paginate helper method of that type of line to determine
     // how it should be handled. 
     //Returns the start of the next element, which may be the right half of the cracked div.
-    protected int paginate(Div input, boolean force) throws BadLocationException, IOException, ScreenplayElement.ScreenplayElementException
+    protected int paginateElement(Div input, boolean force) throws BadLocationException, IOException, ScreenplayElement.ScreenplayElementException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)
@@ -196,7 +323,7 @@ public class Pager
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
-    //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
+    //////////////////////////  INTERNAL METHODS  /////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
     
@@ -276,16 +403,79 @@ public class Pager
     
     
     
+    // Combines two adjacent lines in the script, removing the right line.
+    private void lineXline(Line left, Line right) throws ScreenplayElement.ScreenplayElementException, BadLocationException, IOException
+    {
+        // Check that the two lines match types.
+        if(left.type != right.type)
+            // Can't happen. Throw an error, but it may get ignored.
+            throw new ScreenplayElement.ScreenplayElementException("Line X Line type mismatch on depagination!");
+        
+        // Append the right line's contents to the left line.
+        String newContent = left.content + " " + right.content;
+        script.updateLine(left, newContent, false);
+        
+        // Delete the right line.
+        script.document.removeElement(right.e);
+    }
     
-    // Improved greedy word wrap
-    // Return Goals:
-    // ***int num of lines
-    // ***
-    // concept: greedyWordWrap returns an array of ints
-    // each cell is the index of end of the last word
-    // in the line.
-    // Length of the array is the number of lines
-    // Only annoying thing is that you'd have to always be subtract one
+    // Combines an adjacent div and line, removing the line.
+    private void divXline(Div left, Line right) throws ScreenplayElement.ScreenplayElementException, BadLocationException, IOException
+    {
+        int i = left.lines.length - 1;
+
+        // Confirm that the cracked element in div matches the right line.
+        if(left.lines[i].type != right.type)
+            // Can't happen. Throw an error, but it may get ignored.
+            throw new ScreenplayElement.ScreenplayElementException("Div X Line type mismatch on depagination!");
+        
+        // Append the right line's content to the cracked line in the left div.
+        String newContent = left.lines[i].content + " " + right.content;
+        left.lines[i].content = newContent;
+        script.updateDiv(left, left.lines);
+        
+        // Delete the right line.
+        script.document.removeElement(right.e);
+    }
+    
+    // Combines two adjacent divs, removing the right div.
+    private void divXdiv(Div left, Div right) throws ScreenplayElement.ScreenplayElementException, BadLocationException, IOException
+    {
+        int leftIndex = left.lines.length - 1; // By necessity, the last line in the div must be the cracked one.
+        int rightIndex = right.getCrackedLineIndex();
+        int offset = 0;
+        
+        // Confirm that the cracked element in div matches the right line.
+        if(left.lines[leftIndex].type == right.lines[rightIndex].type)
+        {
+            // In this case, the leftIndex and rightIndex need to be combined.
+            // Append the right line's content to the cracked line in the left div.
+            String newContent = left.lines[leftIndex].content + " " + right.lines[rightIndex].content;
+            left.lines[leftIndex].content = newContent;
+            offset = 1;
+        }
+        
+        // Combine the lines array in the left and right div, starting from but not including the cracked line in the right div.
+        Line[] newDivLines = new Line[left.lines.length + right.lines.length - rightIndex - offset];
+        System.arraycopy(left.lines, 0, newDivLines, 0, left.lines.length);
+        if(rightIndex + offset < right.lines.length) // Ensures that the right cracked line was not the last dialogue line in the div.
+            System.arraycopy(right.lines, rightIndex + offset, newDivLines, left.lines.length + 1, right.lines.length - rightIndex - offset);
+        
+        // Update the left div, and delete the right div.
+        script.updateDiv(left, newDivLines);
+        script.document.removeElement(right.e);
+    }
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    public void resetPager()
+    {
+        pageCount = 1;
+        linesLeft = linesPerPage;
+    }
     
     
     ///////////////////////////////////////////////////////////////////////////////////////
