@@ -32,11 +32,8 @@ public class text2Html extends javax.swing.JFrame {
     public text2Html() {
         initComponents();
         
-        // TO DO: Add an actual file select system.
-        //myHtml.setText(WriterHawk.openFile(this));
-        
-        
-        //myHtml.setText(WriterHawk.readFileToString("pagingTest_v2.html"));
+        DefaultCaret caret = (DefaultCaret) myHtml.getCaret();
+        caret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);
         
         // Create screenplay
         script = new Screenplay(myHtml);
@@ -234,10 +231,38 @@ public class text2Html extends javax.swing.JFrame {
             System.out.println("Fuck!");
     }//GEN-LAST:event_repagButtonActionPerformed
 
+    // Fires every time the caret is moved.
     private void myHtmlCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_myHtmlCaretUpdate
         //System.out.println("Boop!");
         javax.swing.JTextPane textPane = (javax.swing.JTextPane) evt.getSource();
-        switchType(lineType.getType((HTMLDocument) textPane.getDocument(), textPane.getCaretPosition()));
+        lineType type = lineType.getType((HTMLDocument) textPane.getDocument(), textPane.getCaretPosition());
+        
+        if(type == lineType.ERROR)
+        {
+            // Caret is at a page break, an invalid position. Jump it to the opposite side.
+            // Grab the offending element. Since we don't know which script this element is coming from,
+            // we won't use any of the helpful classes to construct these.
+            HTMLDocument doc = (HTMLDocument) textPane.getDocument();
+            Element e = doc.getParagraphElement(textPane.getCaretPosition());
+            int currentPos = textPane.getCaretPosition();
+            
+            try
+            {    
+                if(currentPos == e.getStartOffset())
+                    textPane.setCaretPosition(e.getEndOffset());
+                else if(currentPos == e.getEndOffset() - 1)
+                    textPane.setCaretPosition(e.getStartOffset() - 1);
+
+                type = lineType.getType((HTMLDocument) textPane.getDocument(), textPane.getCaretPosition());
+            }
+            catch(IllegalArgumentException ex)
+            {
+                // This error can occur when creating
+                type = lineType.getType((HTMLDocument) textPane.getDocument(), textPane.getCaretPosition());
+            }
+        }
+        
+        switchType(type);
     }//GEN-LAST:event_myHtmlCaretUpdate
 
     String depagStatusTest = "";
