@@ -4,6 +4,9 @@
  */
 package Screenplay;
 
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultCaret;
 import javax.swing.text.DocumentFilter;
 
 /**
@@ -12,5 +15,57 @@ import javax.swing.text.DocumentFilter;
  */
 public class ScreenplayFilter extends DocumentFilter 
 {
+    Screenplay script;
     
+    public ScreenplayFilter(Screenplay script)
+    {
+        this.script = script;
+        super();
+    }
+    
+    @Override
+    public void insertString(DocumentFilter.FilterBypass fb, int offset, String string, AttributeSet attr) throws BadLocationException
+    {
+        System.out.println("Inserting!");
+        super.insertString(fb, offset, string, attr);
+        updatePaging();
+    }
+    
+    @Override
+    public void remove(DocumentFilter.FilterBypass fb, int offset, int length) throws BadLocationException
+    {
+        System.out.println("Removing!");
+        super.remove(fb, offset, length);
+        updatePaging();
+    }
+    
+    @Override
+    public void replace(DocumentFilter.FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException
+    {
+        System.out.println("Replacing!");
+        super.replace(fb, offset, length, text, attrs);
+        updatePaging();
+    }
+    
+    
+    ///////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////  INTERNAL METHODS   ///////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////
+    
+    
+    private void updatePaging()
+    {
+        // TODO: Start paginating from the page of the change, not the top.
+        DefaultCaret caret = (DefaultCaret) script.textPane.getCaret();
+        caret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+        script.depaginate();
+        checkInvariants();
+        script.paginate();
+        caret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);
+    }
+    
+    private void checkInvariants()
+    {
+        return;
+    }
 }

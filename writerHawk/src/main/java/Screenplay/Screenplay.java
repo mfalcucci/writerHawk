@@ -36,6 +36,7 @@ public class Screenplay
         try 
         {
             this.document.getStyleSheet().addRule(WriterHawk.readFileToString(new File("displayStyleSheet.css")));
+            this.document.setDocumentFilter(new ScreenplayFilter(this));
         } 
         catch (IOException ex) 
         {

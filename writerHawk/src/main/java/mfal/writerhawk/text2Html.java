@@ -32,9 +32,6 @@ public class text2Html extends javax.swing.JFrame {
     public text2Html() {
         initComponents();
         
-        DefaultCaret caret = (DefaultCaret) myHtml.getCaret();
-        caret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);
-        
         // Create screenplay
         script = new Screenplay(myHtml);
         
@@ -209,9 +206,18 @@ public class text2Html extends javax.swing.JFrame {
     }//GEN-LAST:event_myTextKeyTyped
 
     private void openFileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openFileButtonActionPerformed
+        // We don't want the following file to pass through the screenplay filter.
+        // So, for now, we remove it.
+        script.document.setDocumentFilter(null);
+        
+        // Insert the file's text.
         myHtml.setText(WriterHawk.openFile(this));
-        script.resetPager();
+        
+        // Replace the Screenplay filter by creating a whole new screenplay object.
+        script = new Screenplay(myHtml);
         script.paginate();
+        
+        // Update the debug viewer.
         myHtmlKeyTyped(null);
     }//GEN-LAST:event_openFileButtonActionPerformed
 
@@ -231,7 +237,7 @@ public class text2Html extends javax.swing.JFrame {
             System.out.println("Fuck!");
     }//GEN-LAST:event_repagButtonActionPerformed
 
-    // Fires every time the caret is moved.
+    // Fires every time the caret is moved. Updates the type buttons.
     private void myHtmlCaretUpdate(javax.swing.event.CaretEvent evt) {//GEN-FIRST:event_myHtmlCaretUpdate
         //System.out.println("Boop!");
         javax.swing.JTextPane textPane = (javax.swing.JTextPane) evt.getSource();
