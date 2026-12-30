@@ -70,10 +70,6 @@ public class ScreenplayFilter extends DocumentFilter
         DefaultCaret caret = (DefaultCaret) script.textPane.getCaret();
         caret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
         
-        // Save the current offset, and get the num of pagebreaks before that offset.
-        int beforeOffset = script.textPane.getCaretPosition();
-        int beforeOffsetPageBreaks = script.getNumOfPageBreaks(beforeOffset);
-        
         // Remove page breaks, check for formatting errors.
         script.pager.depaginate();
         checkInvariants();
@@ -84,7 +80,6 @@ public class ScreenplayFilter extends DocumentFilter
         
         // Reenable caret, shift to correct position.
         caret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);
-        script.textPane.setCaretPosition(pos.getOffset());
     }
     
     private void checkInvariants()

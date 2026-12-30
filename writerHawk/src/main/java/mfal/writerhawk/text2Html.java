@@ -305,6 +305,7 @@ public class text2Html extends javax.swing.JFrame {
         }
         
         switchType(type);
+        System.out.println("Offset: " + textPane.getCaretPosition());
     }//GEN-LAST:event_myHtmlCaretUpdate
 
     private void updateMyTextButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateMyTextButtonActionPerformed

@@ -25,19 +25,22 @@ public class Pager
     protected Screenplay script;
     protected int pageCount = 1;
     protected int linesLeft;
+    protected int currPos;
     
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private final int linesPerPage = 5;
+    private final int linesPerPage = 10;
     
-    protected Pager(Screenplay script)
+    protected Pager(Screenplay script, int currPos)
     {
         this.script = script;
+        this.currPos = currPos;
         linesLeft = linesPerPage;
     }
     
-    protected Pager(Screenplay script, int numOfLinesLeft)
+    protected Pager(Screenplay script, int currPos, int numOfLinesLeft)
     {
         this.script = script;
+        this.currPos = currPos;
         linesLeft = numOfLinesLeft;
     }
     
@@ -46,13 +49,13 @@ public class Pager
     ///////////////////////////////////////////////////////////////////////////////////////
     
     // Inserts page breaks into the script.
-    public void paginate()
+    public int paginate()
     {
         Element body = script.document.getDefaultRootElement().getElement(1);
         if(body.getElementCount() < 1)
         {
             // Nothing in the script!
-            return;
+            return currPos;
         }
         
         int i = body.getElement(0).getStartOffset() + 1;
@@ -87,13 +90,15 @@ public class Pager
                 // I need to check what else throws a line exception.
                 i = script.document.getParagraphElement(i).getEndOffset();
             }
-            
         }
+        return currPos;
     }
     
     
-    // Removes page breaks from a script.
-    public void depaginate()
+    // Removes page breaks from a script. Keeps track of the position of the
+    // inputted offset.
+    // Returns the new position of that offset.
+    public int depaginate()
     {
         // March through every element in the document, looking for pagebreaks.
         Element body = this.script.document.getDefaultRootElement().getElement(1);
@@ -114,6 +119,7 @@ public class Pager
                 // Edge case: first element in script is a page break?
                 if(i == 0)
                 {
+                    currPosAdd(-getElementLength(pageBreak), pageBreak);
                     script.document.removeElement(pageBreak);
                     continue;
                 }
@@ -123,6 +129,7 @@ public class Pager
                 if(isPageBreak(body.getElement(i - 1)))
                 {
                     // Left element is a page break. Remove it, and restart the loop.
+                    currPosAdd(-getElementLength(body.getElement(i - 1)), body.getElement(i - 1));
                     script.document.removeElement(body.getElement(i - 1));
                     i--; // Decrement so that we restart on the same element.
                     continue;
@@ -130,6 +137,7 @@ public class Pager
                 else if(isPageBreak(body.getElement(i + 1)))
                 {
                     // Right element is a page break. Remove it, and restart the loop.
+                    currPosAdd(-getElementLength(body.getElement(i + 1)), body.getElement(i + 1));
                     script.document.removeElement(body.getElement(i + 1));
                     continue;
                 }
@@ -138,6 +146,7 @@ public class Pager
                 ScreenplayElement right = getScreenplayElement(script, body.getElement(i + 1));
 
                 // Remove the page break.
+                currPosAdd(-getElementLength(pageBreak), pageBreak);
                 script.document.removeElement(pageBreak);
 
                 // Is the right line cracked? If not, nothing else is needed.
@@ -162,8 +171,9 @@ public class Pager
                 System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 i++;
             }
-            
         }
+        
+        return currPos;
     }
     
     
@@ -412,6 +422,7 @@ public class Pager
         
         // Append the right line's contents to the left line.
         String newContent = left.content + " " + right.content;
+        currPosAdd(1, right.e);
         script.updateLine(left, newContent, false);
         
         // Delete the right line.
@@ -431,6 +442,7 @@ public class Pager
         // Append the right line's content to the cracked line in the left div.
         String newContent = left.lines[i].content + " " + right.content;
         left.lines[i].content = newContent;
+        currPosAdd(1, right.e);
         script.updateDiv(left, left.lines);
         
         // Delete the right line.
@@ -451,6 +463,7 @@ public class Pager
             // Append the right line's content to the cracked line in the left div.
             String newContent = left.lines[leftIndex].content + " " + right.lines[rightIndex].content;
             left.lines[leftIndex].content = newContent;
+            currPosAdd(1, right.e);
             offset = 1;
         }
         
@@ -458,11 +471,34 @@ public class Pager
         Line[] newDivLines = new Line[left.lines.length + right.lines.length - rightIndex - offset];
         System.arraycopy(left.lines, 0, newDivLines, 0, left.lines.length);
         if(rightIndex + offset < right.lines.length) // Ensures that the right cracked line was not the last dialogue line in the div.
+        {
+            // Shift currPos down to remove all the lines being deleted from right.
+            for(int i = 0; i < rightIndex + offset; i++)
+                currPosAdd(-getElementLength(right.lines[i].e), right.e);
+            
+            // Copy the remaining lines from right into newDivLines.
             System.arraycopy(right.lines, rightIndex + offset, newDivLines, left.lines.length + 1, right.lines.length - rightIndex - offset);
-        
+        }
         // Update the left div, and delete the right div.
         script.updateDiv(left, newDivLines);
         script.document.removeElement(right.e);
+    }
+    
+    private int getElementLength(Element e)
+    {
+        return e.getEndOffset() - e.getStartOffset();
+    }
+    
+    // Add the input amount, either positive or negative, to currPos, but
+    // only if the currPos is after or in the middle of the inputted element.
+    private boolean currPosAdd(int amount, Element e)
+    {
+        if(currPos < e.getStartOffset())
+        {
+            return false;
+        }
+        currPos += amount;
+        return true;
     }
     
     
@@ -488,166 +524,3 @@ public class Pager
         }
     }
 }
-
-
-
-
-
-
-
-//    public int paginate(Div input) throws BadLocationException, IOException, Line.LineException, Div.DivException
-//    {
-//        // Check if anything will fit on the page.
-//        if(linesLeft == 0)
-//        {
-//            // Not able to crack. Put entire line on next page.
-//            pageCount++;
-//            linesLeft = linesPerPage;
-//            return script.insertPageBreakBefore(input, pageCount);
-//        }
-//
-//        // Something will fit on this page. But how much?
-//        // Calculate how many lines the entire div will use.
-//        int inputLineLengths[][] = greedyWordWrap(input);
-//        
-//        // March through inputLineLengths, subtracting the lengths from linesLeft
-//        // We want to find the line that goes over the limit, if any do.
-//        int targetIndex = 0;
-//        boolean endOfPage = false;
-//        int lineCount = 0;
-//        while(targetIndex < inputLineLengths.length)
-//        {
-//            lineCount = inputLineLengths[targetIndex].length + input.lines[targetIndex].getPadding() + Div.padding;
-//            if(linesLeft - lineCount >= 0)
-//            {
-//                // There is enough space, onto the next line.
-//                linesLeft -= lineCount - Div.padding; // Remove the div padding so we can use it again next loop.
-//                targetIndex++;
-//            }
-//            else
-//            {
-//                // There is not enough space.
-//                endOfPage = true;
-//                break;
-//            }
-//        }
-//        
-//        if(endOfPage == false)
-//            return input.end;
-//        
-//        // Page break is needed.
-//        // Do we need to crack a line, the div, or nothing?
-//        if(linesLeft - lineCount == -1)
-//        {
-//            // The div padding is what brings it over.
-//            // Do we need to crack the div?
-//            if(targetIndex == inputLineLengths.length)
-//            {
-//                // Entire div just barely fits
-//                linesLeft = 0; // Let the next loop deal with this.
-//                return input.end;
-//            }
-//            else
-//            {
-//                // The current line will fit, but not the entire div.
-//                // We must split the div.
-//                // Cases:
-//                // curr is SCENE
-//                // *** Pagebreak before all
-//                // curr is ACTION
-//                // *** Impossible, default
-//                // curr is CHARACTER
-//                // *** Pagebreak before all
-//                // curr is PAREN
-//                // *** 
-//                // curr is DIALOGUE
-//                // *** Pagebreak be
-//            }
-//        }
-//        
-//        // targetIndex is the line that goes too far.
-//        // linesLeft is how much we need to truncate it.
-//        int splitIndex = inputLineLengths[targetIndex][linesLeft - 1];
-//        int output;
-//        pageCount++;
-//        try
-//        {
-//            switch (input.lines[targetIndex].type)
-//            {
-//                case DIALOGUE:
-//                {
-//                    // Crack the target dialogue in two
-//                    // We must add back in the target line length to linesLeft, since it got subtracted earlier.
-//                    String[] contents = crackLineContent(input.lines[targetIndex], splitIndex);
-//                    
-//                    // We must create two new divs: leftDiv, and rightDiv.
-//                    // Start with getting the rightDiv's lines.
-//                    Line[] rightDivLines;
-//                    int i = 0;
-//                    
-//                    // Determine if the starting character line needs porting over.
-//                    if(input.lines[0].type == lineType.CHAR)
-//                    {
-//                        rightDivLines = new Line[input.lines.length - targetIndex + 1];
-//                        rightDivLines[0] = input.lines[0];
-//                        i++;
-//                    }
-//                    else
-//                    {
-//                        rightDivLines = new Line[input.lines.length - targetIndex];
-//                    }
-//                    
-//                    // Add the right half of the cracked dialogue line to the right div.
-//                    rightDivLines[i] = Line.createEmptyLine(script, lineType.DIALOGUE, contents[1]);
-//                    i++;
-//                    // Copy the remainder of the input lines into rightDivLines.
-//                    System.arraycopy(input.lines, targetIndex + 1, rightDivLines, i, rightDivLines.length - i);
-//                    
-//                    // Update the input div to end at the target input with new content
-//                    Line[] leftDivLines = copyOf(input.lines, targetIndex + 1);
-//                    leftDivLines[targetIndex] = Line.createEmptyLine(script, lineType.DIALOGUE, contents[0]);
-//                    input = script.updateDiv(input, leftDivLines);
-//                    
-//                    // Actually create an empty Div object for the right div.
-//                    Div newDiv = Div.createEmptyDiv(script, rightDivLines);
-//                    
-//                    // Insert page break and new empty div.
-//                    output = script.insertPageBreakAfter(input, newDiv, pageCount);
-//                    break;
-//                }
-//                case ACTION:
-//                {
-//                    // Crack the action line in two.
-//                    // We must add back in the target line length to linesLeft, since it got subtracted earlier.
-//                    String[] contents = crackLineContent(input.lines[targetIndex], splitIndex);
-//                    
-//                    // Update the target line.
-//                    script.updateLine(input.lines[targetIndex], contents[0]);
-//                    
-//                    // Add a page break and new line after the input div.
-//                    Line newContent = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1]);
-//                    output = script.insertPageBreakAfter(input, newContent, pageCount);
-//                    break;
-//                }
-//                default:
-//                {
-//                    output = script.insertPageBreakBefore(input, pageCount);
-//                }
-//            }
-//        }
-//        catch (CrackingException ex)
-//        {
-//            // Div didn't need cracking in the end.
-//            System.getLogger(Pager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-//            while(targetIndex < inputLineLengths.length) // I suspect this may be wrong.
-//            {
-//                linesLeft -= inputLineLengths[targetIndex].length;
-//                targetIndex++;
-//            }
-//            
-//            return input.end;
-//        }
-//        
-//        linesLeft = linesPerPage;
-//        return output;
-//    }
