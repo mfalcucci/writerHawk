@@ -143,4 +143,22 @@ public class Screenplay
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
+    // Returns the numbers of page breaks before the offset.
+    public int getNumOfPageBreaks(int offset)
+    {
+        // March through every element in the document, looking for pagebreaks.
+        Element body = document.getDefaultRootElement().getElement(1);
+        int i = 0;
+        int output = 0;
+        while(i < body.getElementCount() - 1 && body.getElement(i).getStartOffset() < offset)
+        {
+            if(body.getElement(i).getName().equals("p-implied"))
+                output++;
+            
+            i++;
+        }
+        
+        return output;
+    }
+    
 }

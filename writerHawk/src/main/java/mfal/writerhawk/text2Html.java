@@ -8,6 +8,7 @@ import Screenplay.*;
 import Screenplay.Div.DivException;
 import Screenplay.Line;
 import Screenplay.Line.LineException;
+import java.awt.event.KeyEvent;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -206,6 +207,29 @@ public class text2Html extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void myHtmlKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_myHtmlKeyTyped
+        // Intercept key, see if it's a keybind.
+//        if(!textPane.isFocusOwner())
+//            return;
+//        
+//        switch (evt.getKeyCode())
+//        {
+//            case KeyEvent.VK_TAB:
+//            {
+//                switchType(true);
+//                evt.consume();
+//                break;
+//            }
+//            
+//            case KeyEvent.VK_ENTER:
+//            {
+//                evt.consume();
+//                insertNewElement();
+//                break;
+//            }
+//        }
+        
+        
+        // Update plaintext viewer.
         DefaultCaret currCaret = (DefaultCaret) myText.getCaret();
         currCaret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
         myText.setText(script.textPane.getText());

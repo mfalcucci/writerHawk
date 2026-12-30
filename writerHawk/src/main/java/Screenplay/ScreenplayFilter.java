@@ -8,6 +8,7 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.DocumentFilter;
+import javax.swing.text.Position;
 import javax.swing.text.StyleContext;
 import javax.swing.text.html.HTML;
 
@@ -61,16 +62,29 @@ public class ScreenplayFilter extends DocumentFilter
     ///////////////////////////////////////////////////////////////////////////////////////
     
     
-    private void updatePaging()
+    private void updatePaging() throws BadLocationException
     {
         // TODO: Start paginating from the page of the change, not the top.
+        
+        // Disable caret for now.
         DefaultCaret caret = (DefaultCaret) script.textPane.getCaret();
         caret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+        
+        // Save the current offset, and get the num of pagebreaks before that offset.
+        int beforeOffset = script.textPane.getCaretPosition();
+        int beforeOffsetPageBreaks = script.getNumOfPageBreaks(beforeOffset);
+        
+        // Remove page breaks, check for formatting errors.
         script.pager.depaginate();
         checkInvariants();
+        
+        // Replace the page breaks.
         script.pager.resetPager();
         script.pager.paginate();
+        
+        // Reenable caret, shift to correct position.
         caret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);
+        script.textPane.setCaretPosition(pos.getOffset());
     }
     
     private void checkInvariants()
