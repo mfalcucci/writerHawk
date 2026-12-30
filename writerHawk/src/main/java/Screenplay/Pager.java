@@ -103,7 +103,6 @@ public class Pager
             Element e = body.getElement(i);
             if(!e.getName().equals("p-implied"))
             {
-                // Only pageBreaks have an ID. If it has none, we can ignore it.
                 i++;
                 continue;
             }
