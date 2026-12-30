@@ -6,6 +6,7 @@ import Screenplay.Line.LineException;
 import static Screenplay.ScreenplayElement.*;
 import java.io.File;
 import java.io.IOException;
+import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 import javax.swing.text.html.HTML;
@@ -29,17 +30,21 @@ public class Screenplay
     public javax.swing.JTextPane textPane;
     public Pager pager;
     
-    public Screenplay(javax.swing.JTextPane textPane)
+    public Screenplay(javax.swing.JTextPane textPane, String htmlFileText)
     {
         this.textPane = textPane;
         this.document = (HTMLDocument) textPane.getDocument();
         try 
         {
+            // Set the textPane to the file text.
+            this.textPane.setText(htmlFileText);
+            
+            // Add our script styles to the document.
             this.document.getStyleSheet().addRule(WriterHawk.readFileToString(new File("displayStyleSheet.css")));
+            
+            // Add our ScreenplayFilter to the document.
             this.document.setDocumentFilter(new ScreenplayFilter(this));
             
-//            Element e = this.document.getDefaultRootElement().getElement(1);
-//            this.document.setInnerHTML(e, Line.createHTML(lineType.ACTION, "", false));
         } 
         catch(IOException ex) 
         {
@@ -47,6 +52,12 @@ public class Screenplay
         }
         
         this.pager = new Pager(this);
+    }
+    
+    // Constructs a Screenplay using the default Screenplay template.
+    public Screenplay(javax.swing.JTextPane textPane) throws IOException
+    {
+        this(textPane, WriterHawk.readFileToString(new File("defaultScreenplayTemplate.html")));
     }
     
     

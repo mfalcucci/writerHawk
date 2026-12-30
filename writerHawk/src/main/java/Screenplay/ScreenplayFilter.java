@@ -18,6 +18,7 @@ import javax.swing.text.html.HTML;
 public class ScreenplayFilter extends DocumentFilter 
 {
     Screenplay script;
+    boolean inserting = false;
     
     public ScreenplayFilter(Screenplay script)
     {
@@ -46,15 +47,7 @@ public class ScreenplayFilter extends DocumentFilter
     {
         System.out.println("Replacing!");
         
-        // Check that you are replacing into an HTML element.
-//        if(lineType.getType(script.document, offset) == lineType.ERROR)
-//        {
-//            // Experimenting: let's just make it an action line
-//            //script.
-//            
-//            
-//            return;
-//        }
+        
         
         
         

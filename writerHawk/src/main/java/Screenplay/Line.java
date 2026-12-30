@@ -70,7 +70,7 @@ public abstract class Line extends ScreenplayElement
         return getLine(script, e);
     }
     
-    public static Line getLine(javax.swing.JTextPane textPane, int offset) throws BadLocationException, ScreenplayElementException
+    public static Line getLine(javax.swing.JTextPane textPane, int offset) throws BadLocationException, ScreenplayElementException, IOException
     {
         return getLine(new Screenplay(textPane), offset);
     }

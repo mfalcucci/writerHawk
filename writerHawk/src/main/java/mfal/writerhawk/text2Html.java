@@ -32,8 +32,15 @@ public class text2Html extends javax.swing.JFrame {
     public text2Html() {
         initComponents();
         
-        // Create screenplay
-        script = new Screenplay(myHtml);
+        try 
+        {
+            // Create screenplay
+            script = new Screenplay(myHtml);
+        } 
+        catch (IOException ex) 
+        {
+            System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
         
         // Set the htmlEditor to show the html document.
         myText.setText(script.textPane.getText());
@@ -217,11 +224,9 @@ public class text2Html extends javax.swing.JFrame {
         // So, for now, we remove it.
         script.document.setDocumentFilter(null);
         
-        // Insert the file's text.
-        myHtml.setText(WriterHawk.openFile(this));
-        
-        // Replace the Screenplay filter by creating a whole new screenplay object.
-        script = new Screenplay(myHtml);
+        // Create a new Screenplay using the file's text.
+        // This will replace the Screenplay Filter.
+        script = new Screenplay(myHtml, WriterHawk.openFile(this));
         script.pager.paginate();
         
         // Update the debug viewer.
