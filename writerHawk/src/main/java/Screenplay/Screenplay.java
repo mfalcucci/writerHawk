@@ -51,7 +51,7 @@ public class Screenplay
             System.getLogger(Screenplay.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
         
-        this.pager = new Pager(this);
+        this.pager = new Pager(this, textPane.getCaretPosition());
     }
     
     // Constructs a Screenplay using the default Screenplay template.
@@ -133,7 +133,7 @@ public class Screenplay
     
     public void resetPager()
     {
-        pager = new Pager(this);
+        this.pager = new Pager(this, textPane.getCaretPosition());
     }
     
     

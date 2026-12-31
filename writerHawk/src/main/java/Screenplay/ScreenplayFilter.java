@@ -48,7 +48,7 @@ public class ScreenplayFilter extends DocumentFilter
     {
         System.out.println("Replacing!");
         
-        
+        // Gotta check if you're changing a line that was inserting via cracked, thus decracking it
         
         
         

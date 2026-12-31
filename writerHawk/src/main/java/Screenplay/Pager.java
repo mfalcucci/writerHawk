@@ -28,7 +28,8 @@ public class Pager
     protected int currPos;
     
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private final int linesPerPage = 10;
+    private final int linesPerPage = 5;
+    //private final int pageBreakLength = 3;
     
     protected Pager(Screenplay script, int currPos)
     {
@@ -105,8 +106,8 @@ public class Pager
         int i = 0;
         while(i < body.getElementCount() - 1)
         {
-            Element e = body.getElement(i);
-            if(!e.getName().equals("p-implied"))
+            Element pageBreak = body.getElement(i);
+            if(!pageBreak.getName().equals("p-implied"))
             {
                 i++;
                 continue;
@@ -114,7 +115,6 @@ public class Pager
             // pageBreak has been found. Remove it and join the adjacent ScreenplayElements.
             try
             {
-                Element pageBreak = e.getElement(0);
                 
                 // Edge case: first element in script is a page break?
                 if(i == 0)
@@ -421,8 +421,7 @@ public class Pager
             throw new ScreenplayElement.ScreenplayElementException("Line X Line type mismatch on depagination!");
         
         // Append the right line's contents to the left line.
-        String newContent = left.content + " " + right.content;
-        currPosAdd(1, right.e);
+        String newContent = left.content + " " + right.content; // Space is replacing a newline.
         script.updateLine(left, newContent, false);
         
         // Delete the right line.
@@ -440,9 +439,8 @@ public class Pager
             throw new ScreenplayElement.ScreenplayElementException("Div X Line type mismatch on depagination!");
         
         // Append the right line's content to the cracked line in the left div.
-        String newContent = left.lines[i].content + " " + right.content;
+        String newContent = left.lines[i].content + " " + right.content; // Space is replacing a newline.
         left.lines[i].content = newContent;
-        currPosAdd(1, right.e);
         script.updateDiv(left, left.lines);
         
         // Delete the right line.
@@ -456,14 +454,17 @@ public class Pager
         int rightIndex = right.getCrackedLineIndex();
         int offset = 0;
         
+        // This right div must be a character div. Therefore, the first line in
+        // right div will always be removed. Adjusted currPos to match.
+        currPosAdd(-getElementLength(right.lines[0].e), right.e);
+        
         // Confirm that the cracked element in div matches the right line.
         if(left.lines[leftIndex].type == right.lines[rightIndex].type)
         {
             // In this case, the leftIndex and rightIndex need to be combined.
             // Append the right line's content to the cracked line in the left div.
-            String newContent = left.lines[leftIndex].content + " " + right.lines[rightIndex].content;
+            String newContent = left.lines[leftIndex].content + " " + right.lines[rightIndex].content; // Space is replacing a newline.
             left.lines[leftIndex].content = newContent;
-            currPosAdd(1, right.e);
             offset = 1;
         }
         
