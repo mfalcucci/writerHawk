@@ -167,6 +167,18 @@ public abstract class Line extends ScreenplayElement
         return getLine(target.script, target.getEnd());
     }
     
+    // Gets the lengths of content of each line in the input array.
+    // Inputted lines may be empty. This method will not account for newlines that may be added.
+    public static int getLineLengths(Line[] lines)
+    {
+        int output = 0;
+        for(int i = 0; i < lines.length; i++)
+        {
+            output += lines[i].content.length();
+        }
+        return output;
+    }
+    
     ///////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////  GETTERS & SETTERS  //////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////

@@ -8,9 +8,11 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.DocumentFilter;
+import javax.swing.text.Element;
 import javax.swing.text.Position;
 import javax.swing.text.StyleContext;
 import javax.swing.text.html.HTML;
+import javax.swing.text.html.HTMLDocument;
 
 /**
  *
@@ -39,8 +41,35 @@ public class ScreenplayFilter extends DocumentFilter
     public void remove(DocumentFilter.FilterBypass fb, int offset, int length) throws BadLocationException
     {
         System.out.println("Removing!");
-        super.remove(fb, offset, length);
-        updatePaging();
+        
+        // Are you trying to remove a page break?
+        if(ScreenplayElement.isPageBreak(script.document.getParagraphElement(offset)))
+        {
+            int newOffset = script.document.getParagraphElement(offset).getStartOffset() - 1;
+            length = offset - newOffset + 1;
+            offset = newOffset;
+        }
+        
+        // Are you trying to merge elements?
+        // Grab the elements at both ends of the selection.
+        HTMLDocument.BlockElement L = (HTMLDocument.BlockElement) script.document.getParagraphElement(offset);
+        HTMLDocument.BlockElement R = (HTMLDocument.BlockElement) script.document.getParagraphElement(offset + length);
+        if(L != R)
+        {
+            // THIS IS GRABBING THE COMPLETELY WRONG PART OF THE TEXT
+            // It needs to grab everything in the R element EXCEPT what's selected. 
+            // Also, still gotta figure out attributes. FML...
+            fb.replace(offset, length, script.document.getText(offset, length), L.copyAttributes());
+        }
+        else
+            super.remove(fb, offset, length);
+        
+        // TO DO: Once this function gets figured out more, eventually transform this
+        // into a logically equal but faster statement.
+        if(script.document.getText(offset-1, 1).equals(" ") == true && length == 1)
+            return;
+        else
+            updatePaging();
     }
     
     @Override
@@ -49,6 +78,13 @@ public class ScreenplayFilter extends DocumentFilter
         System.out.println("Replacing!");
         
         // Gotta check if you're changing a line that was inserting via cracked, thus decracking it
+        
+        
+        if(text.equals(" "))
+        {
+            fb.replace(offset, length, text, attrs);
+            return;
+        }
         
         
         
@@ -71,12 +107,12 @@ public class ScreenplayFilter extends DocumentFilter
         caret.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
         
         // Remove page breaks, check for formatting errors.
+        script.resetPager();
         script.pager.depaginate();
         checkInvariants();
         
-        // Replace the page breaks.
-        script.pager.resetPager();
-        script.pager.paginate();
+        // Replace the page breaks. 
+        script.textPane.setCaretPosition(script.pager.paginate());
         
         // Reenable caret, shift to correct position.
         caret.setUpdatePolicy(DefaultCaret.UPDATE_WHEN_ON_EDT);

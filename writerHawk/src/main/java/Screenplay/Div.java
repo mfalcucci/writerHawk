@@ -93,27 +93,18 @@ public class Div extends ScreenplayElement
         int i;
         boolean isTargetDiagOrParen = lines[targetIndex].type == lineType.PAREN || lines[targetIndex].type == lineType.DIALOGUE;
         
-        // Get the caret offset to the target index, for caret position tracking.
-        int offsetToTargetIndex = 0;
-        for(int j = 0; j <= targetIndex; j++)
-        {
-            offsetToTargetIndex += lines[targetIndex].content.length() + 1;
-        }
-        
         // If the targetIndex is a character or paren line, we need to import the
         // div's character line, if one exists. Otherwise, we can skip it.
         if(isTargetDiagOrParen && lines[0].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
             newList[0] = Line.createEmptyLine(script, lines[0].type, lines[0].content, false);
-            script.pager.currPosAdd(lines[0].content.length() + 1, this.e, offsetToTargetIndex); // Add plus 1 to the offset to account for the newline character.
             i = 1;
         }
         else if(isTargetDiagOrParen && lines[1].type == lineType.CHAR)
         {
             newList = new Line[1 + lines.length - targetIndex];
             newList[0] = Line.createEmptyLine(script, lines[1].type, lines[1].content, false);
-            script.pager.currPosAdd(lines[1].content.length() + 1, this.e, offsetToTargetIndex); // Add plus 1 to the offset to account for the newline character.
             i = 1;
         }
         else

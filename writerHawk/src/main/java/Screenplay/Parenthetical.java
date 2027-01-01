@@ -64,11 +64,18 @@ public class Parenthetical extends Line
             return page.paginateElement(input, true);
         }
         
+        Element targetElement = input.lines[targetIndex].e;
+        
         // The div must be cracked. The content does not need adjusting, however.
         Div Rdiv = input.crackDiv(targetIndex, false);
         
+        // Adjust currPos to account for the page break and new character line, if appropriate.
+        if(Rdiv.lines[0].type == lineType.CHAR)
+            script.pager.currPosAdd(script.pager.pageBreakLength + Rdiv.lines[0].content.length() + 1, targetElement);
+        else
+            script.pager.currPosAdd(script.pager.pageBreakLength, targetElement);                                                   
+        
         // Update Ldiv.
-        script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e);
         script.updateDiv(input, input.lines);
         
         // Insert page break and Rdiv.

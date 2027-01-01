@@ -194,6 +194,8 @@
                   <Component id="depagButton" min="-2" pref="103" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="repagButton" min="-2" pref="118" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="debugButton" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="32767" attributes="0"/>
                   <Component id="openFileButton" min="-2" pref="110" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
@@ -209,6 +211,7 @@
                       <Component id="depagButton" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="repagButton" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="updateMyTextButton" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="debugButton" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
               </Group>
@@ -246,6 +249,14 @@
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="updateMyTextButtonActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="debugButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="debug"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="debugButtonActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>

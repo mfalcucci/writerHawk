@@ -73,6 +73,7 @@ public class text2Html extends javax.swing.JFrame {
         depagButton = new javax.swing.JButton();
         repagButton = new javax.swing.JButton();
         updateMyTextButton = new javax.swing.JButton();
+        debugButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -133,6 +134,9 @@ public class text2Html extends javax.swing.JFrame {
         updateMyTextButton.setText("Update HTML Viewer");
         updateMyTextButton.addActionListener(this::updateMyTextButtonActionPerformed);
 
+        debugButton.setText("debug");
+        debugButton.addActionListener(this::debugButtonActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -144,6 +148,8 @@ public class text2Html extends javax.swing.JFrame {
                 .addComponent(depagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(repagButton, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(debugButton)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(openFileButton, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -156,7 +162,8 @@ public class text2Html extends javax.swing.JFrame {
                     .addComponent(openFileButton)
                     .addComponent(depagButton)
                     .addComponent(repagButton)
-                    .addComponent(updateMyTextButton))
+                    .addComponent(updateMyTextButton)
+                    .addComponent(debugButton))
                 .addContainerGap())
         );
 
@@ -244,13 +251,18 @@ public class text2Html extends javax.swing.JFrame {
     }//GEN-LAST:event_myTextKeyTyped
 
     private void openFileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openFileButtonActionPerformed
+        // Select what file to open. On cancel, do nothing.
+        String newFile = WriterHawk.openFile(this);
+        if(newFile == null)
+            return;
+        
         // We don't want the following file to pass through the screenplay filter.
         // So, for now, we remove it.
         script.document.setDocumentFilter(null);
         
         // Create a new Screenplay using the file's text.
         // This will replace the Screenplay Filter.
-        script = new Screenplay(myHtml, WriterHawk.openFile(this));
+        script = new Screenplay(myHtml, newFile);
         script.pager.paginate();
         
         // Update the debug viewer.
@@ -371,6 +383,10 @@ public class text2Html extends javax.swing.JFrame {
         myHtmlKeyTyped(null);
     }//GEN-LAST:event_updateMyTextButtonActionPerformed
 
+    private void debugButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugButtonActionPerformed
+        return;
+    }//GEN-LAST:event_debugButtonActionPerformed
+
     String depagStatusTest = "";
     
     /**
@@ -405,6 +421,7 @@ public class text2Html extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JToggleButton actionButton;
     private javax.swing.JToggleButton charButton;
+    private javax.swing.JButton debugButton;
     private javax.swing.JButton depagButton;
     private javax.swing.JToggleButton diagButton;
     private javax.swing.JScrollPane htmlScroll;

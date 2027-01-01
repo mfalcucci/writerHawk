@@ -30,8 +30,13 @@ public class WriterHawk {
         {
             String filePath = new File("").getCanonicalPath();
             JFileChooser j = new JFileChooser(new File(filePath + "\\src\\test\\java"));
-            j.showOpenDialog(parent);
-            return readFileToString(j.getSelectedFile());
+            
+            return switch(j.showOpenDialog(parent))
+            {
+                case JFileChooser.APPROVE_OPTION -> readFileToString(j.getSelectedFile());
+                case JFileChooser.CANCEL_OPTION -> null;
+                default -> readFileToString(new File("defaultScreenplayTemplate.html"));
+            };
         }
         catch (IOException ex) 
         {

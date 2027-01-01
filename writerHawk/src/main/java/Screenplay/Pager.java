@@ -28,7 +28,7 @@ public class Pager
     protected int currPos;
     
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
-    private final int linesPerPage = 5;
+    private final int linesPerPage = 10;
     protected final int pageBreakLength = 2;
     
     protected Pager(Screenplay script, int currPos)
@@ -188,10 +188,10 @@ public class Pager
         if(linesLeft <= 0)
         {
             // Not able to crack. Put entire line on next page.
+            currPosAdd(pageBreakLength, input.e);
             pageCount++;
             linesLeft = linesPerPage;
             script.insertPageBreakBefore(input, pageCount);
-            currPosAdd(pageBreakLength, input.e);
         }
 
         // Something will fit on this page. But how much?
@@ -424,12 +424,12 @@ public class Pager
             // Can't happen. Throw an error, but it may get ignored.
             throw new ScreenplayElement.ScreenplayElementException("Line X Line type mismatch on depagination!");
         
+        // Delete the right line.
+        script.document.removeElement(right.e);
+        
         // Append the right line's contents to the left line.
         String newContent = left.content + " " + right.content; // Space is replacing a newline.
         script.updateLine(left, newContent, false);
-        
-        // Delete the right line.
-        script.document.removeElement(right.e);
     }
     
     // Combines an adjacent div and line, removing the line.
@@ -521,7 +521,7 @@ public class Pager
     //////////////////////////  HELPER METHODS  ///////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
     
-    public void resetPager()
+    private void resetPager()
     {
         pageCount = 1;
         linesLeft = linesPerPage;

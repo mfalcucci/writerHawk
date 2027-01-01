@@ -70,11 +70,11 @@ public class Action extends Line
         String[] contents = page.crackLineContent(input.lines[targetIndex], inputLineLengths[targetIndex][page.linesLeft - 1]);
                     
         // Update the target line.
+        script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e, contents[0].length());
         script.updateLine(input.lines[targetIndex], contents[0], input.lines[targetIndex].cracked);
 
         // Add a page break and new line after the input div.
         Line newLine = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1], true);
-        script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e, contents[0].length() + 1); // Add plus 1 to the offset to account for the newline character.
         page.pageCount++;
         page.resetLinesLeft();
         return script.insertPageBreakAfter(input, newLine, page.pageCount);
