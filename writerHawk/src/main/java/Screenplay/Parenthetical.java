@@ -53,6 +53,7 @@ public class Parenthetical extends Line
         if(input.isFirstTypeOfLine(input.lines[targetIndex]))
         {
             // Do not crack div. Page break before.
+            script.pager.currPosAdd(script.pager.pageBreakLength, input.e);
             page.pageCount++;
             page.resetLinesLeft();
             script.insertPageBreakBefore(input, page.pageCount);
@@ -63,10 +64,11 @@ public class Parenthetical extends Line
             return page.paginateElement(input, true);
         }
         
-        // The div must be cracked.
+        // The div must be cracked. The content does not need adjusting, however.
         Div Rdiv = input.crackDiv(targetIndex, false);
         
         // Update Ldiv.
+        script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e);
         script.updateDiv(input, input.lines);
         
         // Insert page break and Rdiv.

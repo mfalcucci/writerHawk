@@ -294,13 +294,42 @@ public class text2Html extends javax.swing.JFrame {
     }//GEN-LAST:event_depagButtonActionPerformed
 
     private void repagButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_repagButtonActionPerformed
-        script.pager.resetPager();
-        script.pager.paginate();
+        // TEST CASE: Check that the text around the current caret position doesn't change.
+        int caretPosBefore = script.textPane.getCaretPosition();
+        String caretCheckBefore = "foo";
+        try {
+            
+            caretCheckBefore = script.document.getText(script.textPane.getCaretPosition()-5, 10);
+        } 
+        catch (BadLocationException ex) 
+        {
+            System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+                
+        script.resetPager();
+        script.textPane.setCaretPosition(script.pager.paginate());
+        
+        String caretCheckAfter = "bar";
+        int caretPosAfter = script.textPane.getCaretPosition();
+        try 
+        {
+            
+            caretCheckAfter = script.document.getText(script.textPane.getCaretPosition()-5, 10);
+        } 
+        catch (BadLocationException ex) 
+        {
+            System.getLogger(text2Html.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        
+        System.out.println("Repag Test: " + caretCheckBefore.equals(caretCheckAfter) + "\nBefore: " + caretPosBefore + ", '" + caretCheckBefore + "'\nAfter: " + caretPosAfter + ", '" + caretCheckAfter + "'");
+        
         myHtmlKeyTyped(null);
         if(depagStatusTest.equals(script.textPane.getText()))
             System.out.println("State is preserved!");
         else
             System.out.println("Fuck!");
+        
+        myHtml.requestFocus();
     }//GEN-LAST:event_repagButtonActionPerformed
 
     // Fires every time the caret is moved. Updates the type buttons.

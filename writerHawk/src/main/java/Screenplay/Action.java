@@ -55,6 +55,7 @@ public class Action extends Line
         else if(page.linesLeft == 0)
         {
             // No amount of cracking will fix this.
+            script.pager.currPosAdd(script.pager.pageBreakLength, input.e);
             page.pageCount++;
             page.resetLinesLeft();
             script.insertPageBreakBefore(input, page.pageCount);
@@ -73,6 +74,7 @@ public class Action extends Line
 
         // Add a page break and new line after the input div.
         Line newLine = Line.createEmptyLine(script, input.lines[targetIndex].type, contents[1], true);
+        script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e, contents[0].length() + 1); // Add plus 1 to the offset to account for the newline character.
         page.pageCount++;
         page.resetLinesLeft();
         return script.insertPageBreakAfter(input, newLine, page.pageCount);

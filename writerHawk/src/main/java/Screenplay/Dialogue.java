@@ -60,6 +60,7 @@ public class Dialogue extends Line
                 script.updateDiv(input, input.lines);
 
                 // Insert page break and Rdiv.
+                script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e);
                 page.pageCount++;
                 page.resetLinesLeft();
                 return script.insertPageBreakAfter(input, Rdiv, page.pageCount);
@@ -69,6 +70,7 @@ public class Dialogue extends Line
                 // Target line is the first dialogue in the div, and we know it can't be the last line in the div either.
                 // Otherwise it wouldn't have gotten this far.
                 // Page break before the input div, no amount of cracking will make this fit.
+                script.pager.currPosAdd(script.pager.pageBreakLength, input.e);
                 page.pageCount++;
                 page.resetLinesLeft();
                 script.insertPageBreakBefore(input, page.pageCount);
@@ -88,6 +90,7 @@ public class Dialogue extends Line
         
         // Update Ldiv with the new content.
         input.lines[input.lines.length - 1].content = contents[0];
+        script.pager.currPosAdd(script.pager.pageBreakLength, input.lines[targetIndex].e, contents[0].length() + 1);
         script.updateDiv(input, input.lines);
         
         // Update Rdiv with the new content.

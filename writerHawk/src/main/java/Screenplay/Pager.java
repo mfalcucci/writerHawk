@@ -29,7 +29,7 @@ public class Pager
     
     // 54 lines per page isn't a hard and fast rule irl. We assign a value only for computing. 
     private final int linesPerPage = 5;
-    //private final int pageBreakLength = 3;
+    protected final int pageBreakLength = 2;
     
     protected Pager(Screenplay script, int currPos)
     {
@@ -182,7 +182,7 @@ public class Pager
     // If a page break is needed, it will add one, cracking the line when possible.
     // Input is a line that could either be an action line, or a transition line.
     // Returns the offset of the next paragraph.
-    protected int paginateElement(Line input) throws BadLocationException, IOException, Line.LineException
+    protected int paginateElement(Line input) throws BadLocationException, IOException, ScreenplayElement.ScreenplayElementException
     {
         // Check if anything will fit on the page.
         if(linesLeft <= 0)
@@ -191,6 +191,7 @@ public class Pager
             pageCount++;
             linesLeft = linesPerPage;
             script.insertPageBreakBefore(input, pageCount);
+            currPosAdd(pageBreakLength, input.e);
         }
 
         // Something will fit on this page. But how much?
@@ -220,6 +221,7 @@ public class Pager
         }
         
         // Update the contents of the target line to the first half of the crack.
+        currPosAdd(pageBreakLength, input.e, contents[0].length() + 1); // Add plus 1 to the offset to account for the newline character.
         script.updateLine(input, contents[0], input.cracked);
         
         // Create the new page with the second half of the crack.
@@ -244,6 +246,7 @@ public class Pager
             // Not able to crack. Put entire line on next page.
             pageCount++;
             resetLinesLeft();
+            currPosAdd(pageBreakLength, input.e);
             script.insertPageBreakBefore(input, pageCount);
         }
 
@@ -314,6 +317,7 @@ public class Pager
                 }
 
                 // Insert page break and Rdiv.
+                currPosAdd(pageBreakLength, input.e, contents[0].length() + 1); // Add plus 1 to the offset to account for the newline character.
                 pageCount++;
                 resetLinesLeft();
                 return script.insertPageBreakAfter(input, Rdiv, pageCount);
@@ -492,12 +496,22 @@ public class Pager
     
     // Add the input amount, either positive or negative, to currPos, but
     // only if the currPos is after or in the middle of the inputted element.
-    private boolean currPosAdd(int amount, Element e)
+    protected boolean currPosAdd(int amount, Element e) throws ScreenplayElement.ScreenplayElementException
     {
-        if(currPos < e.getStartOffset())
-        {
+        return currPosAdd(amount, e, 0);
+    }
+    
+    // Add the input amount, either positive or negative, to currPos, but
+    // only if the currPos is after or in the middle of the inputted element, plus
+    // an offset.
+    // The offset is used when the element is being cracked.
+    protected boolean currPosAdd(int amount, Element e, int offset) throws ScreenplayElement.ScreenplayElementException
+    {
+        if(e == null)
+            throw new ScreenplayElement.ScreenplayElementException("ScreenplayElement is empty!");
+        else if(currPos < e.getStartOffset() + offset)
             return false;
-        }
+        
         currPos += amount;
         return true;
     }

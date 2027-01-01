@@ -42,6 +42,7 @@ public class Transition extends Line
     @Override
     protected int paginateHelper(Pager page, Div input, int[][] inputLineLengths, int targetIndex) throws BadLocationException, IOException, ScreenplayElementException
     {
+        script.pager.currPosAdd(script.pager.pageBreakLength, input.e);
         page.pageCount++;
         page.resetLinesLeft();
         script.insertPageBreakBefore(input, page.pageCount);
