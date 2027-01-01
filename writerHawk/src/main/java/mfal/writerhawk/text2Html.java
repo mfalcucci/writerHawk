@@ -15,9 +15,12 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Paths;
 import javax.swing.JFileChooser;
+import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultCaret;
+import javax.swing.text.DocumentFilter;
 import javax.swing.text.Element;
+import javax.swing.text.StyleContext;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
 
@@ -384,7 +387,11 @@ public class text2Html extends javax.swing.JFrame {
     }//GEN-LAST:event_updateMyTextButtonActionPerformed
 
     private void debugButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_debugButtonActionPerformed
-        return;
+        // Please ufcking work
+        //StyleContext attrs = script.document.getStyleSheet();
+        
+        
+        //ScreenplayFilter.insert(new DocumentFilter.FilterBypass(), myHtml.getCaretPosition(), "foobar", (AttributeSet) attrs);
     }//GEN-LAST:event_debugButtonActionPerformed
 
     String depagStatusTest = "";

@@ -13,6 +13,7 @@ import javax.swing.text.Position;
 import javax.swing.text.StyleContext;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
+import javax.swing.text.html.StyleSheet;
 
 /**
  *
@@ -59,7 +60,12 @@ public class ScreenplayFilter extends DocumentFilter
             // THIS IS GRABBING THE COMPLETELY WRONG PART OF THE TEXT
             // It needs to grab everything in the R element EXCEPT what's selected. 
             // Also, still gotta figure out attributes. FML...
-            fb.replace(offset, length, script.document.getText(offset, length), L.copyAttributes());
+            //AttributeSet attrs = L.copyAttributes();
+            //attrs = attrs.addAttributes((AttributeSet) script.document.getStyleSheet());
+            StyleSheet sheet = script.document.getStyleSheet();
+            
+            
+            fb.replace(offset, length, script.document.getText(offset, length), sheet.getRule(L.getAttributes().getAttribute(HTML.Attribute.CLASS).toString()));
         }
         else
             super.remove(fb, offset, length);
